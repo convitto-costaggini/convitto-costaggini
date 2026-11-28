@@ -1,14 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" preserveAspectRatio="xMidYMid slice"><style>
-.sw{animation:sw 9s ease-in-out infinite alternate;transform-box:view-box}
-@keyframes sw{from{transform:rotate(calc(var(--a)*-1))}to{transform:rotate(var(--a))}}
-.fl{transform-box:view-box;animation:fl 24s linear infinite;opacity:0}
-@keyframes fl{0%{transform:translate(var(--x),var(--y0)) rotate(0);opacity:0}12%{opacity:var(--op,.6)}85%{opacity:calc(var(--op,.6)*.8)}100%{transform:translate(calc(var(--x) + var(--dx)),var(--y1)) rotate(var(--r));opacity:0}}
-.ff{animation:ff 5s ease-in-out infinite}@keyframes ff{0%,100%{opacity:.1}50%{opacity:.95}}
-.gl{animation:gl 6s ease-in-out infinite alternate}@keyframes gl{from{opacity:.7}to{opacity:1}}
-.lc{animation:lc 7s ease-in-out infinite alternate}@keyframes lc{from{opacity:.65}to{opacity:1}}
-.pg{transform-box:fill-box;transform-origin:50% 100%;animation:pg 6s ease-in-out infinite alternate}@keyframes pg{from{transform:skewX(-3deg) scaleY(1)}to{transform:skewX(3deg) scaleY(1.03)}}
-@media (prefers-reduced-motion:reduce){.sw,.fl,.ff,.gl,.lc,.pg{animation:none}.fl{opacity:0}.ff{opacity:.5}}
-</style><defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" preserveAspectRatio="xMidYMid slice"><style>.fl{opacity:0}.ff{opacity:.5}</style><defs>
 <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b120c"/><stop offset=".55" stop-color="#16241a"/><stop offset="1" stop-color="#2C3E2D"/></linearGradient>
 <radialGradient id="glow" cx=".5" cy="1" r=".7"><stop offset="0" stop-color="#EDD98A" stop-opacity=".42"/><stop offset=".45" stop-color="#D4AA4A" stop-opacity=".10"/><stop offset="1" stop-color="#D4AA4A" stop-opacity="0"/></radialGradient>
 <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".55"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></linearGradient>

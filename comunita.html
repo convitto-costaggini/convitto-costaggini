@@ -27,9 +27,6 @@
 .gh-hero h1{font-family:var(--fd);font-weight:300;font-size:clamp(3rem,11vw,6.4rem);line-height:.98;letter-spacing:-.01em;margin:0 0 1rem;color:#fff;text-shadow:0 4px 40px rgba(0,0,0,.55)}
 .gh-hero h1 em{display:block;font-style:italic;font-size:.62em;line-height:1.15;letter-spacing:0;color:var(--oro3);margin-top:.35rem;font-weight:400}
 .gh-hero .lead{max-width:540px;margin:0 auto 1.2rem;color:rgba(245,240,232,.86);font-size:clamp(.98rem,2.4vw,1.12rem);line-height:1.8;text-shadow:0 2px 14px rgba(0,0,0,.6)}
-.gh-stop{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.1rem;font-family:var(--fu);font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(245,240,232,.85);background:rgba(8,13,9,.45);backdrop-filter:blur(4px);border:1px solid rgba(212,170,74,.4);border-radius:40px;padding:.5rem 1rem;min-height:36px;cursor:pointer;transition:.25s}
-.gh-stop svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.gh-stop:hover,.gh-stop:focus-visible{background:var(--oro2);color:var(--bosco);border-color:var(--oro2);outline:none}
 @media (max-width:700px){.gh-hero{min-height:100svh}.gh-body{padding-bottom:4rem}}
 </style>
 </head>
@@ -51,7 +48,6 @@
       <p class="gh-eyebrow">Alumni, ricordi, musica</p>
       <h1 id="co-h1">La nostra<em>Comunità</em></h1>
       <p class="lead"><em>Alumni</em> sparsi nel mondo, ricordi che restano, musica che unisce. Tutto quello che rende il Convitto Costaggini qualcosa di più di una scuola.</p>
-      <button type="button" class="gh-stop" aria-label="Ferma le animazioni della pagina"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Ferma le animazioni</span></button>
     </div>
   </section>
 
@@ -394,26 +390,5 @@
 })();
 </script>
 <!-- ══════════ FINE MINI-NAV MOBILE ══════════ -->
-<script>
-(function () {
-  'use strict';
-  var root = document.documentElement, btn = document.querySelector('.gh-stop'), pic = document.querySelector('.gh-art');
-  if (!btn) return;
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function adatta(u, ferme) { return ferme ? u.replace(/(-fermo)?\.svg$/, '-fermo.svg') : u.replace(/-fermo\.svg$/, '.svg'); }
-  function imposta(ferme) {
-    root.classList.toggle('animazioni-ferme', ferme);
-    if (pic) {
-      [].forEach.call(pic.querySelectorAll('source'), function (s) { s.setAttribute('srcset', adatta(s.getAttribute('srcset'), ferme)); });
-      var im = pic.querySelector('img'); if (im) im.setAttribute('src', adatta(im.getAttribute('src'), ferme));
-    }
-    btn.querySelector('span').textContent = ferme ? 'Riattiva le animazioni' : 'Ferma le animazioni';
-    btn.setAttribute('aria-label', ferme ? 'Riattiva le animazioni della pagina' : 'Ferma le animazioni della pagina');
-    btn.querySelector('path').setAttribute('d', ferme ? 'M8 5l11 7-11 7z' : 'M8 5v14M16 5v14');
-  }
-  btn.addEventListener('click', function () { imposta(!root.classList.contains('animazioni-ferme')); });
-  if (reduce) imposta(true);
-})();
-</script>
 </body>
 </html>

@@ -44,15 +44,8 @@
 .vl-salti{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
 .vl-salti a{font-family:var(--fu);font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:rgba(245,240,232,.92);background:rgba(8,14,9,.35);backdrop-filter:blur(4px);border:1px solid rgba(212,170,74,.55);border-radius:40px;padding:.6rem 1.15rem;transition:.25s}
 .vl-salti a:hover,.vl-salti a:focus-visible{background:var(--oro2);color:var(--bosco);border-color:var(--oro2);outline:none}
-.vl-hero-art img{animation:vl-respiro 16s ease-in-out infinite alternate}
-@keyframes vl-respiro{from{transform:scale(1)}to{transform:scale(1.04)}}
 @media (max-width:700px){.vl-hero{min-height:100svh}.vl-hero-body{padding-bottom:8rem}}
 
-.vl-stop{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.1rem;font-family:var(--fu);font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(245,240,232,.85);background:rgba(8,13,9,.45);backdrop-filter:blur(4px);border:1px solid rgba(212,170,74,.4);border-radius:40px;padding:.5rem 1rem;min-height:36px;cursor:pointer;transition:.25s}
-.vl-stop svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.vl-stop:hover,.vl-stop:focus-visible{background:var(--oro2);color:var(--bosco);border-color:var(--oro2);outline:none}
-.animazioni-ferme .vl-hero-art img,.animazioni-ferme .vl-show.js .vl-card.on img,.animazioni-ferme .vl-card.on::after{animation:none!important}
-.animazioni-ferme .vl-polvere{display:none}
 /* ── Sezioni ───────────────────────────────── */
 .vl-sez{padding:4.5rem 0;position:relative}
 .vl-sez.chiara{background:var(--av)}
@@ -95,14 +88,7 @@
 .vl-show.js .vl-card.lontano{opacity:0;pointer-events:none}
 .vl-show.js .vl-card img{height:100%;width:100%}
 .vl-show.js .vl-card.on{cursor:zoom-in;outline:1px solid rgba(212,170,74,.6);box-shadow:0 40px 90px -24px rgba(0,0,0,.85),0 0 0 6px rgba(212,170,74,.08)}
-.vl-show.js .vl-card.on img{animation:vl-kb 10s ease-out both}
-@keyframes vl-kb{from{transform:scale(1.0)}to{transform:scale(1.05)}}
 .vl-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,244,200,.14) 50%,transparent 60%);transform:translateX(-120%);pointer-events:none}
-.vl-card.on::after{animation:vl-luce 2.4s .5s ease-out 1 both}
-@keyframes vl-luce{to{transform:translateX(120%)}}
-.vl-polvere{position:absolute;inset:0;pointer-events:none;z-index:30;overflow:hidden}
-.vl-polvere i{position:absolute;bottom:-10px;width:5px;height:5px;border-radius:50%;background:var(--oro3);box-shadow:0 0 10px 2px rgba(237,217,138,.65);opacity:0;animation:vl-sale linear infinite}
-@keyframes vl-sale{0%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:.9}90%{opacity:.6}100%{transform:translateY(-110vh) translateX(40px);opacity:0}}
 .vl-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:40;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(11,18,12,.55);backdrop-filter:blur(6px);border:1px solid rgba(212,170,74,.45);color:#f5f0e8;cursor:pointer;transition:.25s}
 .vl-nav:hover,.vl-nav:focus-visible{background:rgba(212,170,74,.3);border-color:var(--oro2);outline:none}
 .vl-nav svg,.vl-ctl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -115,8 +101,6 @@
 .vl-capt{font-family:var(--fd);font-style:italic;font-size:clamp(1.1rem,2.6vw,1.45rem);line-height:1.5;color:rgba(245,240,232,.92);margin:0;min-height:3.1em;transition:opacity .45s}
 .vl-capt.via{opacity:0}
 .vl-count{display:inline-block;margin-top:.6rem;font-family:var(--fu);font-size:.66rem;font-weight:800;letter-spacing:.2em;color:var(--oro2);font-variant-numeric:tabular-nums}
-.vl-prog{height:2px;max-width:780px;margin:.9rem auto 0;background:rgba(212,170,74,.14);border-radius:2px;overflow:hidden}
-.vl-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--oro2),var(--oro3))}
 .vl-thumbs{display:flex;gap:.55rem;justify-content:center;flex-wrap:wrap;max-width:860px;margin:1.3rem auto 0;padding:0 1rem}
 .vl-th{width:52px;height:68px;padding:0;border-radius:6px;overflow:hidden;border:2px solid transparent;background:#0b120c;cursor:pointer;opacity:.55;transition:.3s}
 .vl-th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -200,7 +184,6 @@
         <a href="#gesti">I gesti di ogni giorno</a>
         <a href="#una-pianta">Una pianta, un gruppo</a>
       </div>
-      <button type="button" class="vl-stop" aria-label="Ferma le animazioni della pagina"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Ferma le animazioni</span></button>
     </div>
   </section>
 
@@ -238,19 +221,16 @@
         <figure class="vl-card" data-i="6"><picture><source type="image/webp" srcset="img/verde-lab/violetta-africana.webp"/><img src="img/verde-lab/violetta-africana.jpg" alt="Una violetta africana con fiori rosa sul davanzale di una finestra" width="1200" height="1600" loading="lazy" decoding="async"/></picture><figcaption class="vl-sr">Una violetta africana in fiore sul davanzale: un piccolo colore in più per le sere d'inverno.</figcaption></figure>
         <figure class="vl-card" data-i="7"><picture><source type="image/webp" srcset="img/verde-lab/kalanchoe.webp"/><img src="img/verde-lab/kalanchoe.jpg" alt="Un kalanchoe con fiori gialli e un cartellino a lavagna con il nome" width="1200" height="1600" loading="lazy" decoding="async"/></picture><figcaption class="vl-sr">Kalanchoe in piena fioritura: i fiori gialli accolgono chi entra.</figcaption></figure>
       </div>
-      <div class="vl-ui vl-polvere" aria-hidden="true"></div>
       <div class="vl-ui">
         <button type="button" class="vl-nav vl-prev" aria-label="Foto precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
         <button type="button" class="vl-nav vl-next" aria-label="Foto successiva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
         <div class="vl-ctl-bar">
-          <button type="button" class="vl-ctl vl-play" aria-label="Metti in pausa lo scorrimento automatico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Pausa</span></button>
           <button type="button" class="vl-ctl vl-full" aria-label="Apri a schermo intero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Schermo intero</span></button>
         </div>
       </div>
       <div class="vl-ui vl-foot">
         <p class="vl-capt" aria-live="off"></p>
         <span class="vl-count"></span>
-        <div class="vl-prog" aria-hidden="true"><i></i></div>
         <div class="vl-thumbs" role="group" aria-label="Scegli una foto"><button type="button" class="vl-th" data-i="0" aria-label="Foto 1: salotto piante"><img src="img/verde-lab/salotto-piante-mini.webp" alt="" width="360" height="480" loading="lazy"/></button><button type="button" class="vl-th" data-i="1" aria-label="Foto 2: sansevieria"><img src="img/verde-lab/sansevieria-mini.webp" alt="" width="360" height="480" loading="lazy"/></button><button type="button" class="vl-th" data-i="2" aria-label="Foto 3: scheda sansevieria"><img src="img/verde-lab/scheda-sansevieria-mini.webp" alt="" width="360" height="480" loading="lazy"/></button><button type="button" class="vl-th" data-i="3" aria-label="Foto 4: scheda ficus benjamin"><img src="img/verde-lab/scheda-ficus-benjamin-mini.webp" alt="" width="360" height="480" loading="lazy"/></button><button type="button" class="vl-th" data-i="4" aria-label="Foto 5: pothos"><img src="img/verde-lab/pothos-mini.webp" alt="" width="360" height="480" loading="lazy"/></button><button type="button" class="vl-th" data-i="5" aria-label="Foto 6: spatifillo zamioculcas"><img src="img/verde-lab/spatifillo-zamioculcas-mini.webp" alt="" width="360" height="480" loading="lazy"/></button><button type="button" class="vl-th" data-i="6" aria-label="Foto 7: violetta africana"><img src="img/verde-lab/violetta-africana-mini.webp" alt="" width="360" height="480" loading="lazy"/></button><button type="button" class="vl-th" data-i="7" aria-label="Foto 8: kalanchoe"><img src="img/verde-lab/kalanchoe-mini.webp" alt="" width="360" height="480" loading="lazy"/></button></div>
       </div>
     </div>
@@ -319,21 +299,17 @@
   var stage = document.getElementById('vl-stage');
   var cards = [].slice.call(stage.querySelectorAll('.vl-card'));
   var thumbs = [].slice.call(show.querySelectorAll('.vl-th'));
-  var n = cards.length, idx = 0, timer = null, visibile = false, sopra = false, inPausa = false;
+  var n = cards.length, idx = 0;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var piccolo = window.matchMedia && window.matchMedia('(max-width: 640px)');
-  var capt = show.querySelector('.vl-capt'), count = show.querySelector('.vl-count'), bar = show.querySelector('.vl-prog i');
-  var btnPlay = show.querySelector('.vl-play');
-  var bgs = show.querySelector('.vl-bgs'), dust = show.querySelector('.vl-polvere');
-  if (reduce) inPausa = true;
+  var capt = show.querySelector('.vl-capt'), count = show.querySelector('.vl-count');
+  var bgs = show.querySelector('.vl-bgs');
 
   function schermoIntero(i) { if (window.Galleria && window.Galleria.apri) window.Galleria.apri(null, GAL, i); }
 
   show.classList.add('js');
   /* sfondo sfocato per ogni foto (usa la miniatura, leggerissima) */
   var bgEl = FOTO.map(function (f) { var d = document.createElement('div'); d.className = 'vl-bg'; d.style.backgroundImage = 'url(' + f.mini + ')'; bgs.appendChild(d); return d; });
-  /* pulviscolo dorato che sale */
-  for (var k = 0; k < 16; k++) { var p = document.createElement('i'); p.style.left = (Math.random() * 100) + '%'; p.style.animationDuration = (9 + Math.random() * 10) + 's'; p.style.animationDelay = '-' + (Math.random() * 14) + 's'; p.style.width = p.style.height = (3 + Math.random() * 4) + 'px'; dust.appendChild(p); }
 
   function disponi() {
     var lim = piccolo && piccolo.matches ? 1 : 2, meta = Math.floor(n / 2);
@@ -356,32 +332,12 @@
     capt.classList.add('via');
     setTimeout(function () { capt.textContent = FOTO[i].didascalia; capt.classList.remove('via'); }, primo || reduce ? 0 : 220);
     count.textContent = (i + 1) + ' / ' + n;
-    riparti();
   }
-  function riparti() {
-    clearTimeout(timer);
-    bar.style.transition = 'none'; bar.style.width = '0';
-    if (inPausa || !visibile || sopra) return;
-    var t = Math.max(6500, Math.min(15000, 3500 + FOTO[idx].didascalia.length * 55));
-    void bar.offsetWidth;
-    bar.style.transition = 'width ' + t + 'ms linear'; bar.style.width = '100%';
-    timer = setTimeout(function () { mostra(idx + 1); }, t);
-  }
-  function aggiornaPlay() {
-    var s = btnPlay.querySelector('span'), path = btnPlay.querySelector('path');
-    if (inPausa) { s.textContent = 'Riprendi'; path.setAttribute('d', 'M8 5l11 7-11 7z'); btnPlay.setAttribute('aria-label', 'Riprendi lo scorrimento automatico'); }
-    else { s.textContent = 'Pausa'; path.setAttribute('d', 'M8 5v14M16 5v14'); btnPlay.setAttribute('aria-label', 'Metti in pausa lo scorrimento automatico'); }
-  }
-  btnPlay.addEventListener('click', function () { inPausa = !inPausa; aggiornaPlay(); riparti(); });
   show.querySelector('.vl-prev').addEventListener('click', function () { mostra(idx - 1, true); });
   show.querySelector('.vl-next').addEventListener('click', function () { mostra(idx + 1, true); });
   show.querySelector('.vl-full').addEventListener('click', function () { schermoIntero(idx); });
   cards.forEach(function (c, i) { c.addEventListener('click', function () { if (i === idx) schermoIntero(i); else mostra(i, true); }); });
   thumbs.forEach(function (t, i) { t.addEventListener('click', function () { mostra(i, true); }); });
-  show.addEventListener('mouseenter', function () { sopra = true; riparti(); });
-  show.addEventListener('mouseleave', function () { sopra = false; riparti(); });
-  show.addEventListener('focusin', function () { sopra = true; riparti(); });
-  show.addEventListener('focusout', function () { sopra = false; riparti(); });
   stage.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowLeft') { e.preventDefault(); mostra(idx - 1, true); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); mostra(idx + 1, true); }
@@ -396,11 +352,7 @@
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { mostra(idx + (dx < 0 ? 1 : -1), true); }
   });
   if (piccolo && piccolo.addEventListener) piccolo.addEventListener('change', disponi);
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (v) { visibile = v[0].isIntersecting; riparti(); }, { threshold: .3 }).observe(show);
-  } else { visibile = true; }
-  document.addEventListener('animazioni', function (e) { if (e.detail.ferme) { inPausa = true; aggiornaPlay(); riparti(); } });
-  aggiornaPlay(); mostra(0);
+  mostra(0);
 
   /* le due schede si aprono a schermo intero */
   [].forEach.call(document.querySelectorAll('.vl-scheda[data-i]'), function (el) {
@@ -408,27 +360,6 @@
     el.addEventListener('click', apri);
     el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apri(); } });
   });
-})();
-
-(function () {
-  'use strict';
-  var root = document.documentElement, btn = document.querySelector('.vl-stop'), pic = document.querySelector('.vl-hero-art');
-  if (!btn) return;
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function adatta(u, ferme) { return ferme ? u.replace(/(-fermo)?\.svg$/, '-fermo.svg') : u.replace(/-fermo\.svg$/, '.svg'); }
-  function imposta(ferme) {
-    root.classList.toggle('animazioni-ferme', ferme);
-    if (pic) {
-      [].forEach.call(pic.querySelectorAll('source'), function (s) { s.setAttribute('srcset', adatta(s.getAttribute('srcset'), ferme)); });
-      var im = pic.querySelector('img'); if (im) im.setAttribute('src', adatta(im.getAttribute('src'), ferme));
-    }
-    btn.querySelector('span').textContent = ferme ? 'Riattiva le animazioni' : 'Ferma le animazioni';
-    btn.setAttribute('aria-label', ferme ? 'Riattiva le animazioni della pagina' : 'Ferma le animazioni della pagina');
-    btn.querySelector('path').setAttribute('d', ferme ? 'M8 5l11 7-11 7z' : 'M8 5v14M16 5v14');
-    document.dispatchEvent(new CustomEvent('animazioni', { detail: { ferme: ferme } }));
-  }
-  btn.addEventListener('click', function () { imposta(!root.classList.contains('animazioni-ferme')); });
-  if (reduce) imposta(true);
 })();
 </script>
 </body>

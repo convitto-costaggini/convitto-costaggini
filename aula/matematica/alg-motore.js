@@ -79,7 +79,7 @@ window.ALG = (function () {
     s = norm(s); if (s === '' || /[()]/.test(s)) return null;
     var termini = s.match(/[+-]?[^+-]+/g); if (!termini || termini.join('') !== s) return null;
     var lista = []; for (var i = 0; i < termini.length; i++) { var m = parseMono(termini[i]); if (!m) return null; lista.push(m); }
-    return { termini: lista, ridotto: riduci(lista), nonRidotto: riduci(lista).length !== lista.length };
+    return { termini: lista, ridotto: riduci(lista), nonRidotto: riduci(lista).length !== lista.filter(function (m) { return m.c !== 0; }).length };
   }
   /* controllo di una risposta-monomio: {ok, msg} */
   function giudicaMono(raw, att) {

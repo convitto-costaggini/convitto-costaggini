@@ -232,14 +232,18 @@ window.POLI_ES = (function () {
     var ast = parseGen(s);
     if (!haGruppi(ast)) throw new Err('scrivi almeno una parentesi');
     var r = valuta(ast);
-    if (!r.length) throw new Err('il risultato sarebbe 0: scegli un\'altra espressione');
     limiti(r);
     var o = { t: 'expr', ast: ast };
     if (defExpr(o).passi.length > 14) throw new Err('espressione troppo lunga da guidare passo passo: dividila in due esercizi');
     return o;
   }
   function leggi(testo) {
-    try { return leggiBase(testo); }
+    try {
+      var ob = leggiBase(testo);
+      /* un prodotto notevole scritto da solo, per esempio (2x-3)(2x+3): lo si guida come espressione, così il passo lo riconosce */
+      if (ob.t === 'poly') { var rn = riconosci('mul', { a: { k: 'val', p: ob.p }, b: { k: 'val', p: ob.q } }); if (rn && rn.notevole) { try { return leggiGen(testo); } catch (e0) { if (!(e0 instanceof Err)) throw e0; } } }
+      return ob;
+    }
     catch (e1) {
       if (!(e1 instanceof Err)) throw e1;
       try { return leggiGen(testo); }
@@ -249,6 +253,64 @@ window.POLI_ES = (function () {
   /* passo passo di un'espressione: da dentro a fuori */
   function letterale(n) { return n.k === 'mono' || n.k === 'val' || ((n.k === 'add' || n.k === 'sub') && letterale(n.a) && letterale(n.b)) || (n.k === 'neg' && letterale(n.a)); }
   function conta(n) { return n.k === 'val' ? n.p.length : n.k === 'mono' ? 1 : (conta(n.a) + (n.b ? conta(n.b) : 0)); }
+  /* ── i prodotti notevoli: riconosce la forma e prepara il commento, con gli A e B veri dell'esercizio ── */
+  function tm(m) { return A.testoMono(m); }
+  function tp(m) { return m.c < 0 ? '(' + tm(m) + ')' : tm(m); }          // tra parentesi se negativo
+  function pw(m) { return (m.c === 1 && A.lettere(m).length === 1) || (m.c > 0 && !A.lettere(m).length) ? tm(m) : '(' + tm(m) + ')'; }   // base di una potenza
+  function abs(m) { return A.M(Math.abs(m.c), m.e); }
+  function per(k, m) { return A.mulM(A.M(k, {}), m); }
+  function uguali(p, q) { return A.riduci(p).length === p.length && A.riduci(q).length === q.length && A.eq(p, q); }
+  function notevole(nome, aiuto, commento) { return { notevole: true, nome: nome, aiuto: aiuto, commento: commento }; }
+  function riconosci(tipo, nodo) {
+    var P = valuta(nodo.a), a, b, c;
+    if (tipo === 'pow') {
+      var n = nodo.n;
+      if (P.length === 1) return { aiuto: 'È la potenza di un monomio: eleva il coefficiente e moltiplica ogni esponente per ' + n + '.', commento: 'Potenza di un monomio: si eleva il coefficiente e si moltiplica ogni esponente per ' + n + '.' };
+      if (P.length === 2 && n === 2) {
+        a = P[0]; b = P[1];
+        return notevole('il quadrato di un binomio', 'È il <strong>quadrato di un binomio</strong>: (A + B)² = A² + 2AB + B². Qui A = ' + tm(a) + ' e B = ' + tm(b) + '.',
+          'È il <strong>quadrato di un binomio</strong>: (A + B)² = A² + 2AB + B², con A = ' + tm(a) + ' e B = ' + tm(b) + '. Quadrato del primo: ' + tm(A.mulM(a, a)) + '; doppio prodotto: 2·' + tp(a) + '·' + tp(b) + ' = ' + tm(per(2, A.mulM(a, b))) + '; quadrato del secondo: ' + tm(A.mulM(b, b)) + '.');
+      }
+      if (P.length === 2 && n === 3) {
+        a = P[0]; b = P[1];
+        return notevole('il cubo di un binomio', 'È il <strong>cubo di un binomio</strong>: (A + B)³ = A³ + 3A²B + 3AB² + B³. Qui A = ' + tm(a) + ' e B = ' + tm(b) + '.',
+          'È il <strong>cubo di un binomio</strong>: (A + B)³ = A³ + 3A²B + 3AB² + B³, con A = ' + tm(a) + ' e B = ' + tm(b) + '. Cubo del primo: ' + tm(A.potM(a, 3)) + '; 3·' + pw(a) + '²·' + tp(b) + ' = ' + tm(per(3, A.mulM(A.mulM(a, a), b))) + '; 3·' + tp(a) + '·' + pw(b) + '² = ' + tm(per(3, A.mulM(a, A.mulM(b, b)))) + '; cubo del secondo: ' + tm(A.potM(b, 3)) + '.');
+      }
+      if (P.length === 3 && n === 2) {
+        a = P[0]; b = P[1]; c = P[2];
+        return notevole('il quadrato di un trinomio', 'È il <strong>quadrato di un trinomio</strong>: (A + B + C)² = A² + B² + C² + 2AB + 2AC + 2BC. Qui A = ' + tm(a) + ', B = ' + tm(b) + ', C = ' + tm(c) + '.',
+          'È il <strong>quadrato di un trinomio</strong>: (A + B + C)² = A² + B² + C² + 2AB + 2AC + 2BC, con A = ' + tm(a) + ', B = ' + tm(b) + ', C = ' + tm(c) + '. I quadrati: ' + [a, b, c].map(function (x) { return tm(A.mulM(x, x)); }).join(', ') + '; i doppi prodotti: ' + [[a, b], [a, c], [b, c]].map(function (x) { return tm(per(2, A.mulM(x[0], x[1]))); }).join(', ') + '.');
+      }
+      return null;
+    }
+    var Q = valuta(nodo.b);
+    if (P.length === 1 || Q.length === 1) {
+      var mo = P.length === 1 ? P[0] : Q[0], po = P.length === 1 ? Q : P;
+      if (po.length === 1) return { aiuto: 'Moltiplica i coefficienti e somma gli esponenti delle stesse lettere.', commento: 'Prodotto di monomi: si moltiplicano i coefficienti e si sommano gli esponenti delle stesse lettere.' };
+      return { aiuto: 'Proprietà distributiva: moltiplica ' + tm(mo) + ' per ogni termine della parentesi.', commento: 'Proprietà distributiva: ' + tm(mo) + ' si moltiplica per ogni termine: ' + po.map(function (t) { return tp(mo) + '·' + tp(t) + ' = ' + tm(A.mulM(mo, t)); }).join('; ') + '.' };
+    }
+    if (P.length === 2 && Q.length === 2) {
+      if (uguali(P, Q)) return riconosci('pow', { a: { k: 'val', p: P }, n: 2 });
+      for (var i = 0; i < 2; i++) for (var j = 0; j < 2; j++) {
+        if (tm(P[i]) === tm(Q[j]) && tm(P[1 - i]) === tm(per(-1, Q[1 - j]))) {
+          a = P[i]; b = abs(P[1 - i]);
+          return notevole('una somma per differenza', 'È una <strong>somma per differenza</strong>: (A + B)(A − B) = A² − B². Il termine che resta uguale è A = ' + tm(a) + ', quello che cambia segno è B = ' + tm(b) + '.',
+            'È una <strong>somma per differenza</strong>: (A + B)(A − B) = A² − B². Il termine uguale nei due fattori è A = ' + tm(a) + ', quello che cambia segno è B = ' + tm(b) + ': ' + pw(a) + '² − ' + pw(b) + '² = ' + tm(A.mulM(a, a)) + ' − ' + tm(A.mulM(b, b)) + '. I due termini in mezzo si annullano.');
+        }
+      }
+    }
+    if ((P.length === 2 && Q.length === 3) || (P.length === 3 && Q.length === 2)) {
+      var bi = P.length === 2 ? P : Q, tr = P.length === 2 ? Q : P;
+      a = bi[0]; b = bi[1];
+      if (uguali(tr, [A.mulM(a, a), per(-1, A.mulM(a, b)), A.mulM(b, b)])) {
+        var diff = (a.c < 0) !== (b.c < 0), X = diff ? (a.c < 0 ? b : a) : a, Y = diff ? abs(a.c < 0 ? a : b) : b;
+        var f = diff ? '(A − B)(A² + AB + B²) = A³ − B³' : '(A + B)(A² − AB + B²) = A³ + B³', nm = diff ? 'una differenza di cubi' : 'una somma di cubi';
+        return notevole(nm, 'Guarda il trinomio: ci sono i quadrati dei due termini del binomio e il loro prodotto con il segno opposto. Il risultato è <strong>' + nm + '</strong>: ' + f + '.',
+          'Il trinomio contiene i quadrati di ' + tm(X) + ' e ' + tm(Y) + ' e il loro prodotto con il segno opposto: è il prodotto che dà <strong>' + nm + '</strong>, ' + f + ', con A = ' + tm(X) + ' e B = ' + tm(Y) + ': ' + pw(X) + '³ ' + (diff ? '−' : '+') + ' ' + pw(Y) + '³ = ' + tm(A.potM(X, 3)) + (diff ? ' − ' : ' + ') + tm(A.potM(Y, 3)) + '. Tutti gli altri termini si annullano.');
+      }
+    }
+    return null;
+  }
   function defExpr(o) {
     var passi = [], r = valuta(o.ast);
     function passo(nodo, tipo, valore) {
@@ -257,9 +319,23 @@ window.POLI_ES = (function () {
         mul: ['Moltiplica ogni termine del primo fattore per ogni termine del secondo: coefficienti per coefficienti, esponenti sommati.'],
         pow: ['Una potenza è una moltiplicazione ripetuta: (a)² = (a)·(a).'],
         fin: ['Con il + davanti la parentesi si toglie senza cambiare niente; con il − si cambiano tutti i segni. Poi somma i termini simili.'] }[tipo];
-      passi.push({ tipo: 'num', testo_libero: true, titolo: tit, testo: 'Scrivi il polinomio ridotto: <math>' + disp + '</math>',
+      var commento = { grp: 'Dentro la parentesi si fanno prima i prodotti, poi si sommano i termini simili.',
+        mul: 'Ogni termine del primo fattore si moltiplica per ogni termine del secondo, poi si sommano i termini simili.',
+        pow: 'Una potenza è una moltiplicazione ripetuta.',
+        fin: 'Si tolgono le parentesi (con il − davanti si cambiano tutti i segni) e si sommano i termini simili.' }[tipo];
+      var info = (tipo === 'mul' || tipo === 'pow') ? riconosci(tipo, nodo) : null;
+      if (info) {
+        commento = info.commento;
+        aiuti = info.notevole ? ['Guarda bene prima di calcolare: è un prodotto notevole. Quale?', info.aiuto] : [info.aiuto];
+      } else if (tipo === 'mul') {
+        var Pm = valuta(nodo.a), Qm = valuta(nodo.b);
+        if (Pm.length * Qm.length <= 9) commento += ' I prodotti: ' + A.prodottiParziali(Pm, Qm).map(function (pp) { return tp(pp.a) + '·' + tp(pp.b) + ' = ' + tm(pp.p); }).join('; ') + '.';
+      }
+      if (tipo === 'fin' && !valore.length) commento += ' Qui i termini si annullano tutti: il risultato è 0.';
+      passi.push({ tipo: 'num', testo_libero: true, titolo: tit, nome: info && info.notevole ? info.nome : '', testo: 'Scrivi il polinomio ridotto: <math>' + disp + '</math>',
         verifica: function (v) { return A.giudicaPoly(v, valore); }, aiuti: aiuti, rivela: function () { return A.testoPoly(valore); },
-        spiega: '<math>' + disp + '</math> = <strong>' + A.testoPoly(valore) + '</strong>.' });
+        commento: commento, disp: disp, valore: valore,
+        spiega: commento + ' <math>' + disp + '</math> = <strong>' + A.testoPoly(valore) + '</strong>.' });
     }
     function cammina(n) {
       switch (n.k) {
@@ -292,9 +368,15 @@ window.POLI_ES = (function () {
     if (r.quasi) return { ok: false, cls: 'mezzo', msg: r.msg };
     return { ok: false, cls: 'no', msg: r.msg || 'Non ancora. Ricontrolla i passaggi, oppure fatti guidare passo passo.' };
   }
+  /* la soluzione scritta e commentata: gli stessi passi del tutor, in fila, ognuno con il suo perché */
   function soluzione(o) {
     var r = risultato(o), d = defOp(o);
-    return '<p>Risultato: ' + A.mathPoly(r) + '</p>' + d.fine.replace(/^<p class="tt-q">.*?<\/p>/, '');
+    var h = '<p class="tt-et">La soluzione, passo per passo</p><p class="tt-q">' + d.testata.replace(/^<p class="tt-q">|<\/p>$/g, '') + '</p><ol class="mm-sol mm-sol-passi">';
+    d.passi.forEach(function (p) {
+      h += '<li><p><strong>' + p.titolo + (p.nome ? ' · ' + p.nome : '') + '</strong></p>' +
+        (p.disp ? '<p><math>' + p.disp + '<mo>=</mo>' + A.mmlPoly(p.valore) + '</math></p><p class="mm-p">' + p.commento + '</p>' : '<p class="mm-p">' + p.spiega + '</p>') + '</li>';
+    });
+    return h + '</ol><p>Risultato: ' + A.mathPoly(r) + '</p>' + d.fine.replace(/^<p class="tt-q">.*?<\/p>/, '');
   }
   function stampa(o) {
     var inner = mathExpr(o).replace(/^<math>|<\/math>$/g, '');

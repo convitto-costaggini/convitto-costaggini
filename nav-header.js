@@ -53,7 +53,7 @@
               <li><a href="vinile.html" data-page="vinile">Vinile</a></li>
               <li><a href="solidarieta.html" data-page="solidarieta">La Solidarietà</a></li>
               <li><a href="biblioteca.html" data-page="biblioteca">La nostra Biblioteca</a></li>
-              <li><a href="biblioteca.html#oltre-le-pagine">Oltre le pagine</a></li>
+              <li><a href="biblioteca.html#oltre-le-pagine">Oltre le pagine</a></li><li><a href="catalogo-libri.html">Catalogo dei libri</a></li>
             <li><a href="verde-lab.html" data-page="verde-lab">Verde Lab</a></li>
             </ul>
           </li>
@@ -96,7 +96,7 @@
           <li><a href="aula/matematica/">Matematica del primo anno</a></li>
           <li style="padding:.7rem .9rem .25rem .9rem;margin-top:.35rem;border-top:1px solid rgba(184,146,42,.35);font-family:var(--fu);font-size:.6rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--oro2)">Per le famiglie</li>
           <li><a href="aula/famiglie/">Come funziona, cosa non raccoglie</a></li>
-          <li><a href="aula/docenti.html">Area docenti (accesso)</a></li>
+          <li><a href="aula/docenti.html">Area docenti (accesso)</a></li><li><a href="aula/biblioteca/">Biblioteca: prestiti (personale)</a></li>
           
         </ul>
       </div>
@@ -167,7 +167,7 @@
         <li><a href="vinile.html">Vinile</a></li>
         <li><a href="solidarieta.html">La Solidarietà</a></li>
         <li><a href="biblioteca.html">La nostra Biblioteca</a></li>
-        <li><a href="biblioteca.html#oltre-le-pagine">Oltre le pagine</a></li>
+        <li><a href="biblioteca.html#oltre-le-pagine">Oltre le pagine</a></li><li><a href="catalogo-libri.html">Catalogo dei libri</a></li>
         <li><a href="verde-lab.html">Verde Lab</a></li>
         <li style="padding:.7rem .9rem .25rem .5rem;margin-top:.35rem;border-top:1px solid rgba(184,146,42,.35);font-family:var(--fu);font-size:.6rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--oro2)">Rieti e riconoscimenti</li>
         <li><a href="rieti-libera-uscita.html">Rieti in libera uscita</a></li>
@@ -200,7 +200,7 @@
           <li><a href="aula/matematica/">Matematica del primo anno</a></li>
         <li style="padding:.7rem .9rem .25rem .5rem;margin-top:.35rem;border-top:1px solid rgba(184,146,42,.35);font-family:var(--fu);font-size:.6rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--oro2)">Per le famiglie</li>
         <li><a href="aula/famiglie/">Come funziona, cosa non raccoglie</a></li>
-          <li><a href="aula/docenti.html">Area docenti (accesso)</a></li>
+          <li><a href="aula/docenti.html">Area docenti (accesso)</a></li><li><a href="aula/biblioteca/">Biblioteca: prestiti (personale)</a></li>
         
       </ul>
     </li>

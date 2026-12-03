@@ -8,6 +8,7 @@
   var API = SUPABASE_URL + '/functions/v1/biblioteca';
   var ACCESSO = SUPABASE_URL + '/functions/v1/aula-accesso';
   var K_SES = 'studio-sessione';
+  var PUO_CAM = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext !== false);
   var app = document.getElementById('bg-app'), dlg = document.getElementById('bg-dlg'), dlgC = document.getElementById('bg-dlg-c');
   var S = { tab: 'banco' };
 
@@ -165,7 +166,7 @@
     if (!avv) avv = '<div class="bg-avviso ok"><b>✓</b><span>Nessun prestito in ritardo.</span></div>';
     pan.innerHTML = '<div class="bg-avvisi">' + avv + '</div>' +
       '<form class="bg-rapido" id="bg-rap"><div class="bb-campo"><label for="bg-rap-i">Presta o restituisci: ISBN, numero di inventario o titolo</label><input id="bg-rap-i" autocomplete="off" placeholder="Passate il lettore sul codice a barre o scrivete…"/></div>' +
-      '<button class="bb-btn" type="submit">Vai</button>' + (window.BarcodeDetector ? '<button class="bb-btn chiaro" type="button" id="bg-rap-cam">📷 Inquadra</button>' : '') + '</form><div id="bg-rap-r"></div>' +
+      '<button class="bb-btn" type="submit">Vai</button>' + (PUO_CAM ? '<button class="bb-btn chiaro" type="button" id="bg-rap-cam">📷 Inquadra</button>' : '') + '</form><div id="bg-rap-r"></div>' +
       '<div class="bg-riga"><h2>In prestito ora (' + S.aperti.length + ')</h2><span><button type="button" class="bb-btn chiaro piccolo" id="bg-csv">Scarica elenco (Excel)</button></span></div>' +
       '<div class="bb-campo" style="max-width:380px;margin:0 0 .7rem"><label for="bg-flt">Filtra per nome, classe o titolo</label><input id="bg-flt" type="search" autocomplete="off"/></div><div id="bg-lista"></div>';
     var lista = pan.querySelector('#bg-lista');
@@ -366,23 +367,61 @@
       return d;
     });
   }
-  /* lettura del codice a barre con la fotocamera (Chrome su Android e computer; su iPhone si scrive o si usa un lettore) */
+  /* lettura del codice a barre con la fotocamera.
+     Chrome su Android ha un lettore proprio (BarcodeDetector); iPhone, iPad e le webcam dei PC usano la libreria
+     ZXing (licenza Apache 2.0) copiata nel sito, aula/biblioteca/zxing.min.js: si carica solo quando serve e non
+     manda nulla a servizi esterni. */
+  function lettoreNativo() {
+    if (!window.BarcodeDetector) return Promise.resolve(false);
+    if (!BarcodeDetector.getSupportedFormats) return Promise.resolve(true);
+    return BarcodeDetector.getSupportedFormats().then(function (f) { return f.indexOf('ean_13') >= 0; }, function () { return false; });
+  }
+  var zxingPronto = null;
+  function caricaZxing() {
+    if (window.ZXing) return Promise.resolve(window.ZXing);
+    if (!zxingPronto) zxingPronto = new Promise(function (ok, ko) {
+      var s = document.createElement('script'); s.src = 'aula/biblioteca/zxing.min.js';
+      s.onload = function () { window.ZXing ? ok(window.ZXing) : ko(new Error('zxing')); };
+      s.onerror = function () { zxingPronto = null; ko(new Error('zxing')); };
+      document.head.appendChild(s);
+    });
+    return zxingPronto;
+  }
   function scansiona(fatto) {
-    if (!window.BarcodeDetector || !navigator.mediaDevices) { alert('Questo browser non legge i codici a barre con la fotocamera. Usate Chrome su Android, un lettore USB oppure scrivete il numero.'); return; }
-    apriDialogo('<h2 id="bg-dlg-t">Inquadrate il codice a barre</h2><video class="bg-video" playsinline muted></video><p class="bg-aiuto">Tenete il libro fermo, con il codice a barre (quello che inizia con 978 o 979) dentro l\'immagine.</p><p class="bg-msg e" role="alert"></p><div class="fondo"><button class="bb-btn chiaro" type="button" data-chiudi>Chiudi</button></div>', function (c) {
-      var video = c.querySelector('video'), flusso = null, attivo = true, t;
-      S.ferma = function () { attivo = false; clearTimeout(t); if (flusso) flusso.getTracks().forEach(function (x) { x.stop(); }); };
+    if (!PUO_CAM) { alert('Questo browser non può usare la fotocamera. Usate un lettore di codici a barre oppure scrivete il numero.'); return; }
+    apriDialogo('<h2 id="bg-dlg-t">Inquadrate il codice a barre</h2><video class="bg-video" playsinline muted autoplay></video><p class="bg-aiuto">Tenete il libro fermo, con il codice a barre (quello che inizia con 978 o 979) dentro l\'immagine. Con la webcam del computer avvicinate il libro finché le righe sono nitide.</p><p class="bg-msg e" role="alert"></p><div class="fondo"><button class="bb-btn chiaro" type="button" data-chiudi>Chiudi</button></div>', function (c) {
+      var video = c.querySelector('video'), msg = c.querySelector('.bg-msg'), flusso = null, attivo = true, t, zx = null;
+      var negata = function () { if (attivo) msg.textContent = 'La fotocamera non è disponibile o il permesso è stato negato.'; };
+      S.ferma = function () { attivo = false; clearTimeout(t); if (zx) { try { zx.reset(); } catch (e) { /* già fermo */ } } if (flusso) flusso.getTracks().forEach(function (x) { x.stop(); }); };
+      var trovato = function (v) { if (!attivo) return; dlg.close(); fatto(isbn13(v)); };
+      lettoreNativo().then(function (nativo) {
+        if (!attivo) return;
+        if (nativo) return conNativo();
+        msg.className = 'bg-msg o'; msg.textContent = 'Preparo la fotocamera…';
+        return caricaZxing().then(function (Z) {
+          if (!attivo) return;
+          var hints = new Map();
+          hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A]);
+          hints.set(Z.DecodeHintType.TRY_HARDER, true);
+          zx = new Z.BrowserMultiFormatReader(hints, 250);
+          return zx.decodeFromConstraints({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }, video, function (r) {
+            if (r && isbn13(r.getText())) trovato(r.getText());
+          }).then(function () { if (attivo) { msg.className = 'bg-msg e'; msg.textContent = ''; } });
+        }, function () { msg.className = 'bg-msg e'; msg.textContent = 'Non riesco a preparare il lettore: ricaricate la pagina oppure scrivete il numero.'; });
+      }).catch(negata);
+      function conNativo() {
       var det; try { det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a'] }); } catch (e) { det = new BarcodeDetector(); }
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (s) {
+      return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (s) {
         flusso = s; video.srcObject = s; return video.play();
       }).then(function giro() {
         if (!attivo) return;
         det.detect(video).then(function (codici) {
           var v = (codici || []).map(function (x) { return x.rawValue; }).filter(function (x) { return isbn13(x); })[0];
-          if (v) { dlg.close(); fatto(isbn13(v)); return; }
+          if (v) { trovato(v); return; }
           t = setTimeout(giro, 250);
         }).catch(function () { t = setTimeout(giro, 400); });
-      }).catch(function () { c.querySelector('.bg-msg').textContent = 'La fotocamera non è disponibile o il permesso è stato negato.'; });
+      });
+      }
     });
   }
 
@@ -396,7 +435,7 @@
     pan.innerHTML = '<div class="bg-riga"><h2>' + (n ? 'Cataloga un libro' : 'Modifica: ' + esc(l.titolo)) + '</h2>' + (n ? '' : '<button type="button" class="bb-btn chiaro piccolo" id="bg-annulla">Torna al nuovo libro</button>') + '</div>' +
       '<form id="bg-lf" class="bg-form" novalidate>' +
       '<div class="largo"><div class="bg-isbn"><div class="bb-campo"><label for="bg-isbn">Codice ISBN</label><input id="bg-isbn" inputmode="numeric" autocomplete="off" value="' + esc(l.isbn || S.isbnIniziale || '') + '" placeholder="978…"/></div>' +
-      '<button type="button" class="bb-btn oro" id="bg-cerca">Cerca i dati</button>' + (window.BarcodeDetector ? '<button type="button" class="bb-btn chiaro" id="bg-cam">📷 Inquadra</button>' : '') + '</div>' +
+      '<button type="button" class="bb-btn oro" id="bg-cerca">Cerca i dati</button>' + (PUO_CAM ? '<button type="button" class="bb-btn chiaro" id="bg-cam">📷 Inquadra</button>' : '') + '</div>' +
       '<p class="bg-aiuto">Il numero sta sotto il codice a barre sul retro o nelle prime pagine. Con un lettore di codici a barre basta passarlo qui: i dati si cercano da soli. Per i libri senza ISBN lasciate vuoto e compilate a mano.</p><p class="bg-msg" id="bg-lm" role="status"></p><div id="bg-prev"></div></div>' +
       '<div class="bb-campo largo"><label for="bg-tit">Titolo</label><input id="bg-tit" required maxlength="300" value="' + v('titolo') + '"/></div>' +
       '<div class="bb-campo largo"><label for="bg-sot">Sottotitolo</label><input id="bg-sot" maxlength="300" value="' + v('sottotitolo') + '"/></div>' +

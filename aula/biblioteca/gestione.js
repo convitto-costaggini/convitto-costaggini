@@ -84,7 +84,9 @@
   function esci() {
     conferma('Uscire?', 'Per rientrare servirà un nuovo codice via mail. Su questo dispositivo si esce anche dall\'Aula.', 'Esci').then(function (ok) {
       if (!ok) return;
-      try { localStorage.removeItem(K_SES); } catch (e) {}
+      /* Esci: il dispositivo dimentica tutto (accesso e mail proposta) */
+      try { localStorage.removeItem(K_SES); localStorage.removeItem(K_MAIL); } catch (e) {}
+      try { sessionStorage.removeItem('lingue-chiave-dip'); } catch (e) {}
       login('', 'Siete usciti. Per rientrare chiedete un nuovo codice.');
     });
   }

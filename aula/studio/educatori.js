@@ -98,7 +98,7 @@ window.EDUCATORI = (function () {
         (s ? '<small>chiave valida fino al ' + new Date(s.scade).toLocaleDateString('it-IT') + '</small>' : '') + '</span><button type="button" class="st-btn" data-esci>Esci</button></span>' : '') + '</nav>';
       if (chi) {
         box.innerHTML = barra;
-        q('[data-esci]').onclick = function () { sessione(null); codice(''); window.STUDIO.toast('Sei uscito 👋'); fatto(); };
+        q('[data-esci]').onclick = function () { sessione(null); codice(''); try { localStorage.removeItem('biblioteca-mail'); sessionStorage.removeItem('lingue-chiave-dip'); } catch (e) {} window.STUDIO.toast('Sei uscito 👋'); fatto(); };
         return;
       }
       box.innerHTML = barra + '<div class="st-card ed-login st-entra">' +

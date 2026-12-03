@@ -227,7 +227,8 @@
     stile();
     var b = document.createElement('div'); b.className = 'ac-bar'; b.innerHTML = '<span>🔒 Area riservata</span><button type="button">Esci</button>';
     b.querySelector('button').addEventListener('click', function () {
-      ss(K_DIP, null); try { localStorage.removeItem(K_SES); } catch (e) {}
+      /* Esci: il dispositivo dimentica tutto (accesso, chiave, mail proposta) */
+      ss(K_DIP, null); try { localStorage.removeItem(K_SES); localStorage.removeItem(K_MAIL); } catch (e) {}
       location.href = 'aula/docenti.html';
     });
     document.body.appendChild(b);

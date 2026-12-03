@@ -48,14 +48,18 @@
   function piu(iso, g) { return new Date(Date.parse(iso + 'T12:00:00Z') + g * 86400000).toISOString().slice(0, 10); }
 
   /* ───── accesso ───── */
-  function login(msg) {
+  var K_MAIL = 'biblioteca-mail';
+  function login(msg, info) {
+    var ultima = ''; try { ultima = localStorage.getItem(K_MAIL) || ''; } catch (e) {}
     document.getElementById('bg-chi').textContent = 'Si entra con la mail istituzionale, come per l\'Aula.';
-    app.innerHTML = '<div class="bg-box bg-login"><h2>Accesso del personale</h2><p>Scrivete la vostra e-mail istituzionale: arriva un codice da inserire qui. È lo stesso accesso dell\'Aula: se siete già entrati lì, siete già dentro anche qui.</p>' +
-      '<form id="bg-f1"><div class="bb-campo"><label for="bg-mail">E-mail istituzionale</label><input id="bg-mail" type="email" autocomplete="username" required placeholder="nome.cognome@alberghierorieti.it"/></div>' +
+    app.innerHTML = '<div class="bg-box bg-login"><h2>Accesso del personale</h2><p>Scrivete la vostra e-mail istituzionale: arriva un codice da inserire qui. È lo stesso accesso dell\'Aula: se siete già entrati lì, siete già dentro anche qui. Il codice serve solo la prima volta: poi questo dispositivo vi riconosce per due mesi, finché non premete «Esci».</p>' +
+      (info ? '<p class="bg-msg o" role="status">' + esc(info) + '</p>' : '') +
+      '<form id="bg-f1"><div class="bb-campo"><label for="bg-mail">E-mail istituzionale</label><input id="bg-mail" type="email" autocomplete="username" required placeholder="nome.cognome@alberghierorieti.it" value="' + esc(ultima) + '"/></div>' +
       '<p class="bg-msg e" role="alert">' + esc(msg || '') + '</p><button class="bb-btn" type="submit">Invia il codice</button></form></div>';
     var f = document.getElementById('bg-f1');
     f.addEventListener('submit', function (e) {
       e.preventDefault(); var b = f.querySelector('button'), mail = f.querySelector('#bg-mail').value.trim().toLowerCase(); b.disabled = true;
+      try { localStorage.setItem(K_MAIL, mail); } catch (x) {}
       post(ACCESSO, { azione: 'richiedi', email: mail }).then(function () { codice(mail); }).catch(function (er) { b.disabled = false; f.querySelector('.bg-msg').textContent = messaggio(er); });
     });
   }
@@ -76,7 +80,11 @@
       });
     });
   }
-  function esci() { try { localStorage.removeItem(K_SES); } catch (e) {} login(); }
+  function esci() {
+    if (!confirm('Uscire? Per rientrare servirà un nuovo codice via mail. Su questo dispositivo si esce anche dall\'Aula.')) return;
+    try { localStorage.removeItem(K_SES); } catch (e) {}
+    login('', 'Siete usciti. Per rientrare chiedete un nuovo codice.');
+  }
 
   /* ───── dati ───── */
   function prepara(d) {
@@ -104,7 +112,7 @@
   function carica(dopo) {
     return chiama('dati').then(function (d) {
       prepara(d);
-      document.getElementById('bg-chi').innerHTML = 'Siete entrati come <b>' + esc(d.io.nome) + '</b>. <button type="button" id="bg-esci">Esci</button>';
+      document.getElementById('bg-chi').innerHTML = 'Siete entrati come <b>' + esc(d.io.nome) + '</b>. <button type="button" id="bg-esci" class="bg-esci">Esci</button>';
       document.getElementById('bg-esci').addEventListener('click', esci);
       disegna(); if (dopo) dopo();
     }).catch(function (e) {

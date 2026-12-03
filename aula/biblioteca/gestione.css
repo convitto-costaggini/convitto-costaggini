@@ -4,6 +4,8 @@
 .bg-hero h1 em{font-style:italic;color:var(--oro3)}
 .bg-sotto{margin:0;color:rgba(245,240,232,.85);font-size:.92rem}
 .bg-sotto button{background:none;border:0;color:var(--oro3);text-decoration:underline;font:inherit;cursor:pointer;min-height:24px}
+.bg-sotto button.bg-esci{margin-left:.6rem;padding:.35rem 1.1rem;min-height:36px;border-radius:99px;background:var(--oro3);color:var(--bosco);text-decoration:none;font-family:var(--fu);font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.bg-sotto button.bg-esci:hover,.bg-sotto button.bg-esci:focus-visible{background:#fff}
 .bg-w{padding-top:1.2rem;padding-bottom:4rem}
 .bg-box{background:#fff;border:1px solid var(--av3);border-radius:12px;padding:1.2rem;line-height:1.6;margin:0 0 1rem}
 .bg-login{max-width:460px;margin:1rem auto}

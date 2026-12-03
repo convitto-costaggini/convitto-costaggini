@@ -40,6 +40,28 @@ window.POLI_ES = (function () {
   function polyQ(att, aiuti, spiega, tit, testoP) { return { tipo: 'num', testo_libero: true, titolo: tit, testo: testoP, verifica: function (v) { return A.giudicaPoly(v, att); }, aiuti: aiuti, rivela: function () { return A.testoPoly(att); }, spiega: spiega }; }
   function monoQ(att, aiuti, spiega, tit, testoP) { return { tipo: 'num', testo_libero: true, titolo: tit, testo: testoP, verifica: function (v) { return A.giudicaMono(v, att); }, aiuti: aiuti, rivela: function () { return A.testoMono(att); }, spiega: spiega }; }
   function numQ(att, aiuti, spiega, tit, testoP) { return { tipo: 'num', atteso: att, titolo: tit, testo: testoP, verifica: function (v) { var x = intero(v); if (x === null) return { ok: false, msg: 'Scrivi un numero intero (con il segno − se è negativo).' }; return { ok: x === att }; }, aiuti: aiuti, rivela: function () { return String(att); }, spiega: spiega }; }
+  var SUPF = '⁰¹²³⁴⁵⁶⁷⁸⁹', SUBF = '₀₁₂₃₄₅₆₇₈₉';
+  function frHtml(h) {
+    return String(h).replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)⁄([₀₁₂₃₄₅₆₇₈₉]+)/g, function (t, a, b) {
+      var n = a.split('').map(function (x) { return SUPF.indexOf(x); }).join(''), d = b.split('').map(function (x) { return SUBF.indexOf(x); }).join('');
+      return '<math><mfrac><mn>' + n + '</mn><mn>' + d + '</mn></mfrac></math>';
+    });
+  }
+  function conFrazioni(d) {
+    d.passi.forEach(function (p) {
+      if (p.aiuti) p.aiuti = p.aiuti.map(frHtml);
+      if (p.spiega) p.spiega = frHtml(p.spiega);
+      if (p.commento) p.commento = frHtml(p.commento);
+    });
+    return d;
+  }
+  function testoC(m) { return (m.c < 0 ? '−' : '') + A.coefTesto(m); }
+  function sommaC(parti) { var r = A.riduci(parti.map(function (m) { return A.M(m.c, {}, m.d); })); return r.length ? r[0] : A.M(0, {}); }
+  /* la somma dei coefficienti: con gli interi resta la domanda di sempre; con le frazioni si risponde con una frazione (1/2, −3/4) */
+  function coefQ(totM, parti, aiuti, spiega, tit, testoP) {
+    if (!parti.some(function (m) { return m.d; })) return numQ(totM.c, aiuti, spiega, tit, testoP);
+    return { tipo: 'num', testo_libero: true, titolo: tit, testo: testoP + ' (le frazioni così: 3/4)', verifica: function (v) { var r = A.giudicaPoly(v, totM.c ? [totM] : []); return r.ok ? r : { ok: false, msg: r.msg && !r.quasi ? 'Scrivi un numero o una frazione, per esempio 3/4 oppure −1/2.' : r.msg }; }, aiuti: aiuti, rivela: function () { return testoC(totM); }, spiega: spiega };
+  }
   function senzaPar(att, aiuti, spiega, tit, testoP) {
     var atteso = att.map(A.testoMono).sort().join('|');
     return { tipo: 'num', testo_libero: true, titolo: tit, testo: testoP, verifica: function (v) {
@@ -50,15 +72,15 @@ window.POLI_ES = (function () {
     }, aiuti: aiuti, rivela: function () { return att.map(function (m, i) { return A.testoMono(m, i === 0); }).join(''); }, spiega: spiega };
   }
   function defOp(o) {
-    if (o.t === 'expr') return defExpr(o);
+    if (o.t === 'expr') return conFrazioni(defExpr(o));
     var r = risultato(o), passi = [], nome = { somma: 'La somma', diff: 'La differenza', monopoly: 'Il prodotto', poly: 'Il prodotto', riduci: 'Riduci' }[o.t];
     if (o.t === 'somma' || o.t === 'diff') {
       var flat = o.p.concat(o.t === 'diff' ? A.neg(o.q) : o.q);
       passi.push(senzaPar(flat, o.t === 'diff' ? ['Davanti alla seconda parentesi c\'è un − : <strong>cambia il segno</strong> a ogni termine che c\'è dentro.', 'I termini del secondo polinomio diventano: ' + A.testoPoly(A.neg(o.q)) + '.'] : ['Davanti alla parentesi c\'è un +: i termini restano con il loro segno.'], o.t === 'diff' ? 'Con il − davanti alla parentesi tutti i segni dentro si invertono: ' + A.testoPoly(flat) + '.' : 'Con il + davanti alla parentesi i segni restano: ' + A.testoPoly(flat) + '.', 'Togli le parentesi', 'Scrivi il polinomio senza parentesi, <strong>senza ancora sommare</strong> i termini simili.' + (o.t === 'diff' ? ' (Attenzione al segno − davanti alla seconda parentesi!)' : '')));
       var chiavi = {}; flat.forEach(function (m) { chiavi[A.chiave(m)] = m; });
       Object.keys(chiavi).sort(function (a, b) { return A.grado(chiavi[b]) - A.grado(chiavi[a]) || (a < b ? -1 : 1); }).forEach(function (k) {
-        var base = chiavi[k], parti = flat.filter(function (m) { return A.chiave(m) === k; }), tot = parti.reduce(function (s, m) { return s + m.c; }, 0), pl = A.parteLetterale(base);
-        passi.push(numQ(tot, ['Somma i coefficienti dei termini con parte letterale ' + pl + (A.chiave(base) ? '' : ' (i numeri senza lettera)') + '.', 'Sono: ' + parti.map(function (m) { return m.c; }).join(', ') + '.'], 'Coefficienti: ' + parti.map(function (m, i) { return (i && m.c >= 0 ? '+ ' : '') + (m.c < 0 ? '− ' + (-m.c) : m.c); }).join(' ') + ' = <strong>' + tot + '</strong>' + (tot === 0 ? ' (i termini si annullano)' : '') + '.', 'Il termine ' + (A.chiave(base) ? pl : 'noto'), 'Quanto fa la somma dei coefficienti dei termini simili ' + (A.chiave(base) ? 'in ' + pl : '(i numeri senza lettere)') + '?'));
+        var base = chiavi[k], parti = flat.filter(function (m) { return A.chiave(m) === k; }), totM = sommaC(parti), tot = testoC(totM), pl = A.parteLetterale(base);
+        passi.push(coefQ(totM, parti, ['Somma i coefficienti dei termini con parte letterale ' + pl + (A.chiave(base) ? '' : ' (i numeri senza lettera)') + '.', 'Sono: ' + parti.map(testoC).join(', ') + '.'], 'Coefficienti: ' + parti.map(function (m, i) { return (i && m.c >= 0 ? '+ ' : '') + (m.c < 0 ? '− ' + A.coefTesto(m) : A.coefTesto(m)); }).join(' ') + ' = <strong>' + tot + '</strong>' + (totM.c === 0 ? ' (i termini si annullano)' : '') + '.', 'Il termine ' + (A.chiave(base) ? pl : 'noto'), 'Quanto fa la somma dei coefficienti dei termini simili ' + (A.chiave(base) ? 'in ' + pl : '(i numeri senza lettere)') + '?'));
       });
     } else if (o.t === 'monopoly') {
       o.p.forEach(function (t) { var pr = A.mulM(o.m, t); passi.push(monoQ(pr, ['Moltiplica ' + A.testoMono(o.m) + ' per ' + A.testoMono(t) + ': coefficienti per coefficienti, esponenti sommati.'], A.testoMono(o.m) + ' · (' + A.testoMono(t) + ') = <strong>' + A.testoMono(pr) + '</strong>.', 'Moltiplica per ' + A.testoMono(t), 'Quanto fa ' + A.testoMono(o.m) + ' · (' + A.testoMono(t) + ')?')); });
@@ -68,23 +90,20 @@ window.POLI_ES = (function () {
       var ch = {}; o.p.forEach(function (m) { ch[A.chiave(m)] = m; });
       Object.keys(ch).sort(function (a, b) { return A.grado(ch[b]) - A.grado(ch[a]) || (a < b ? -1 : 1); }).forEach(function (k) {
         var parti = o.p.filter(function (m) { return A.chiave(m) === k; }); if (parti.length < 2) return;
-        var tot = parti.reduce(function (s, m) { return s + m.c; }, 0), pl = A.parteLetterale(parti[0]);
-        passi.push(numQ(tot, ['Somma i coefficienti dei termini con ' + (A.chiave(parti[0]) ? 'parte letterale ' + pl : 'solo numeri') + ': ' + parti.map(function (m) { return m.c; }).join(', ') + '.'], 'Il termine ' + (A.chiave(parti[0]) ? pl : 'noto') + ': ' + parti.map(function (m, i) { return (i && m.c >= 0 ? '+ ' : '') + (m.c < 0 ? '− ' + (-m.c) : m.c); }).join(' ') + ' = <strong>' + tot + '</strong>.', 'Somma i simili', 'Quanto fa la somma dei coefficienti dei termini simili ' + (A.chiave(parti[0]) ? 'in ' + pl : '(solo numeri)') + '?'));
+        var totM = sommaC(parti), tot = testoC(totM), pl = A.parteLetterale(parti[0]);
+        passi.push(coefQ(totM, parti, ['Somma i coefficienti dei termini con ' + (A.chiave(parti[0]) ? 'parte letterale ' + pl : 'solo numeri') + ': ' + parti.map(testoC).join(', ') + '.'], 'Il termine ' + (A.chiave(parti[0]) ? pl : 'noto') + ': ' + parti.map(function (m, i) { return (i && m.c >= 0 ? '+ ' : '') + (m.c < 0 ? '− ' + A.coefTesto(m) : A.coefTesto(m)); }).join(' ') + ' = <strong>' + tot + '</strong>.', 'Somma i simili', 'Quanto fa la somma dei coefficienti dei termini simili ' + (A.chiave(parti[0]) ? 'in ' + pl : '(solo numeri)') + '?'));
       });
     }
     passi.push(polyQ(r, ['Scrivi i termini dal grado più alto al più basso, con i segni giusti.'], 'Il polinomio finale è <strong>' + A.testoPoly(r) + '</strong>.', 'Scrivi il risultato', 'Scrivi il polinomio finale, ridotto e ordinato (potenze con ^).'));
     var inizio = o.t === 'riduci' ? 'Riduci il polinomio: ' : nome + ': ';
-    return { testata: '<p class="tt-q">' + inizio + mathExpr(o) + '</p>', passi: passi, fine: '<p class="tt-q">' + testoExpr(o) + ' = ' + A.testoPoly(r) + '</p><p class="mm-p">' + ({ somma: 'Con il + davanti si tolgono le parentesi senza cambiare niente; poi si sommano i simili.', diff: 'Con il − davanti si tolgono le parentesi cambiando tutti i segni; poi si sommano i simili.', monopoly: 'Il monomio si moltiplica per ogni termine del polinomio (proprietà distributiva).', poly: 'Ogni termine del primo polinomio si moltiplica per ogni termine del secondo; poi si sommano i simili.', riduci: 'Si sommano i coefficienti dei termini simili e si ordina dal grado più alto.' })[o.t] + '</p>' };
+    return conFrazioni({ testata: '<p class="tt-q">' + inizio + mathExpr(o) + '</p>', passi: passi, fine: '<p class="tt-q">' + testoExpr(o) + ' = ' + A.testoPoly(r) + '</p><p class="mm-p">' + ({ somma: 'Con il + davanti si tolgono le parentesi senza cambiare niente; poi si sommano i simili.', diff: 'Con il − davanti si tolgono le parentesi cambiando tutti i segni; poi si sommano i simili.', monopoly: 'Il monomio si moltiplica per ogni termine del polinomio (proprietà distributiva).', poly: 'Ogni termine del primo polinomio si moltiplica per ogni termine del secondo; poi si sommano i simili.', riduci: 'Si sommano i coefficienti dei termini simili e si ordina dal grado più alto.' })[o.t] + '</p>' });
   }
 
 
   /* ── lettura di una riga: «(3x^2+2x-1) + (x^2-4x+5)», «2x(3x-1)», «(x+3)(x+2)», «3x+2-x+5» ── */
   function Err(m) { this.msg = m; }
   var SUPD = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-  function pulisci(s) {
-    s = String(s || '').replace(/\s+/g, '').replace(/[−–—]/g, '-').replace(/[·×]/g, '*');
-    return s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, function (m) { return '^' + m.split('').map(function (c) { return SUPD.indexOf(c); }).join(''); });
-  }
+  function pulisci(s) { return A.norm(String(s || '')); }   /* spazi, segni, esponenti ², frazioni ½ ¹⁄₂ → 1/2 */
   function operando(s, cosa) {
     var p = A.parsePoly(s);
     if (!p) throw new Err(cosa + ' va scritto con i segni + e −, per esempio 3x^2-5x+2');
@@ -93,6 +112,7 @@ window.POLI_ES = (function () {
   function limiti(lista) {
     lista.forEach(function (m) {
       if (Math.abs(m.c) > 99) throw new Err('coefficienti troppo grandi: al massimo 99');
+      if (A.den(m) > 99) throw new Err('denominatori troppo grandi: al massimo 99');
       Object.keys(m.e).forEach(function (k) { if (m.e[k] > 6) throw new Err('esponenti troppo grandi: al massimo 6'); });
     });
     if (lista.length > 6) throw new Err('al massimo 6 termini per polinomio');
@@ -101,8 +121,7 @@ window.POLI_ES = (function () {
     var s = pulisci(testo);
     if (!s) throw new Err('scrivi l\'operazione, per esempio (3x^2+2x-1)+(x^2-4x+5)');
     if (s.length > 90) throw new Err('espressione troppo lunga');
-    if (/\//.test(s)) throw new Err('le frazioni e le divisioni non sono previste nei polinomi');
-    if (/[^0-9a-z+\-*^()]/.test(s)) throw new Err('caratteri non ammessi: usa cifre, lettere minuscole, + − · ^ e parentesi');
+    if (/[^0-9a-z+\-*^()\/]/.test(s)) throw new Err('caratteri non ammessi: usa cifre, lettere minuscole, + − · ^, frazioni come 1/2x e parentesi');
     var voci = [], depth = 0, cur = '';
     for (var i = 0; i < s.length; i++) {
       var c = s.charAt(i);
@@ -157,7 +176,7 @@ window.POLI_ES = (function () {
       default: return valuta(n.a); /* grp */
     }
   }
-  function iniziaConCifra(n) { return n.k === 'mono' ? !Object.keys(n.m.e).length || n.m.c !== 1 : n.k === 'val'; }
+  function iniziaConCifra(n) { return n.k === 'mono' ? !Object.keys(n.m.e).length || n.m.c !== 1 || !!n.m.d : n.k === 'val'; }
   function rendi(n, ctx, M) {
     switch (n.k) {
       case 'mono': return M.mono(n.m);
@@ -191,7 +210,8 @@ window.POLI_ES = (function () {
         i++; var n = { k: 'grp', br: c, a: inner };
         return peek() === '^' ? potenza(n) : n;
       }
-      var m = /^(\d*)((?:[a-z](?:\^\d+)?)*)/.exec(s.slice(i));
+      if (peek() === '/') throw new Err('la frazione va scritta davanti alla lettera, per esempio 1/2x (le divisioni non sono previste)');
+      var m = /^(\d+\/\d+|\d*)((?:[a-z](?:\^\d+)?)*)/.exec(s.slice(i));
       if (!m || !m[0]) throw new Err('non capisco «' + s.slice(i, i + 6) + '»: scrivi monomi come 3x^2, parentesi e le operazioni + − ·');
       i += m[0].length;
       var mono = A.parseMono(m[0]); if (!mono) throw new Err('monomio non valido: «' + m[0] + '»');
@@ -220,15 +240,14 @@ window.POLI_ES = (function () {
       return n;
     }
     var ast = espr(0);
-    if (i < s.length) throw new Err(')]}'.indexOf(peek()) >= 0 ? 'parentesi chiusa senza apertura' : 'non capisco «' + s.slice(i, i + 6) + '»');
+    if (i < s.length) throw new Err(')]}'.indexOf(peek()) >= 0 ? 'parentesi chiusa senza apertura' : peek() === '/' ? 'la frazione va scritta davanti alla lettera, per esempio 1/2x (le divisioni non sono previste)' : 'non capisco «' + s.slice(i, i + 6) + '»');
     return ast;
   }
   function leggiGen(testo) {
     var s = pulisci(testo);
     if (!s) throw new Err('scrivi l\'espressione, per esempio 2[3(x+1)-(x-4)]-5x');
     if (s.length > 120) throw new Err('espressione troppo lunga');
-    if (/\//.test(s)) throw new Err('le frazioni e le divisioni non sono ancora previste');
-    if (/[^0-9a-z+\-*^()\[\]{}]/.test(s)) throw new Err('caratteri non ammessi: usa cifre, lettere minuscole, + − · ^ e le parentesi ( ) [ ] { }');
+    if (/[^0-9a-z+\-*^()\[\]{}\/]/.test(s)) throw new Err('caratteri non ammessi: usa cifre, lettere minuscole, + − · ^, frazioni come 1/2x e le parentesi ( ) [ ] { }');
     var ast = parseGen(s);
     if (!haGruppi(ast)) throw new Err('scrivi almeno una parentesi');
     var r = valuta(ast);
@@ -255,9 +274,9 @@ window.POLI_ES = (function () {
   function conta(n) { return n.k === 'val' ? n.p.length : n.k === 'mono' ? 1 : (conta(n.a) + (n.b ? conta(n.b) : 0)); }
   /* ── i prodotti notevoli: riconosce la forma e prepara un commento breve, con gli A e B veri dell'esercizio ── */
   function tm(m) { return A.testoMono(m); }
-  function tp(m) { return m.c < 0 ? '(' + tm(m) + ')' : tm(m); }          // tra parentesi se negativo
-  function pw(m) { return (m.c === 1 && A.lettere(m).length === 1) || (m.c > 0 && !A.lettere(m).length) ? tm(m) : '(' + tm(m) + ')'; }   // base di una potenza
-  function abs(m) { return A.M(Math.abs(m.c), m.e); }
+  function tp(m) { return m.c < 0 || m.d ? '(' + tm(m) + ')' : tm(m); }          // tra parentesi se negativo
+  function pw(m) { return !m.d && ((m.c === 1 && A.lettere(m).length === 1) || (m.c > 0 && !A.lettere(m).length)) ? tm(m) : '(' + tm(m) + ')'; }   // base di una potenza
+  function abs(m) { return A.M(Math.abs(m.c), m.e, m.d); }
   function per(k, m) { return A.mulM(A.M(k, {}), m); }
   function uguali(p, q) { return A.riduci(p).length === p.length && A.riduci(q).length === q.length && A.eq(p, q); }
   function sviluppo(lista) { return lista.map(function (m, i) { return tm(m).charAt(0) === '−' ? (i ? ' − ' : '−') + tm(m).slice(1) : (i ? ' + ' : '') + tm(m); }).join(''); }

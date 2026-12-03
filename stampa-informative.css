@@ -1,0 +1,67 @@
+/* Stampa delle informative privacy e dei loro moduli (consenso, revoca).
+   Caricato con media="print" DOPO gli stili della pagina: A4, corpo 9,5 pt,
+   interlinea contenuta, niente salti pagina che lasciano mezze pagine bianche.
+   Il modulo comincia sempre su una pagina nuova; la revoca lo segue sulla
+   stessa pagina se c'è posto. Sullo schermo non cambia nulla. */
+
+@page{size:A4;margin:12mm 14mm 13mm}
+
+html,body{background:#fff!important}
+body{-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#000}
+body>*:not(#main),#fab-home,.fab-wrap,#google_translate_element,.skiptranslate,
+.inf-indice,.inf-nav,.btn-stampa,.btn-gold,.btn-outline-dark,footer{display:none!important}
+#main section{background:#fff!important;padding:0!important}
+.prv-body{max-width:none!important;padding:0!important;margin:0!important}
+
+/* Testata: solo titolo e sottotitolo, senza decorazioni */
+.page-hero{background:#fff!important;padding:0 0 2mm!important;margin:0 0 2.5mm!important;min-height:0!important;border-bottom:1.2pt solid #2C3E2D!important;overflow:visible!important}
+.page-hero::before,.page-hero::after,.page-hero>*:not(.w),.page-hero .breadcrumb,.page-hero .gold-bar{display:none!important}
+.page-hero .w{padding:0!important;max-width:none!important}
+.page-hero h1{font-size:17pt!important;line-height:1.15!important;margin:0 0 1.2mm!important;color:#000!important}
+.page-hero h1 em{color:#2C3E2D!important}
+.page-hero .sub{font-size:9pt!important;line-height:1.35!important;margin:0!important;max-width:none!important;color:#222!important}
+.prv-updated{font-size:7pt!important;margin:0 0 2.5mm!important;color:#333!important}
+
+/* Testo dell'informativa */
+.prv-art{margin:0 0 3mm!important;break-inside:auto!important;page-break-inside:auto!important}
+.prv-art h2{font-size:12pt!important;line-height:1.2!important;margin:0 0 1.2mm!important;padding-bottom:.8mm!important;color:#1d2b1e!important;break-after:avoid;page-break-after:avoid}
+.prv-art h3{font-size:7.5pt!important;margin:2mm 0 .8mm!important;break-after:avoid;page-break-after:avoid}
+.prv-art p,.prv-art ul,.prv-art ol{font-size:9.3pt!important;line-height:1.42!important;margin:0 0 1.5mm!important;color:#000!important;orphans:3;widows:3}
+.prv-art ul,.prv-art ol{padding-left:5mm!important}
+.prv-art li{margin-bottom:.5mm!important}
+.prv-art a{color:#000!important}
+.inf-box{font-size:8.6pt!important;line-height:1.38!important;padding:1.8mm 3mm!important;margin:0 0 3mm!important;border-radius:2px!important;color:#000!important;break-inside:avoid}
+
+/* Tabelle */
+.prv-table-wrap{overflow:visible!important}
+.prv-table{min-width:0!important;font-size:8.3pt!important;margin:1.5mm 0 2mm!important}
+.prv-table th{font-size:6.8pt!important;padding:1mm 2mm!important;background:#e9ede7!important;color:#1d2b1e!important;border-bottom:.6pt solid #555!important}
+.prv-table td{padding:1mm 2mm!important;line-height:1.35!important;color:#000!important}
+.prv-table tr{break-inside:avoid;page-break-inside:avoid}
+.prv-table tr:nth-child(even) td{background:#f4f6f3!important}
+
+/* Moduli di consenso e revoca */
+.mod{box-shadow:none!important;border:.6pt solid #555!important;border-radius:2px!important;margin:0 0 4mm!important;break-before:page;page-break-before:always;break-inside:avoid;page-break-inside:avoid}
+.mod~.mod{break-before:auto;page-break-before:auto}
+.mod-hdr{background:#e9ede7!important;border-bottom:.6pt solid #555!important;padding:1.3mm 3mm!important}
+.mod-hdr h2{font-size:8pt!important;letter-spacing:.06em!important;color:#1d2b1e!important}
+.mod-body{padding:2.5mm 3.5mm 3mm!important;font-size:9.3pt!important;line-height:1.5!important;color:#000!important}
+.mod-body p,.mod-body .scelta,.mod-body li{font-size:9.3pt!important;line-height:1.55!important}
+.mod-body p{margin:0 0 2mm!important;color:#000!important}
+.mod-body p.print-only{font-size:8.6pt!important;line-height:1.35!important;margin-bottom:2.5mm!important}
+/* Le righe da compilare stanno nel testo, come «______» */
+.mod-body p .riga,.mod-body li .riga{display:inline-block!important;vertical-align:baseline;min-width:45mm;width:auto;min-height:0!important;height:4.8mm!important;margin:0 1mm!important;border-bottom:.6pt solid #000!important}
+.mod-body .scelta{margin:1.2mm 0!important;gap:1mm 6mm!important}
+.mod-body .scelta span.box{width:3.2mm!important;height:3.2mm!important;border:.7pt solid #000!important}
+.mod-firme{margin-top:3mm!important;gap:3mm 8mm!important}
+.mod-firme .riga{display:block!important;height:9mm!important;min-height:0!important;margin:0!important;border-bottom:.6pt solid #000!important}
+.mod-firme small{font-size:6.5pt!important;margin-top:.6mm!important;color:#000!important}
+.mod-body p[style*="font-size"]{font-size:7.8pt!important;line-height:1.35!important;margin-top:2.5mm!important;color:#222!important}
+
+/* Stampa del solo modulo (pulsanti «Stampa il modulo») */
+body[data-stampa] .mod{break-before:auto!important;page-break-before:auto!important;margin:0!important}
+
+/* Elenco delle informative (privacy-moduli) */
+.inf-card{box-shadow:none!important;border:.5pt solid #bbb!important;border-left:2pt solid #b8922a!important;border-radius:2px!important;padding:1.4mm 3mm!important;margin:0 0 1.6mm!important;break-inside:avoid}
+.inf-card strong{font-size:9.5pt!important;margin-bottom:.3mm!important;color:#1d2b1e!important}
+.inf-card span{font-size:8.5pt!important;line-height:1.35!important;color:#222!important}

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="description" content="Il catalogo della biblioteca del Convitto Costaggini di Rieti: cerca un libro per titolo, autore, anno, genere o editore e guarda se è disponibile per il prestito."/>
+  <meta property="og:title" content="Catalogo della biblioteca — Convitto &quot;Costaggini&quot; Rieti"/>
+  <meta property="og:description" content="Tutti i libri della biblioteca del Convitto, con autore, anno, genere e disponibilità."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="Convitto Costaggini — Rieti"/>
+  <meta name="theme-color" content="#2C3E2D"/>
+  <title>Catalogo della biblioteca | Convitto "Costaggini" — Rieti</title>
+  <link rel="canonical" href="https://convitto.alberghierorieti.edu.it/catalogo-libri.html"/>
+  <link rel="stylesheet" href="fonts.css"/>
+  <link rel="stylesheet" href="style.min.css"/>
+  <link rel="stylesheet" href="biblioteca-catalogo.css"/>
+  <link rel="icon" href="favicon.ico" sizes="any"/>
+  <style>
+.cl-hero{background:#16241a;color:var(--av);padding:2.2rem 0 2.6rem}
+.cl-hero .breadcrumb a{color:rgba(245,240,232,.85)}
+.cl-hero .lbl{font:800 .64rem var(--fu);letter-spacing:.18em;text-transform:uppercase;color:var(--oro2)}
+.cl-hero h1{font-family:var(--fd);font-weight:300;font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.08;color:#fff;margin:.4rem 0 .8rem}
+.cl-hero h1 em{font-style:italic;color:var(--oro3)}
+.cl-hero p{max-width:62ch;line-height:1.75;color:rgba(245,240,232,.86);margin:0 0 .6rem}
+.cl-hero a.vai{color:var(--oro3)}
+.cl-sez{background:var(--av);padding:2rem 0 4rem}
+.cl-nota{font-size:.86rem;color:var(--txt2);line-height:1.6;margin:1.6rem 0 0;max-width:70ch}
+.cl-msg{background:#fff;border:1px solid var(--av3);border-radius:12px;padding:1.2rem;line-height:1.6}
+  </style>
+  <script src="app.js" defer></script>
+</head>
+<body data-page="biblioteca">
+<script src="nav-header.min.js"></script>
+<main id="main">
+  <section class="cl-hero" aria-labelledby="cl-h1">
+    <div class="w">
+      <nav class="breadcrumb" aria-label="Percorso">
+        <a href="./">Home</a> <span>›</span> <a href="biblioteca.html">Biblioteca e Lettura</a> <span>›</span> <span aria-current="page" style="color:var(--oro2)">Catalogo</span>
+      </nav>
+      <p class="lbl">Biblioteca del Convitto</p>
+      <h1 id="cl-h1">Il catalogo <em>dei nostri libri</em></h1>
+      <p>Cerca per titolo, autore, genere, editore o anno di pubblicazione e guarda subito se il libro è disponibile. Per prenderlo in prestito basta chiedere a un educatore o al referente della biblioteca.</p>
+      <p><a class="vai" href="biblioteca.html">← La biblioteca e il Progetto Lettura</a></p>
+    </div>
+  </section>
+  <section class="cl-sez">
+    <div class="w">
+      <div id="cl-box"><p class="cl-msg">Caricamento del catalogo…</p><noscript><p class="cl-msg">Per consultare il catalogo serve JavaScript.</p></noscript></div>
+      <p class="cl-nota">Le copertine sono disegnate dal sito: la pagina non carica immagini da altri servizi. Qui non compare mai chi ha un libro in prestito. <a href="aula/biblioteca/">Accesso del personale</a></p>
+    </div>
+  </section>
+</main>
+<script src="nav.min.js"></script>
+<script src="supabase.js"></script>
+<script src="biblioteca-catalogo.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('cl-box');
+  function errore() { box.innerHTML = '<p class="cl-msg">Il catalogo in questo momento non si carica. Riprovate tra qualche minuto.</p>'; }
+  fetch(SUPABASE_URL + '/rest/v1/rpc/biblioteca_catalogo', {
+    method: 'POST', headers: { 'apikey': SUPABASE_PUB, 'Content-Type': 'application/json' }, body: '{}'
+  }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (libri) {
+    if (!Array.isArray(libri)) return errore();
+    BIBLIO.catalogo(box, libri, { url: true });
+  }).catch(errore);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+/* Biblioteca: catalogo (pubblico e personale) */
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bb-filtri{display:grid;gap:.8rem 1rem;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));background:var(--bco);border:1px solid var(--av3);border-radius:14px;padding:1.1rem;margin:0 0 1rem}
+.bb-q{grid-column:1/-1}
+.bb-campo label,.bb-lab{display:block;font:800 .66rem var(--fu);letter-spacing:.08em;text-transform:uppercase;color:var(--bosco);margin:0 0 .3rem}
+.bb-campo input,.bb-campo select,.bb-campo textarea{width:100%;box-sizing:border-box;font:500 .95rem var(--fu);color:var(--txt);padding:.6rem .7rem;border:1.5px solid var(--av3);border-radius:9px;background:#fff;min-height:44px}
+.bb-campo textarea{min-height:90px;resize:vertical}
+.bb-campo input:focus,.bb-campo select:focus,.bb-campo textarea:focus{outline:2px solid var(--oro);outline-offset:1px}
+.bb-q input{font-size:1.05rem}
+.bb-due{display:flex;gap:.5rem}
+.bb-az{display:flex;align-items:flex-end}
+.bb-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.55rem 1rem;border:0;border-radius:10px;background:var(--bosco);color:#fff;font:800 .78rem var(--fu);letter-spacing:.05em;text-transform:uppercase;cursor:pointer;text-decoration:none}
+.bb-btn:hover,.bb-btn:focus-visible{background:var(--bosco2)}
+.bb-btn:focus-visible{outline:3px solid var(--oro2);outline-offset:2px}
+.bb-btn.chiaro{background:var(--av2);color:var(--bosco);border:1px solid var(--av3)}
+.bb-btn.chiaro:hover{background:var(--av3)}
+.bb-btn.oro{background:var(--oro2);color:var(--bosco)}
+.bb-btn.rosso{background:#9b2c22}
+.bb-btn.piccolo{min-height:36px;padding:.35rem .75rem;font-size:.7rem}
+.bb-btn:disabled{opacity:.6;cursor:wait}
+.bb-btn[hidden]{display:none}
+.bb-conto{font:700 .9rem var(--fu);color:var(--txt2);margin:.2rem 0 .8rem}
+.bb-elenco{list-style:none;margin:0;padding:0;display:grid;gap:.8rem}
+.bb-libro{display:flex;gap:1rem;background:#fff;border:1px solid var(--av3);border-radius:12px;padding:.9rem;align-items:flex-start}
+.bb-cop{flex:0 0 74px;height:108px;border-radius:3px 6px 6px 3px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:.45rem .4rem;box-shadow:inset 5px 0 0 rgba(0,0,0,.25),0 3px 8px rgba(0,0,0,.18);overflow:hidden}
+.bb-cop-t{font:600 .66rem/1.2 var(--fd);overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical}
+.bb-cop-a{font:700 .5rem/1.2 var(--fu);text-transform:uppercase;letter-spacing:.06em;color:var(--oro3)}
+.bb-corpo{flex:1;min-width:0}
+.bb-tit{font-family:var(--fd);font-weight:600;font-size:1.25rem;line-height:1.2;color:var(--bosco);margin:0 0 .2rem}
+.bb-sotto{display:block;font-weight:400;font-size:.95rem;color:var(--txt2)}
+.bb-aut{margin:0 0 .2rem;font-size:.92rem}
+.bb-link{background:none;border:0;padding:0;font:600 .92rem var(--fu);color:var(--bosco);text-decoration:underline;text-decoration-color:var(--oro);text-underline-offset:3px;cursor:pointer;min-height:24px}
+.bb-link:hover{color:var(--oro-txt)}
+.bb-meta{margin:0 0 .35rem;font-size:.84rem;color:var(--txt2)}
+.bb-gen{margin:0 0 .35rem;display:flex;flex-wrap:wrap;gap:.3rem}
+.bb-chip{background:var(--av);border:1px solid var(--av3);border-radius:99px;padding:.15rem .6rem;font:700 .72rem var(--fu);color:var(--bosco);cursor:pointer;min-height:26px}
+.bb-chip:hover{background:var(--av2)}
+.bb-stato{margin:.2rem 0 0;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.bb-disp{display:inline-block;border-radius:99px;padding:.15rem .6rem;font:800 .7rem var(--fu);letter-spacing:.03em}
+.bb-disp.si{background:#e3efe3;color:#1f4d22}
+.bb-disp.no{background:#f1e8d5;color:#6a4d0a}
+.bb-disp.rit{background:#fbe3e0;color:#8a1f17}
+.bb-coll{font-size:.78rem;color:var(--txt2)}
+.bb-det{margin:.45rem 0 0;font-size:.88rem}
+.bb-det summary{cursor:pointer;font-weight:700;color:var(--bosco);min-height:24px}
+.bb-det p{margin:.4rem 0 0;line-height:1.6;color:var(--txt2);white-space:pre-line}
+.bb-azioni{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}
+.bb-altro-p{text-align:center;margin:1.2rem 0 0}
+@media (max-width:520px){.bb-cop{flex-basis:56px;height:82px}.bb-tit{font-size:1.1rem}.bb-filtri{grid-template-columns:1fr 1fr}.bb-filtri .bb-q,.bb-filtri .bb-anni{grid-column:1/-1}}
+@media print{.bb-filtri,.bb-azioni,.bb-altro-p{display:none}.bb-libro{break-inside:avoid;border:0;border-bottom:1px solid #ccc;border-radius:0}}

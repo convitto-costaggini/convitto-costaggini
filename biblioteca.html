@@ -61,6 +61,12 @@
 .bib-due{display:grid;gap:2.5rem;align-items:center}
 @media (min-width:900px){.bib-due{grid-template-columns:1fr 1.15fr;gap:3.5rem}.bib-due.inv>:first-child{order:2}.bib-due.segui{align-items:start}.bib-media{position:sticky;top:110px}}
 
+/* Catalogo */
+.bib-cat{margin:1.6rem 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}
+.bib-cat a{display:inline-flex;align-items:center;min-height:44px;font-family:var(--fu);font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:#fff;background:var(--bosco);border-radius:40px;padding:.7rem 1.3rem}
+.bib-cat a:hover,.bib-cat a:focus-visible{background:var(--bosco2);outline:3px solid var(--oro2);outline-offset:2px}
+.bib-cat span{font-size:.86rem;color:var(--txt2);line-height:1.5}
+
 /* Servizi */
 .bib-servizi{list-style:none;padding:0;margin:1.6rem 0 0;display:grid;gap:.7rem;grid-template-columns:1fr}
 @media (min-width:520px){.bib-servizi{grid-template-columns:1fr 1fr}}
@@ -188,6 +194,7 @@
           <li><span class="ic" aria-hidden="true">✍️</span><span><b>Incontri con autori</b><span class="d">Chi scrive i libri, dal vivo, a rispondere alle domande.</span></span></li>
           <li><span class="ic" aria-hidden="true">🔎</span><span><b>Ricerche sul web</b><span class="d">Imparare a cercare, scegliere le fonti e verificarle.</span></span></li>
         </ul>
+        <p class="bib-cat"><a href="catalogo-libri.html">Sfoglia il catalogo dei libri</a><span>Cerca per titolo, autore, genere o anno e guarda se il libro è disponibile.</span></p>
       </div>
       <div class="bib-media">
         <div class="bib-show" data-gal="biblioteca" aria-label="Galleria: la biblioteca del Convitto"></div>

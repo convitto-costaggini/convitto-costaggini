@@ -28,23 +28,26 @@
     else h += '<form class="fz-risp" id="es-f" novalidate><label for="es-in">La tua risposta' + (u.u ? ' (' + esc(u.u) + ')' : '') + '</label><div class="fz-risp-r"><input id="es-in" type="text" inputmode="' + (u.num ? 'numeric' : 'text') + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(u.ph) + '"/><button type="submit" class="fz-btn">Controlla</button></div></form>';
     h += '<p class="fz-fb" id="es-fb" role="status" aria-live="polite"></p><p class="tt-aiuto" id="es-aiuto"></p><div class="fz-azioni">';
     if (!s.ok) h += '<button type="button" class="fz-btn sec" id="es-sugg">Suggerimento</button>';
-    h += '<button type="button" class="fz-btn sec" id="es-sol">Mostra la soluzione</button>' + (R.tutor(e) ? '<button type="button" class="fz-btn sec" id="es-guida">Aiutami passo passo</button>' : '');
+    h += '<button type="button" class="fz-btn sec" id="es-sol"' + (s.tent || s.ok ? '' : ' hidden') + '>Mostra la soluzione</button>' + (R.tutor(e) ? '<button type="button" class="fz-btn sec" id="es-guida">Aiutami passo passo</button>' : '');
     h += '</div><div id="es-solbox" class="fz-esito" hidden></div><div class="es-nav">' + (cur > 0 ? '<button type="button" class="fz-btn sec" id="es-prec">← Precedente</button>' : '<span></span>') + (cur + 1 < ES.length ? '<button type="button" class="fz-btn" id="es-succ">Successivo →</button>' : '<button type="button" class="fz-btn" id="es-fine">Come è andata?</button>') + '</div>';
     area.innerHTML = h;
     pallini();
     if (focus) { var i = $('es-in') || area.querySelector('[data-r]') || $('es-succ') || $('es-fine'); if (i) i.focus(); }
   }
+  /* la soluzione compare solo al bisogno: dopo il primo errore (o a esercizio fatto) */
+  function apriSol() { var b = $('es-sol'); if (b && b.hidden) { b.hidden = false; return true; } return false; }
   function fb(msg, cls) { var f = $('es-fb'); f.className = 'fz-fb ' + (cls || ''); f.innerHTML = msg; }
   function risposta(v) {
     var e = ES[cur], s = S[cur];
     var r = R.giudica(e, v, s.fase);
     if (e.k === 'problema' && !s.fase) {
       if (r.ok) { s.fase = 1; disegna(true); return; }
-      s.tent++; fb(r.msg, 'no'); return;
+      s.tent++; fb(r.msg + (apriSol() ? ' Se ti serve, ora puoi vedere la soluzione.' : ''), 'no'); return;
     }
     if (r.ok) { s.ok = true; s.msg = r.msg; disegna(false); var n = $('es-succ') || $('es-fine'); if (n) n.focus(); return; }
     s.tent++;
-    fb((r.msg || 'Non ancora. Ricontrolla i passaggi.') + (s.tent >= 2 ? ' Prova con il suggerimento' + (R.tutor(e) ? ' o con «Aiutami passo passo»' : '') + '.' : ''), r.cls || 'no');
+    var nuova = apriSol();
+    fb((r.msg || 'Non ancora. Ricontrolla i passaggi.') + (nuova ? ' Se ti serve, ora puoi vedere la soluzione.' : '') + (s.tent >= 2 ? ' Prova con il suggerimento' + (R.tutor(e) ? ' o con «Aiutami passo passo»' : '') + '.' : ''), r.cls || 'no');
     var i = $('es-in'); if (i) { i.focus(); try { i.select(); } catch (x) {} }
   }
   function fine() {
@@ -63,7 +66,7 @@
     if (b.id === 'es-fine') return fine();
     if (b.id === 'es-torna') { disegna(true); return; }
     if (b.id === 'es-sugg') { $('es-aiuto').textContent = R.suggerimento(e); return; }
-    if (b.id === 'es-sol') { var s = $('es-solbox'); s.innerHTML = '<div class="tt-fine">' + R.soluzione(e) + '</div>'; s.hidden = false; return; }
+    if (b.id === 'es-sol') { SOLUZIONE.mostra($('es-solbox'), R.soluzione(e)); return; }
     if (b.id === 'es-guida') { TU.avvia(R.tutor(e), $('tt-area')); return; }
   });
   $('es-pallini').addEventListener('click', function (ev) {

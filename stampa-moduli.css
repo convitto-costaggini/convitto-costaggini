@@ -1,0 +1,90 @@
+/* Stampa dei moduli (accoglienza, ammissione, semiconvitto).
+   Caricato con media="print" DOPO gli stili della pagina: rende la stampa
+   compatta e uniforme (A4, corpo 9,5 pt, spazi ridotti, intestazioni chiare
+   che non consumano toner). Sullo schermo non cambia nulla. */
+
+@page{size:A4;margin:11mm 13mm 12mm}
+
+html,body{background:#fff!important}
+body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#main>section{background:#fff!important;padding:0!important}
+.mf-paper,.da-paper,.sc-paper{max-width:none!important;margin:0!important}
+
+/* Titolo stampato in testa al foglio */
+.print-title{font-size:13pt!important;line-height:1.25!important;margin:0 0 2.5mm!important;padding-bottom:1.8mm!important;border-bottom:1.2pt solid #2C3E2D!important;text-align:left!important;color:#000!important;letter-spacing:0!important}
+
+/* Riquadri delle sezioni */
+.mf-section,.mf-modulo,.da-section,.sc-section{box-shadow:none!important;border:.6pt solid #555!important;border-radius:2px!important;margin:0 0 2.6mm!important;break-inside:avoid;page-break-inside:avoid}
+.mf-section-hdr,.mf-modulo-hdr,.da-section-hdr,.sc-section-hdr{background:#e9ede7!important;border-bottom:.6pt solid #555!important;padding:1.1mm 3mm!important;gap:2mm!important;break-after:avoid;page-break-after:avoid}
+.mf-section-hdr h2,.mf-modulo-hdr h3,.da-section-hdr h2,.sc-section-hdr h2{font-size:7.5pt!important;letter-spacing:.08em!important;color:#1d2b1e!important;margin:0!important}
+.mf-section-hdr span,.da-section-hdr span,.sc-section-hdr span{font-size:7.5pt!important;color:#444!important}
+.mf-section-body,.mf-modulo-body,.da-section-body,.sc-section-body{padding:2.2mm 3mm 2.6mm!important}
+
+/* Testo */
+.mf-section-body p,.mf-modulo-body p,.da-section-body p,.sc-section-body p,.sc-testo,
+.mf-section-body li,.da-dichiarazione p,.da-doc-hdr,.da-doc-intro,.da-rata-label{font-size:9pt!important;line-height:1.38!important;color:#000!important}
+.mf-section-body p,.mf-modulo-body p,.da-section-body p,.sc-section-body p,.sc-testo,.da-dichiarazione p{margin:0 0 1.4mm!important;orphans:3;widows:3}
+.mf-section-body ul,.da-section-body ul{margin:0 0 1.4mm!important;padding-left:4.5mm!important}
+.mf-section-body li{margin-bottom:.6mm!important}
+.mf-nota,.da-nota{font-size:8pt!important;line-height:1.35!important;padding:1.6mm 2.5mm!important;margin:0 0 2.5mm!important;border-radius:2px!important;color:#000!important}
+.fill{color:#000!important;font-weight:700}
+
+/* Campi */
+.mf-grid,.da-grid,.sc-grid{gap:1.6mm 4mm!important;margin-bottom:0!important}
+.mf-grid+.mf-grid,.da-grid+.da-grid,.sc-grid+.sc-grid{margin-top:1.6mm!important}
+.mf-field,.da-field,.sc-field{gap:.5mm!important;break-inside:avoid}
+.mf-field label,.da-field label,.sc-field label,.sc-fieldset legend{font-size:6.5pt!important;letter-spacing:.05em!important;color:#000!important;margin-bottom:0!important}
+.mf-field input,.mf-field select,.mf-field textarea,
+.da-field input,.da-field select,.da-field textarea,
+.sc-field input,.sc-field textarea{font-size:9.5pt!important;padding:.8mm 2mm!important;min-height:6.2mm!important;border:.5pt solid #777!important;border-radius:1.5px!important;background:#fff!important;color:#000!important;box-shadow:none!important}
+.mf-field textarea,.da-field textarea,.sc-field textarea{min-height:11mm!important;height:auto!important;resize:none}
+.mf-field input::placeholder,.da-field input::placeholder,.sc-field input::placeholder,
+.mf-field textarea::placeholder,.da-field textarea::placeholder,.sc-field textarea::placeholder{color:transparent!important}
+.da-field input[type=date]:invalid,.mf-field input[type=date]:invalid,.sc-field input[type=date]:invalid{color:transparent!important}
+
+/* Caselle di spunta */
+.mf-check-row,.da-check-row,.da-radio-row,.sc-check-row{gap:1.6mm!important;margin:0 0 1mm!important;break-inside:avoid}
+.mf-check-row label,.da-check-row label,.da-radio-row label,.sc-check-row label,.da-radios label{font-size:8.5pt!important;line-height:1.35!important;color:#000!important}
+input[type=checkbox],input[type=radio]{width:3.2mm!important;height:3.2mm!important;margin:.4mm 0 0!important}
+
+/* Dichiarazioni, documenti, rate */
+.da-dichiarazione{padding:1.8mm 2.5mm!important;margin:0 0 2mm!important;border-radius:2px!important;break-inside:avoid}
+.da-doc{padding:1.6mm 2.5mm!important;border-radius:2px!important;break-inside:avoid}
+.da-docs{gap:1.6mm!important}
+.da-doc-intro,.da-rette{padding:1.6mm 2.5mm!important;margin:0 0 2mm!important;border-radius:2px!important}
+.da-rata{padding:.6mm 0!important}
+.da-rata-amount{font-size:9.5pt!important}
+
+/* Firme: spazio sufficiente per firmare, senza sprechi */
+.mf-firma,.da-firma,.sc-sig-row{margin-top:2.5mm!important;padding-top:1.5mm!important;gap:8mm!important;break-inside:avoid;page-break-inside:avoid}
+.sc-sig-row{padding:1.5mm 3mm 2.5mm!important}
+.mf-firma .linea,.da-firma .linea,.mf-firma-blocco .linea,.sc-sig-line{height:8mm!important;margin-bottom:.6mm!important;border-bottom:.6pt solid #000!important}
+.mf-firma small,.da-firma small,.mf-firma-blocco small,.sc-sig-label{font-size:6.5pt!important;color:#000!important;margin-top:0!important}
+.mf-firma-blocco{margin-top:2mm!important;padding-top:1.5mm!important;break-inside:avoid}
+.mf-firma-blocco:first-of-type{margin-top:1mm!important;padding-top:0!important}
+.mf-firma-blocco small{margin-bottom:0!important}
+.mf-data-stampa,.da-data-stampa{font-size:8.5pt!important;margin:1mm 0 0!important;color:#000!important}
+.mf-consegna,.sc-footer-note{font-size:7.5pt!important;line-height:1.35!important;padding:1.5mm 3mm!important;margin:1.5mm 0 0!important;color:#222!important}
+
+/* Intestazione del modulo Semiconvitto */
+.sc-intesta{padding-bottom:1.5mm!important;margin-bottom:2mm!important}
+.sc-titolo{font-size:14pt!important;margin:0 0 1.5mm!important}
+.sc-kick{font-size:7pt!important;margin:0 0 1mm!important}
+
+/* Il patto è un testo lungo: può continuare sulla pagina successiva */
+body[data-page="patto-di-corresponsabilita"] .mf-section{break-inside:auto;page-break-inside:auto}
+
+/* Solo il modulo: niente menu, pulsanti flottanti, traduttore */
+body>*:not(#main),#fab-home,.fab-wrap,#google_translate_element,.skiptranslate,.page-hero,footer,nav,.da-footer,.da-progress,.da-error,.mf-footer,.mf-footer-page,.sc-actions{display:none!important}
+
+/* Allegati: su carta servono solo il titolo del documento e la casella */
+input[type=file],.da-doc-file,.da-doc-status,.da-doc-intro{display:none!important}
+.da-doc-hdr{margin-bottom:.8mm!important}
+.da-doc-alt{margin-top:.8mm!important;padding-top:0!important;border-top:0!important}
+.da-doc-alt label{font-size:8.5pt!important;color:#000!important}
+
+/* Scheda sanitaria: righe più alte per scrivere a mano */
+body[data-page="scheda-informativa-sanitaria"] .mf-field textarea{min-height:16mm!important}
+
+/* Respiro tra i campi e il testo che segue */
+.mf-section-body>.mf-grid:not(:last-child),.da-section-body>.da-grid:not(:last-child),.sc-section-body>.sc-grid:not(:last-child){margin-bottom:2mm!important}

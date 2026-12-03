@@ -68,3 +68,7 @@
 .bg-camsel{margin-bottom:.6rem}
 .bg-camsel select{width:100%}
 .bg-camsel[hidden]{display:none}
+.bg-avv{max-width:min(460px,94vw)}
+.bg-avv-testo{margin:0;color:var(--txt,#2c2c2c);line-height:1.5}
+.bb-btn.bg-pericolo{background:#a3261c;color:#fff;border-color:#a3261c}
+.bb-btn.bg-pericolo:hover,.bb-btn.bg-pericolo:focus-visible{background:#7f1d15}

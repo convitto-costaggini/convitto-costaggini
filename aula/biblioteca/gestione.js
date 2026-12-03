@@ -81,9 +81,11 @@
     });
   }
   function esci() {
-    if (!confirm('Uscire? Per rientrare servirà un nuovo codice via mail. Su questo dispositivo si esce anche dall\'Aula.')) return;
-    try { localStorage.removeItem(K_SES); } catch (e) {}
-    login('', 'Siete usciti. Per rientrare chiedete un nuovo codice.');
+    conferma('Uscire?', 'Per rientrare servirà un nuovo codice via mail. Su questo dispositivo si esce anche dall\'Aula.', 'Esci').then(function (ok) {
+      if (!ok) return;
+      try { localStorage.removeItem(K_SES); } catch (e) {}
+      login('', 'Siete usciti. Per rientrare chiedete un nuovo codice.');
+    });
   }
 
   /* ───── dati ───── */
@@ -270,7 +272,7 @@
   }
   function restituisci(id, btn) {
     if (btn) btn.disabled = true;
-    chiama('restituisci', { id: id }).then(function () { carica(function () { avviso('Restituzione registrata.'); }); }).catch(function (e) { if (btn) btn.disabled = false; alert(messaggio(e)); });
+    chiama('restituisci', { id: id }).then(function () { carica(function () { avviso('Restituzione registrata.'); }); }).catch(function (e) { if (btn) btn.disabled = false; avvisa(messaggio(e), 'Restituzione non riuscita'); });
   }
   function rinnova(id) {
     var p = S.aperti.filter(function (x) { return x.id === id; })[0]; if (!p) return;
@@ -283,6 +285,28 @@
       });
     });
   }
+  /* Avvisi e conferme nello stile del sito, al posto di alert() e confirm() del browser.
+     Una finestra a parte (bg-avv), così può comparire anche sopra un'altra finestra già aperta. */
+  var avv = null;
+  function finestra(o) {
+    if (!avv) {
+      avv = document.createElement('dialog'); avv.className = 'bg-dlg bg-avv'; avv.setAttribute('aria-labelledby', 'bg-avv-t'); avv.setAttribute('aria-describedby', 'bg-avv-p');
+      document.body.appendChild(avv);
+    }
+    return new Promise(function (fatto) {
+      avv.innerHTML = '<div><h2 id="bg-avv-t">' + esc(o.titolo) + '</h2><p id="bg-avv-p" class="bg-avv-testo">' + esc(o.testo) + '</p><div class="fondo">' +
+        (o.no ? '<button class="bb-btn chiaro" type="button" data-r="0">' + esc(o.no) + '</button>' : '') +
+        '<button class="bb-btn' + (o.pericolo ? ' bg-pericolo' : '') + '" type="button" data-r="1">' + esc(o.si || 'Ho capito') + '</button></div></div>';
+      var esito = false;
+      avv.querySelectorAll('[data-r]').forEach(function (b) { b.addEventListener('click', function () { esito = b.getAttribute('data-r') === '1'; avv.close(); }); });
+      avv.addEventListener('close', function chiusa() { avv.removeEventListener('close', chiusa); fatto(esito); });
+      avv.showModal();
+      // con una domanda pericolosa il primo tasto attivo è «Annulla»
+      (avv.querySelector(o.no ? '[data-r="0"]' : '[data-r="1"]') || avv).focus();
+    });
+  }
+  function avvisa(testo, titolo) { return finestra({ titolo: titolo || 'Attenzione', testo: testo }); }
+  function conferma(titolo, testo, si) { return finestra({ titolo: titolo, testo: testo, si: si, no: 'Annulla', pericolo: true }); }
   function avviso(t) {
     var p = document.createElement('p'); p.className = 'bg-msg o'; p.setAttribute('role', 'status'); p.textContent = t;
     app.insertBefore(p, app.firstChild.nextSibling); setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 6000);
@@ -332,8 +356,10 @@
         chiama('aggiungi_copia', { libro_id: l.id }).then(function () { carica(function () { copieDialogo(S.libroDa[l.id]); }); }).catch(function (e) { m.textContent = messaggio(e); });
       });
       c.querySelector('#bg-del').addEventListener('click', function () {
-        if (!confirm('Eliminare «' + l.titolo + '» con tutte le sue copie e il suo storico? Non si può annullare.')) return;
-        chiama('elimina_libro', { id: l.id }).then(function () { dlg.close(); carica(function () { avviso('Libro eliminato.'); }); }).catch(function (e) { m.textContent = messaggio(e); });
+        conferma('Eliminare il libro?', '«' + l.titolo + '» sarà tolto dal catalogo con tutte le sue copie e il suo storico. Non si può annullare.', 'Elimina').then(function (ok) {
+          if (!ok) return;
+          chiama('elimina_libro', { id: l.id }).then(function () { dlg.close(); carica(function () { avviso('Libro eliminato.'); }); }).catch(function (e) { m.textContent = messaggio(e); });
+        });
       });
     });
   }
@@ -409,7 +435,7 @@
     return 'La fotocamera non si avvia' + (n ? ' (' + n + ')' : '') + '. Riprovate, oppure usate un lettore di codici a barre o scrivete il numero.';
   }
   function scansiona(fatto) {
-    if (!PUO_CAM) { alert('Questo browser non può usare la fotocamera. Usate un lettore di codici a barre oppure scrivete il numero.'); return; }
+    if (!PUO_CAM) { avvisa('Questo browser non può usare la fotocamera. Usate un lettore di codici a barre oppure scrivete il numero.', 'Fotocamera non disponibile'); return; }
     apriDialogo('<h2 id="bg-dlg-t">Inquadrate il codice a barre</h2>' +
       '<div class="bb-campo bg-camsel" hidden><label for="bg-camsel">Fotocamera</label><select id="bg-camsel"></select></div>' +
       '<video class="bg-video" playsinline muted autoplay></video><p class="bg-aiuto">Tenete il libro fermo, con il codice a barre (quello che inizia con 978 o 979) dentro l\'immagine. Con la webcam del computer avvicinate il libro finché le righe sono nitide. Se vedete l\'immagine sbagliata (per esempio quella del telefono collegato al PC), scegliete un\'altra fotocamera qui sopra.</p><p class="bg-msg e" role="alert"></p><div class="fondo"><button class="bb-btn chiaro" type="button" data-chiudi>Chiudi</button></div>', function (c) {
@@ -661,7 +687,7 @@
     });
     pan.querySelector('.bg-copie').addEventListener('click', function (e) {
       var b = e.target.closest('[data-g]'); if (!b) return; b.disabled = true;
-      chiama('gestore', { email: b.getAttribute('data-g'), attivo: b.getAttribute('data-on') === 'true' }).then(function () { carica(); }).catch(function (er) { b.disabled = false; alert(messaggio(er)); });
+      chiama('gestore', { email: b.getAttribute('data-g'), attivo: b.getAttribute('data-on') === 'true' }).then(function () { carica(); }).catch(function (er) { b.disabled = false; avvisa(messaggio(er), 'Modifica non riuscita'); });
     });
   }
 

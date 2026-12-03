@@ -155,21 +155,22 @@
     return problema(liv);
   }
 
-  /* la soluzione scritta, per qualunque esercizio */
+  /* la soluzione scritta, a passi, per qualunque esercizio */
   function soluzione(q) {
+    var S = window.SOLUZIONE, p = function (t) { return '<p class="mm-p">' + t + '</p>'; };
     if (q.tipo === 'primo') {
-      if (primo(q.n)) return '<p><strong>' + q.n + ' è primo.</strong> Basta provare i primi fino a ' + Math.floor(Math.sqrt(q.n)) + ' (perché ' + Math.floor(Math.sqrt(q.n)) + '·' + Math.floor(Math.sqrt(q.n)) + ' arriva quasi a ' + q.n + '): nessuno lo divide.</p>';
+      var rq = Math.floor(Math.sqrt(q.n));
+      if (primo(q.n)) return S.passi('', [['Prova a dividere', p('Prova con i primi 2, 3, 5, 7… fino a ' + rq + ' (oltre, il quadrato supera ' + q.n + '): nessuno divide ' + q.n + '.')]], q.n + ' è primo');
       var d = minDiv(q.n);
-      return '<p><strong>' + q.n + ' non è primo:</strong> ' + q.n + ' = ' + d + ' · ' + (q.n / d) + '. Scomposto: ' + q.n + ' = ' + fH(q.n) + '.</p>';
+      return S.passi('', [['Cerca un divisore', p(q.n + ' : ' + d + ' = ' + (q.n / d) + ', senza resto.')]], q.n + ' non è primo: ' + q.n + ' = ' + fH(q.n));
     }
-    if (q.tipo === 'scomponi') return '<p>' + q.n + ' = <strong>' + fH(q.n) + '</strong></p>' + colonna(q.n);
-    var l = q.nums, g = fattMcd(l), m = fattMcm(l);
-    var h = '<ul class="mm-sol">' + l.map(function (x) { return '<li>' + x + ' = ' + fH(x) + '</li>'; }).join('') + '</ul>';
-    var hg = '<p>MCD: solo i fattori comuni, con l\'esponente più piccolo → ' + (primiDi(g).length ? fattHtml(g) + ' = ' : 'nessun fattore comune, quindi ') + '<strong>' + gcdL(l) + '</strong></p>';
-    var hm = '<p>mcm: tutti i fattori, con l\'esponente più grande → ' + fattHtml(m) + ' = <strong>' + lcmL(l) + '</strong></p>';
-    if (q.tipo === 'mcd') return h + hg;
-    if (q.tipo === 'mcm') return h + hm;
-    return '<p>Qui serve il <strong>' + (q.serve === 'mcd' ? 'MCD' : 'mcm') + '</strong>: ' + (q.serve === 'mcd' ? 'si divide in parti uguali, le più grandi possibile, senza avanzi.' : 'qualcosa si ripete e si cerca la prima volta in cui coincide.') + '</p>' + h + (q.serve === 'mcd' ? hg : hm) + '<p>Risposta: <strong>' + q.ris + ' ' + esc(q.u) + '</strong>.</p>';
+    if (q.tipo === 'scomponi') return S.passi('', [['Dividi per i primi', colonna(q.n) + p('Ogni volta dividi per il primo più piccolo possibile, fino ad arrivare a 1.')], ['Raccogli i fattori', p('I fattori sono i numeri a destra; quelli uguali si scrivono come potenza.')]], q.n + ' = ' + fH(q.n));
+    var l = q.nums, g = fattMcd(l), m = fattMcm(l), G = gcdL(l), Mm = lcmL(l), vuoleMcd = q.tipo === 'mcd' || q.serve === 'mcd', lista = [];
+    if (q.tipo === 'problema') lista.push(['Che cosa serve?', p(vuoleMcd ? 'Si divide in parti uguali, le più grandi possibile: serve il <strong>MCD</strong>.' : 'Qualcosa si ripete e si cerca quando coincide: serve il <strong>mcm</strong>.')]);
+    lista.push(['Scomponi ogni numero', '<ul class="mm-sol">' + l.map(function (x) { return '<li>' + x + ' = ' + fH(x) + '</li>'; }).join('') + '</ul>']);
+    if (vuoleMcd) lista.push(['Prendi i fattori comuni', p(primiDi(g).length ? 'Solo quelli comuni, con l\'esponente più piccolo: ' + fattHtml(g) + ' = ' + G + '.' : 'Non ci sono fattori in comune: il MCD è 1.')]);
+    else lista.push(['Prendi tutti i fattori', p('Tutti, una volta sola, con l\'esponente più grande: ' + fattHtml(m) + ' = ' + Mm + '.')]);
+    return S.passi('', lista, q.tipo === 'problema' ? q.ris + ' ' + esc(q.u) : (vuoleMcd ? 'MCD = ' + G : 'mcm = ' + Mm));
   }
   function colonna(n) {
     var h = '<table class="mm-col mm-col-s" aria-label="Colonna delle divisioni di ' + n + '">';
@@ -478,11 +479,11 @@
   function exDisegna(focus) {
     var q = EX.q;
     exA.innerHTML = domandaHtml(q) + '<div id="ex-r">' + rispostaHtml(q) + '</div><p class="fz-fb" id="ex-fb" role="status" aria-live="polite"></p><p class="tt-aiuto" id="ex-aiuto"></p>' +
-      '<div class="fz-azioni"><button type="button" class="fz-btn sec" id="ex-sugg">Suggerimento</button><button type="button" class="fz-btn sec" id="ex-sol">Mostra la soluzione</button>' + (q.nums ? '<button type="button" class="fz-btn sec" id="ex-guida">Aiutami passo passo</button>' : '') + '<button type="button" class="fz-btn" id="ex-nuovo">Nuovo esercizio</button></div><div id="ex-solbox" class="fz-esito" hidden></div>';
+      '<div class="fz-azioni"><button type="button" class="fz-btn sec" id="ex-sugg">Suggerimento</button><button type="button" class="fz-btn sec" id="ex-sol" hidden>Mostra la soluzione</button>' + (q.nums ? '<button type="button" class="fz-btn sec" id="ex-guida">Aiutami passo passo</button>' : '') + '<button type="button" class="fz-btn" id="ex-nuovo">Nuovo esercizio</button></div><div id="ex-solbox" class="fz-esito" hidden></div>';
     if (focus) { var i = exA.querySelector('#ex-in') || exA.querySelector('[data-r]'); if (i) i.focus(); }
   }
   function exNuovo(focus) { EX.q = esercizio($('ex-tipo').value, +$('ex-liv').value); EX.fase = 0; EX.risolto = false; EX.tent = 0; exDisegna(focus); }
-  function fb(msg, cls, html) { var f = $('ex-fb'); f.className = 'fz-fb ' + (cls || ''); if (html) f.innerHTML = msg; else f.textContent = msg; }
+  function fb(msg, cls, html) { var f = $('ex-fb'); f.className = 'fz-fb ' + (cls || ''); if (html) f.innerHTML = msg; else f.textContent = msg; if (cls) $('ex-sol').hidden = false; }   /* la soluzione compare al primo errore o a esercizio fatto */
   function bravo(msg) {
     fb('Esatto! ' + (msg || ''), 'si', true);
     if (!EX.risolto) { EX.risolto = true; EX.conta++; $('ex-conta').textContent = 'Esercizi risolti in questa visita: ' + EX.conta; }
@@ -518,7 +519,7 @@
       return;
     }
     if (b.id === 'ex-nuovo') return exNuovo(true);
-    if (b.id === 'ex-sol') { var s = $('ex-solbox'); s.innerHTML = '<div class="tt-fine">' + soluzione(q) + '</div>'; s.hidden = false; return; }
+    if (b.id === 'ex-sol') { SOLUZIONE.mostra($('ex-solbox'), soluzione(q)); return; }
     if (b.id === 'ex-guida') return avvia(q.nums.slice(), true);
     if (b.id === 'ex-sugg') {
       var t;

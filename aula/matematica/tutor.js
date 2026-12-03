@@ -101,3 +101,35 @@ window.TUTOR = (function () {
   }
   return { crea: crea };
 })();
+
+/* ════════════════════════════════════════════════════════════
+   AULA · Matematica · la soluzione scritta, un passo alla volta (comune a tutte le pagine).
+   SOLUZIONE.passi(intro, [[titolo, html], ...], risultato, nota?) → html
+   SOLUZIONE.mostra(box, html): apre il primo passo; «Passo successivo» rivela gli altri,
+   poi il risultato. Con un solo passo mostra tutto subito.
+   ════════════════════════════════════════════════════════════ */
+window.SOLUZIONE = (function () {
+  'use strict';
+  function passi(intro, lista, risultato, nota) {
+    return (intro ? '<p class="tt-q">' + intro + '</p>' : '') + '<ol class="mm-sol mm-sol-passi" aria-live="polite">' + lista.map(function (p) {
+      return '<li><p class="mm-sol-t"><strong>' + p[0] + '</strong></p>' + p[1] + '</li>';
+    }).join('') + '</ol><div class="mm-sol-fine" tabindex="-1"><p class="mm-sol-ris">Risultato: <strong>' + risultato + '</strong></p>' + (nota ? '<p class="mm-p">' + nota + '</p>' : '') + '</div>';
+  }
+  function mostra(box, html) {
+    box.innerHTML = '<div class="tt-fine"><p class="tt-et">La soluzione, passo per passo</p>' + html + '</div>';
+    box.hidden = false;
+    var li = box.querySelectorAll('.mm-sol-passi > li'), fine = box.querySelector('.mm-sol-fine'), k = 1;
+    if (li.length < 2) return;
+    Array.prototype.forEach.call(li, function (x, i) { if (i) x.hidden = true; });
+    if (fine) fine.hidden = true;
+    var az = document.createElement('div'), bt = document.createElement('button');
+    az.className = 'fz-azioni'; bt.type = 'button'; bt.className = 'fz-btn';
+    function etichetta() { bt.textContent = k < li.length ? 'Passo successivo (' + (k + 1) + ' di ' + li.length + ')' : 'Vedi il risultato'; }
+    etichetta(); az.appendChild(bt); box.firstChild.appendChild(az);
+    bt.addEventListener('click', function () {
+      if (k < li.length) { li[k].hidden = false; k++; if (k < li.length || fine) etichetta(); else az.remove(); return; }
+      if (fine) { fine.hidden = false; az.remove(); fine.focus(); }
+    });
+  }
+  return { passi: passi, mostra: mostra };
+})();

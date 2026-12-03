@@ -227,6 +227,12 @@ a.mt-int:focus-visible{outline:3px solid var(--oro2,#D4AA4A);outline-offset:2px}
 .mm-dom{font-size:1.2rem;line-height:1.5;margin:.2rem 0 .8rem;text-align:center;background:var(--av,#F5F0E8);border-radius:12px;padding:.8rem 1rem}
 .mm-pr{font-size:1.05rem;line-height:1.65;margin:.2rem 0 .9rem;background:var(--av,#F5F0E8);border-left:5px solid var(--oro,#B8922A);border-radius:10px;padding:.8rem 1rem}
 .mm-sol{margin:.3rem 0;padding-left:1.2rem}
+.mm-sol-passi{padding-left:1.6rem}
+.mm-sol-passi>li{margin:.5rem 0;padding:.45rem .8rem;background:#fff;border-left:4px solid var(--oro,#B8922A);border-radius:8px}
+.mm-sol-passi>li[hidden],.mm-sol-fine[hidden]{display:none}
+.mm-sol-t{margin:0 0 .2rem}
+.mm-sol-passi .mm-p{margin:.2rem 0}
+.mm-sol-ris{font-size:1.1rem;margin:.7rem 0 .2rem}
 .tt-fine p{line-height:1.6}
 .tt-sc .fz-btn.giusta{background:#e3f3e8;border-color:#2e7d4f;color:#1d5236}
 .tt-sc .fz-btn.sbagliata{background:#fbe9e4;border-color:#b4442f;color:#6b1f14}

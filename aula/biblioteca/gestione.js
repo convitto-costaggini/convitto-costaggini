@@ -51,6 +51,7 @@
   var K_MAIL = 'biblioteca-mail';
   function login(msg, info) {
     var ultima = ''; try { ultima = localStorage.getItem(K_MAIL) || ''; } catch (e) {}
+    try { var vecchia = JSON.parse(localStorage.getItem(K_SES) || 'null'); if (!ultima && vecchia && vecchia.email) ultima = vecchia.email; } catch (e) {}
     document.getElementById('bg-chi').textContent = 'Si entra con la mail istituzionale, come per l\'Aula.';
     app.innerHTML = '<div class="bg-box bg-login"><h2>Accesso del personale</h2><p>Scrivete la vostra e-mail istituzionale: arriva un codice da inserire qui. È lo stesso accesso dell\'Aula: se siete già entrati lì, siete già dentro anche qui. Il codice serve solo la prima volta: poi questo dispositivo vi riconosce per due mesi, finché non premete «Esci».</p>' +
       (info ? '<p class="bg-msg o" role="status">' + esc(info) + '</p>' : '') +
@@ -118,7 +119,8 @@
       document.getElementById('bg-esci').addEventListener('click', esci);
       disegna(); if (dopo) dopo();
     }).catch(function (e) {
-      if (e.stato === 401) { try { localStorage.removeItem(K_SES); } catch (x) {} return login(); }
+      /* si esce solo se il server dice che la sessione non vale più, non per un intoppo di rete */
+      if (e.stato === 401 && e.message === 'sessione') { try { var v = sessione(); if (v && v.email) localStorage.setItem(K_MAIL, v.email); localStorage.removeItem(K_SES); } catch (x) {} return login('', 'L’accesso su questo dispositivo è scaduto: chiedete un nuovo codice.'); }
       if (e.stato === 403) {
         var s = sessione();
         app.innerHTML = '<div class="bg-box"><p><b>' + esc(s ? s.email : '') + '</b> è entrato nell\'Aula ma non è ancora tra chi gestisce la biblioteca.</p><p>Chiedete a un collega che già la gestisce di aggiungervi (scheda «Impostazioni»), oppure all\'amministratore del sito.</p><p><button class="bb-btn chiaro" type="button" id="bg-x">Entra con un altro indirizzo</button></p></div>';

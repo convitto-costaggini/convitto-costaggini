@@ -55,7 +55,11 @@
   }
   function salvaSessione(r) {
     try { localStorage.setItem(K_SES, JSON.stringify({ t: r.sessione, email: r.email, nome: r.nome, scade: Date.now() + 59 * 24 * 3600 * 1000 })); } catch (e) {}
+    try { if (r.email) localStorage.setItem(K_MAIL, r.email); } catch (e) {}
   }
+  /* l'ultima mail usata (anche dalla Biblioteca), per non doverla riscrivere */
+  var K_MAIL = 'biblioteca-mail';
+  function ultimaMail() { var s = sessione(); if (s && s.email) return s.email; try { return localStorage.getItem(K_MAIL) || ''; } catch (e) { return ''; } }
   /* prova ad avere la chiave senza mostrare nulla: dalla scheda, oppure dalla sessione dell'Aula se il docente e' abilitato */
   function silenzioso() {
     var d = ss(K_DIP);
@@ -63,7 +67,8 @@
     var s = sessione();
     if (!s) return Promise.reject(new Error('no-chiave'));
     return chiama({ azione: 'chiave', sessione: s.t }).then(function (r) { ss(K_DIP, r.chiave); return r.chiave; }).catch(function (e) {
-      if (e && e.stato === 401) { try { localStorage.removeItem(K_SES); } catch (x) {} }
+      /* si cancella solo se il server dice che la sessione non vale più, non per un intoppo qualsiasi */
+      if (e && e.stato === 401 && e.message === 'sessione') { try { if (s.email) localStorage.setItem(K_MAIL, s.email); localStorage.removeItem(K_SES); } catch (x) {} }
       throw e;
     });
   }
@@ -121,7 +126,7 @@
 
     function accedi() {
       vista(intesta() + '<p class="s">Materiali riservati ai docenti dell\'Aula. Scrivete la vostra e-mail istituzionale: vi invieremo un codice di accesso.</p>' +
-        '<form id="ac-f"><label for="ac-m1">E-mail istituzionale</label><input id="ac-m1" type="email" autocomplete="username" required placeholder="nome.cognome@alberghierorieti.edu.it"/>' +
+        '<form id="ac-f"><label for="ac-m1">E-mail istituzionale</label><input id="ac-m1" type="email" autocomplete="username" required placeholder="nome.cognome@alberghierorieti.edu.it" value="' + esc(ultimaMail()) + '"/>' +
         '<p class="ac-m" role="alert"></p><button class="b" type="submit">Invia il codice</button></form>' +
         '<div class="sep">oppure</div><form id="ac-fd"><label for="ac-c1">Codice del Dipartimento</label><input id="ac-c1" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"/>' +
         '<p class="ac-m2" role="alert"></p><button class="b" type="submit" style="background:#8a6d1f">Entra con il codice</button></form>' +
@@ -129,6 +134,7 @@
         '<p class="s" style="margin:.5rem 0 0;font-size:.8rem"><a href="/informativa-aula.html" target="_blank" rel="noopener">Informativa sul trattamento dei dati</a></p>');
       box.querySelector('#ac-f').addEventListener('submit', function (e) {
         e.preventDefault(); var b = e.target.querySelector('button'), mail = box.querySelector('#ac-m1').value.trim().toLowerCase(); occupato(b, true);
+        try { localStorage.setItem(K_MAIL, mail); } catch (x) {}
         invia(mail).then(function () { codice(mail); }).catch(function (er) { occupato(b, false); msg(errore(er)); });
       });
       box.querySelector('#ac-fd').addEventListener('submit', function (e) {
@@ -160,7 +166,26 @@
           .catch(function (er) { occupato(b, false); msg(errore(er)); });
       });
     }
-    accedi();
+    /* già entrati su questo dispositivo (Aula, Sala studio o Biblioteca): niente nuovo codice, si riprova con la sessione */
+    function gia(s) {
+      vista(intesta() + '<p class="s">Su questo dispositivo siete già entrati come <b>' + esc(s.email || '') + '</b>: non serve un nuovo codice.</p>' +
+        '<p class="ac-m" role="status"></p><button class="b" type="button" id="ac-ok">Continua</button>' +
+        '<button type="button" class="l" id="ac-altro">Entra con un altro indirizzo</button>');
+      var b = box.querySelector('#ac-ok');
+      box.querySelector('#ac-altro').addEventListener('click', function () { try { localStorage.removeItem(K_SES); } catch (x) {} ss(K_DIP, null); accedi(); });
+      function tenta() {
+        occupato(b, true); b.textContent = 'Controllo l’accesso…';
+        chiama({ azione: 'chiave', sessione: s.t }).then(function (r) { ss(K_DIP, r.chiave); fine(r.chiave); }).catch(function (er) {
+          if (er && er.stato === 401 && er.message === 'sessione') { try { localStorage.removeItem(K_SES); } catch (x) {} accedi(); msg('L’accesso su questo dispositivo è scaduto: chiedete un nuovo codice.'); return; }
+          occupato(b, false); b.textContent = 'Riprova';
+          msg(/non-abilitato/.test(String(er && er.message)) ? 'L’indirizzo ' + (s.email || '') + ' non è (più) abilitato all’area docenti. Scrivete a ' + MAIL + '.' : errore(er));
+        });
+      }
+      b.addEventListener('click', tenta);
+      tenta();
+    }
+    var s0 = sessione();
+    if (s0) gia(s0); else accedi();
   }
 
   /* ───── pagina riservata ───── */

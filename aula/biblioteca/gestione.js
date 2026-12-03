@@ -395,41 +395,102 @@
     });
     return zxingPronto;
   }
+  var K_CAM = 'biblioteca-fotocamera';
+  var MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || ''));
+  /* il motivo preciso per cui la fotocamera non parte */
+  function erroreCamera(e) {
+    var n = (e && e.name) || '';
+    if (n === 'NotAllowedError' || n === 'PermissionDeniedError' || n === 'SecurityError')
+      return 'Il permesso per la fotocamera è negato. Toccate o cliccate il lucchetto accanto all\'indirizzo → Fotocamera → Consenti, poi ricaricate la pagina. Su Windows controllate anche Impostazioni → Privacy e sicurezza → Fotocamera (accesso attivo, anche per le app desktop).';
+    if (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'OverconstrainedError')
+      return 'Non trovo nessuna fotocamera su questo dispositivo, oppure è spenta (alcuni portatili hanno un tasto o uno sportellino). Potete usare un lettore di codici a barre o scrivere il numero.';
+    if (n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError')
+      return 'La fotocamera è già in uso da un altro programma (Teams, Zoom, Meet, Collegamento al telefono…): chiudetelo e riprovate, oppure sceglietene un\'altra qui sopra.';
+    return 'La fotocamera non si avvia' + (n ? ' (' + n + ')' : '') + '. Riprovate, oppure usate un lettore di codici a barre o scrivete il numero.';
+  }
   function scansiona(fatto) {
     if (!PUO_CAM) { alert('Questo browser non può usare la fotocamera. Usate un lettore di codici a barre oppure scrivete il numero.'); return; }
-    apriDialogo('<h2 id="bg-dlg-t">Inquadrate il codice a barre</h2><video class="bg-video" playsinline muted autoplay></video><p class="bg-aiuto">Tenete il libro fermo, con il codice a barre (quello che inizia con 978 o 979) dentro l\'immagine. Con la webcam del computer avvicinate il libro finché le righe sono nitide.</p><p class="bg-msg e" role="alert"></p><div class="fondo"><button class="bb-btn chiaro" type="button" data-chiudi>Chiudi</button></div>', function (c) {
-      var video = c.querySelector('video'), msg = c.querySelector('.bg-msg'), flusso = null, attivo = true, t, zx = null;
-      var negata = function () { if (attivo) msg.textContent = 'La fotocamera non è disponibile o il permesso è stato negato.'; };
-      S.ferma = function () { attivo = false; clearTimeout(t); if (zx) { try { zx.reset(); } catch (e) { /* già fermo */ } } if (flusso) flusso.getTracks().forEach(function (x) { x.stop(); }); };
-      var trovato = function (v) { if (!attivo) return; dlg.close(); fatto(isbn13(v)); };
-      lettoreNativo().then(function (nativo) {
-        if (!attivo) return;
-        if (nativo) return conNativo();
-        msg.className = 'bg-msg o'; msg.textContent = 'Preparo la fotocamera…';
-        return caricaZxing().then(function (Z) {
-          if (!attivo) return;
-          var hints = new Map();
-          hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A]);
-          hints.set(Z.DecodeHintType.TRY_HARDER, true);
-          zx = new Z.BrowserMultiFormatReader(hints, 250);
-          return zx.decodeFromConstraints({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }, video, function (r) {
-            if (r && isbn13(r.getText())) trovato(r.getText());
-          }).then(function () { if (attivo) { msg.className = 'bg-msg e'; msg.textContent = ''; } });
-        }, function () { msg.className = 'bg-msg e'; msg.textContent = 'Non riesco a preparare il lettore: ricaricate la pagina oppure scrivete il numero.'; });
-      }).catch(negata);
-      function conNativo() {
-      var det; try { det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a'] }); } catch (e) { det = new BarcodeDetector(); }
-      return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (s) {
-        flusso = s; video.srcObject = s; return video.play();
-      }).then(function giro() {
-        if (!attivo) return;
-        det.detect(video).then(function (codici) {
-          var v = (codici || []).map(function (x) { return x.rawValue; }).filter(function (x) { return isbn13(x); })[0];
-          if (v) { trovato(v); return; }
-          t = setTimeout(giro, 250);
-        }).catch(function () { t = setTimeout(giro, 400); });
-      });
+    apriDialogo('<h2 id="bg-dlg-t">Inquadrate il codice a barre</h2>' +
+      '<div class="bb-campo bg-camsel" hidden><label for="bg-camsel">Fotocamera</label><select id="bg-camsel"></select></div>' +
+      '<video class="bg-video" playsinline muted autoplay></video><p class="bg-aiuto">Tenete il libro fermo, con il codice a barre (quello che inizia con 978 o 979) dentro l\'immagine. Con la webcam del computer avvicinate il libro finché le righe sono nitide. Se vedete l\'immagine sbagliata (per esempio quella del telefono collegato al PC), scegliete un\'altra fotocamera qui sopra.</p><p class="bg-msg e" role="alert"></p><div class="fondo"><button class="bb-btn chiaro" type="button" data-chiudi>Chiudi</button></div>', function (c) {
+      var video = c.querySelector('video'), msg = c.querySelector('.bg-msg'), scelta = c.querySelector('.bg-camsel'), sel = c.querySelector('#bg-camsel');
+      var flusso = null, attivo = true, t, zx = null, giro = 0, nativo = false, det = null, Z = null;
+      var scrivi = function (testo, tipo) { msg.className = 'bg-msg ' + (tipo || 'e'); msg.textContent = testo; };
+      function spegni() {
+        clearTimeout(t);
+        if (zx) { try { zx.reset(); } catch (e) { /* già fermo */ } }
+        if (flusso) flusso.getTracks().forEach(function (x) { x.stop(); });
+        flusso = null;
       }
+      S.ferma = function () { attivo = false; giro++; spegni(); };
+      var trovato = function (v) { if (!attivo) return; dlg.close(); fatto(isbn13(v)); };
+      function vincoli(id) {
+        var v = { width: { ideal: 1280 }, height: { ideal: 720 } };
+        if (id) v.deviceId = { exact: id };
+        else if (MOBILE) v.facingMode = { ideal: 'environment' };
+        return { video: v, audio: false };
+      }
+      function elenca(attuale) {
+        if (!navigator.mediaDevices.enumerateDevices) return;
+        navigator.mediaDevices.enumerateDevices().then(function (d) {
+          if (!attivo) return;
+          var cam = d.filter(function (x) { return x.kind === 'videoinput'; });
+          if (cam.length < 2) { scelta.hidden = true; return; }
+          sel.innerHTML = cam.map(function (x, i) {
+            return '<option value="' + esc(x.deviceId) + '"' + (x.deviceId === attuale ? ' selected' : '') + '>' + esc(x.label || ('Fotocamera ' + (i + 1))) + '</option>';
+          }).join('');
+          scelta.hidden = false;
+        }).catch(function () { /* elenco non disponibile: resta la fotocamera scelta dal browser */ });
+      }
+      function leggi(mio) {
+        if (nativo) {
+          (function ciclo() {
+            if (!attivo || mio !== giro) return;
+            det.detect(video).then(function (codici) {
+              var v = (codici || []).map(function (x) { return x.rawValue; }).filter(function (x) { return isbn13(x); })[0];
+              if (v) { trovato(v); return; }
+              t = setTimeout(ciclo, 250);
+            }).catch(function () { t = setTimeout(ciclo, 400); });
+          })();
+          return Promise.resolve();
+        }
+        var hints = new Map();
+        hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A]);
+        // niente TRY_HARDER: con il video continuo fa fallire ogni lettura (provato con @zxing/library 0.21.3)
+        zx = new Z.BrowserMultiFormatReader(hints, 250);
+        return zx.decodeFromStream(flusso, video, function (r) { if (mio === giro && r && isbn13(r.getText())) trovato(r.getText()); });
+      }
+      function avvia(id, secondoTentativo) {
+        var mio = ++giro; spegni();
+        scrivi('Accendo la fotocamera…', 'o');
+        return navigator.mediaDevices.getUserMedia(vincoli(id)).then(function (s) {
+          if (!attivo || mio !== giro) { s.getTracks().forEach(function (x) { x.stop(); }); return; }
+          flusso = s;
+          var traccia = s.getVideoTracks()[0], usata = traccia && traccia.getSettings ? traccia.getSettings().deviceId : '';
+          elenca(usata || id);
+          if (nativo) { video.srcObject = s; return video.play().then(function () { return leggi(mio); }); }
+          return leggi(mio);
+        }).then(function () { if (attivo && mio === giro) scrivi(''); }).catch(function (e) {
+          if (!attivo || mio !== giro) return;
+          // la fotocamera ricordata non c'è più (scollegata, telefono non collegato): si riprova con quella predefinita
+          if (id && !secondoTentativo && e && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError' || e.name === 'NotReadableError')) {
+            try { localStorage.removeItem(K_CAM); } catch (x) {}
+            return avvia('', true);
+          }
+          scrivi(erroreCamera(e));
+          elenca(id);
+        });
+      }
+      sel.addEventListener('change', function () { try { localStorage.setItem(K_CAM, sel.value); } catch (e) {} avvia(sel.value); });
+      var ricordata = ''; try { ricordata = localStorage.getItem(K_CAM) || ''; } catch (e) {}
+      lettoreNativo().then(function (n) {
+        if (!attivo) return;
+        nativo = n;
+        if (n) { try { det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a'] }); } catch (e) { det = new BarcodeDetector(); } return avvia(ricordata); }
+        scrivi('Preparo il lettore…', 'o');
+        return caricaZxing().then(function (z) { Z = z; if (attivo) return avvia(ricordata); },
+          function () { scrivi('Non riesco a preparare il lettore: ricaricate la pagina oppure scrivete il numero.'); });
+      });
     });
   }
 

@@ -320,19 +320,28 @@
       azioni: function (l) {
         return (l.disponibili ? '<button type="button" class="bb-btn piccolo" data-presta="' + l.id + '">Presta</button>' : '') +
           '<button type="button" class="bb-btn piccolo chiaro" data-copie="' + l.id + '">Copie e storico (' + l.copieL.length + ')</button>' +
-          '<button type="button" class="bb-btn piccolo chiaro" data-modifica="' + l.id + '">Modifica</button>';
+          '<button type="button" class="bb-btn piccolo chiaro" data-modifica="' + l.id + '">Modifica</button>' +
+          '<button type="button" class="bb-btn piccolo rosso" data-elimina="' + l.id + '" aria-label="Elimina il libro ' + esc(l.titolo) + '">Elimina</button>';
       }
     });
     pan.querySelector('#bg-cat').addEventListener('click', function (e) {
       var b;
       if ((b = e.target.closest('[data-presta]'))) prestaDialogo(S.libroDa[b.getAttribute('data-presta')]);
       if ((b = e.target.closest('[data-copie]'))) copieDialogo(S.libroDa[b.getAttribute('data-copie')]);
+      if ((b = e.target.closest('[data-elimina]'))) eliminaLibro(S.libroDa[b.getAttribute('data-elimina')]);
       if ((b = e.target.closest('[data-modifica]'))) { S.modifica = S.libroDa[b.getAttribute('data-modifica')]; S.tab = 'nuovo'; disegna(); window.scrollTo(0, 0); }
     });
     pan.querySelector('#bg-csv2').addEventListener('click', function () {
       csv('catalogo-biblioteca-' + S.oggi + '.csv', [['Titolo', 'Sottotitolo', 'Autori', 'Editore', 'Anno', 'ISBN', 'Generi', 'Lingua', 'Scaffale', 'Copie', 'Disponibili', 'Inventari']].concat(S.libri.map(function (l) {
         return [l.titolo, l.sottotitolo, (l.autori || []).join(', '), l.editore, l.anno, l.isbn, (l.generi || []).join(', '), BIBLIO.lingua(l.lingua), l.collocazione, l.copie, l.disponibili, l.inventari.join(' ')];
       })));
+    });
+  }
+  function eliminaLibro(l, m) {
+    conferma('Eliminare il libro?', '«' + l.titolo + '» sarà tolto dal catalogo con tutte le sue copie e il suo storico. Non si può annullare.', 'Elimina').then(function (ok) {
+      if (!ok) return;
+      chiama('elimina_libro', { id: l.id }).then(function () { if (dlg.open) dlg.close(); carica(function () { avviso('Libro eliminato.'); }); })
+        .catch(function (e) { if (m) m.textContent = messaggio(e); else avvisa(messaggio(e), 'Eliminazione non riuscita'); });
     });
   }
   function copieDialogo(l) {
@@ -356,10 +365,7 @@
         chiama('aggiungi_copia', { libro_id: l.id }).then(function () { carica(function () { copieDialogo(S.libroDa[l.id]); }); }).catch(function (e) { m.textContent = messaggio(e); });
       });
       c.querySelector('#bg-del').addEventListener('click', function () {
-        conferma('Eliminare il libro?', '«' + l.titolo + '» sarà tolto dal catalogo con tutte le sue copie e il suo storico. Non si può annullare.', 'Elimina').then(function (ok) {
-          if (!ok) return;
-          chiama('elimina_libro', { id: l.id }).then(function () { dlg.close(); carica(function () { avviso('Libro eliminato.'); }); }).catch(function (e) { m.textContent = messaggio(e); });
-        });
+        eliminaLibro(l, m);
       });
     });
   }

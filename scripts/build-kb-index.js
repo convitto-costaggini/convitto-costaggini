@@ -115,7 +115,11 @@ const SEMPRE_NELLA_RICERCA = [
   'richiesta-rientro-domenicale.html',
   'scheda-informativa-convittore.html',
   'scheda-informativa-sanitaria.html',
-  'provenienza.html'
+  'provenienza.html',
+  'aula/index.html',
+  'aula/lingue/index.html',
+  'aula/studio/index.html',
+  'aula/famiglie/index.html'
 ];
 
 const files = [...new Set([...locs.map(locToFile).filter(Boolean), ...pagineIndicizzabili(ROOT), ...SEMPRE_NELLA_RICERCA])].sort();

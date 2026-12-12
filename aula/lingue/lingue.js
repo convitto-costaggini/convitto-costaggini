@@ -33,9 +33,10 @@ window.LINGUE_SITO = (function () {
   /* voce del telefono */
   var parla = 'speechSynthesis' in window;
   if (parla) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () {}; }
+  /* solo voci installate sul dispositivo (localService): le voci «in rete» manderebbero il testo fuori */
   function voce(cod) {
     if (!parla) return null;
-    var l = lingua(cod), v = speechSynthesis.getVoices().filter(function (x) { return x.lang && x.lang.replace('_', '-').toLowerCase().indexOf(cod) === 0; });
+    var l = lingua(cod) || { voce: 'it-IT' }, v = speechSynthesis.getVoices().filter(function (x) { return x.localService && x.lang && x.lang.replace('_', '-').toLowerCase().indexOf(cod) === 0; });
     return v.filter(function (x) { return x.lang.replace('_', '-') === l.voce; })[0] || v[0] || null;
   }
   /* Chrome e Android hanno alcuni difetti noti con la sintesi vocale:
@@ -78,7 +79,8 @@ window.LINGUE_SITO = (function () {
     function di() {
       var u = new SpeechSynthesisUtterance(String(testo).replace(/[¿¡…]/g, ' ').replace(/\s+/g, ' '));
       u.lang = cod === 'it' ? 'it-IT' : lingua(cod).voce; u.rate = opz.rate || (window.AULA_SUPPORTI && AULA_SUPPORTI.ha('vl') ? .72 : .9); if (opz.pitch) u.pitch = opz.pitch;
-      var v = cod === 'it' ? null : voce(cod); if (v) u.voice = v;
+      var v = voce(cod); if (!v) { if (btn) btn.classList.remove('va'); avvisoVoce(cod, 'manca'); return; }
+      u.voice = v;
       u.onend = u.onerror = function (ev) {
         if (corrente === u) corrente = null; if (btn) btn.classList.remove('va'); if (opz.fine) opz.fine();
         var err = ev && ev.error; if (err && err !== 'interrupted' && err !== 'canceled') avvisoVoce(cod, err === 'not-allowed' ? err : 'manca');
@@ -88,7 +90,6 @@ window.LINGUE_SITO = (function () {
       speechSynthesis.speak(u);
     }
     conVoci(function () {
-      if (cod !== 'it' && speechSynthesis.getVoices().length && !voce(cod)) avvisoVoce(cod, 'manca');
       if (occupato && !opz.coda) setTimeout(di, 80); else di();
     });
   }

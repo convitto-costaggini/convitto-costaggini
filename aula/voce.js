@@ -5,7 +5,8 @@
      «due terzi più un quarto», «tre ics al quadrato», «aperta parentesi…», le frazioni in MathML;
    - nelle pagine di Matematica mette un pulsante «Ascolta» accanto a esercizi, passaggi e regole;
    - con il supporto «Tocca un testo e ascoltalo» (sup-vo) legge il paragrafo toccato.
-   Usa le voci del dispositivo (prima quelle locali): il sito non invia e non salva niente.
+   Usa SOLO le voci installate sul dispositivo (localService): mai le voci «in rete», che manderebbero
+   il testo a un servizio esterno. Se manca una voce locale, lo dice e non legge. Il sito non invia e non salva niente.
    window.VOCE: leggi(el), leggiSelezione(), ferma(), parla(el) → testo parlato (per le prove)
    ════════════════════════════════════════════════════════════ */
 (function () {
@@ -269,7 +270,7 @@
     var stessa = vv.filter(function (v) { return (v.lang || '').toLowerCase().replace('_', '-').slice(0, 2) === base; });
     if (!stessa.length) return null;
     var esatta = function (v) { return base === 'it' ? /it-it/i.test(v.lang.replace('_', '-')) : true; };
-    return stessa.filter(function (v) { return v.localService && esatta(v); })[0] || stessa.filter(function (v) { return v.localService; })[0] || stessa.filter(esatta)[0] || stessa[0];
+    return stessa.filter(function (v) { return v.localService && esatta(v); })[0] || stessa.filter(function (v) { return v.localService; })[0] || null;
   }
   function velocita() { return window.AULA_SUPPORTI && AULA_SUPPORTI.velocita ? AULA_SUPPORTI.velocita() : 0.92; }
   var L = null, giro = 0, barra = null;
@@ -286,7 +287,8 @@
     if (L.i >= L.C.length) { ferma(); return; }
     var c = L.C[L.i], u = new SpeechSynthesisUtterance(c.testo.replace(/\s+/g, ' ').trim());
     u.lang = L.lang === 'it' || /^it/.test(L.lang) ? 'it-IT' : L.lang;
-    var v = scegliVoce(L.lang); if (v) u.voice = v;
+    var v = scegliVoce(L.lang); if (!v) { manca(L.lang); ferma(); return; }
+    u.voice = v;
     u.rate = velocita();
     u.onstart = function () { if (mio === giro) frase(c); };
     u.onboundary = function (ev) { if (mio === giro && (!ev.name || ev.name === 'word')) parola(c, ev.charIndex); };
@@ -296,11 +298,28 @@
     frase(c);
     S.speak(u);
   }
+  /* al primo uso l'elenco delle voci può essere ancora vuoto: si aspetta (al massimo 1 secondo) */
+  function conVoci(cb) {
+    if (S.getVoices().length) { cb(); return; }
+    var fatto = false; function via() { if (!fatto) { fatto = true; cb(); } }
+    try { S.addEventListener('voiceschanged', via, { once: true }); } catch (e) {}
+    setTimeout(via, 1000);
+  }
+  function manca(l) {
+    avviso('Su questo dispositivo manca una voce ' + (/^it/.test(l) ? 'italiana' : 'per questa lingua') + ' installata. Si aggiunge dalle impostazioni: Windows › Ora e lingua › Voce; Android › Sintesi vocale. Le voci «in rete» non si usano, per riservatezza.');
+  }
   function leggiPezzi(C, root, btn) {
     if (!S) { avviso('Questo dispositivo non sa leggere ad alta voce.'); return; }
     ferma();
     if (!C.length) { avviso('Qui non c\'è niente da leggere.'); return; }
-    L = { C: C, i: 0, root: root, btn: btn, lang: lingua(root), pausa: false };
+    var lang = lingua(root);
+    conVoci(function () {
+      if (!scegliVoce(lang)) { manca(lang); return; }
+      parti(C, root, btn, lang);
+    });
+  }
+  function parti(C, root, btn, lang) {
+    L = { C: C, i: 0, root: root, btn: btn, lang: lang, pausa: false };
     if (root && root.classList) root.classList.add('vo-letto');
     if (btn) etichetta(btn, true);
     mostraBarra(true);
@@ -337,7 +356,7 @@
   function avviso(t) {
     var a = document.getElementById('sup-toast');
     if (!a) { a = document.createElement('div'); a.id = 'sup-toast'; a.setAttribute('role', 'status'); document.body.appendChild(a); }
-    a.textContent = t; a.hidden = false; clearTimeout(avviso.t); avviso.t = setTimeout(function () { a.hidden = true; }, 2600);
+    a.textContent = t; a.hidden = false; clearTimeout(avviso.t); avviso.t = setTimeout(function () { a.hidden = true; }, t.length > 80 ? 8000 : 2600);
   }
 
   /* ───────── i pulsanti «Ascolta» in Matematica ───────── */

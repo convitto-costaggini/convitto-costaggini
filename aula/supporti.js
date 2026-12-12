@@ -115,10 +115,7 @@
     var sel = window.getSelection ? String(window.getSelection()).trim() : '';
     if (!sel) return dici('Prima seleziona un testo: tienilo premuto e trascina.');
     if (!window.speechSynthesis) return dici('Questo dispositivo non sa leggere ad alta voce.');
-    tuttoZitto();
-    var nodo = window.getSelection().anchorNode, el = nodo && (nodo.nodeType === 1 ? nodo : nodo.parentElement), lang = (el && el.closest('[lang]') && el.closest('[lang]').getAttribute('lang')) || doc.lang || 'it';
-    var u = new SpeechSynthesisUtterance(sel.slice(0, 3000)); u.lang = /^it$/i.test(lang) ? 'it-IT' : lang; u.rate = velocita();
-    speechSynthesis.speak(u);
+    dici('La voce si sta preparando: riprova tra un attimo.'); /* legge solo voce.js, con le voci del dispositivo */
   }
   function velocita() { return stato.vl ? 0.78 : 0.92; }
 

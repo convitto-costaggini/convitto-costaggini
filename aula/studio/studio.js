@@ -19,8 +19,9 @@ window.STUDIO = (function () {
   var voce = null;
   function scegliVoce() {
     if (!window.speechSynthesis) return;
-    var v = speechSynthesis.getVoices().filter(function (x) { return /^it/i.test(x.lang); });
-    voce = v.filter(function (x) { return /google|natural|neural|alice|federica|elsa/i.test(x.name); })[0] || v[0] || null;
+    /* solo voci installate sul dispositivo: le voci «in rete» manderebbero il testo fuori */
+    var v = speechSynthesis.getVoices().filter(function (x) { return x.localService && /^it/i.test(x.lang); });
+    voce = v.filter(function (x) { return /natural|neural|alice|federica|elsa/i.test(x.name); })[0] || v[0] || null;
   }
   if (window.speechSynthesis) { scegliVoce(); speechSynthesis.onvoiceschanged = scegliVoce; }
   var bottoneVoce = null;
@@ -29,7 +30,9 @@ window.STUDIO = (function () {
     if (!window.speechSynthesis) return toast('Questo dispositivo non sa leggere ad alta voce 😕');
     var stessa = bottone && bottone === bottoneVoce;
     zitto(); if (stessa) return;
-    var u = new SpeechSynthesisUtterance(testo); u.lang = 'it-IT'; u.rate = (window.AULA_SUPPORTI ? AULA_SUPPORTI.velocita() : 0.92); if (voce) u.voice = voce;
+    if (!voce) scegliVoce();
+    if (!voce) return toast('Su questo dispositivo manca una voce italiana installata (Windows › Ora e lingua › Voce; Android › Sintesi vocale) 🔇');
+    var u = new SpeechSynthesisUtterance(testo); u.lang = 'it-IT'; u.rate = (window.AULA_SUPPORTI ? AULA_SUPPORTI.velocita() : 0.92); u.voice = voce;
     u.onend = u.onerror = function () { if (bottone) bottone.classList.remove('va'); if (bottoneVoce === bottone) bottoneVoce = null; };
     if (bottone) { bottone.classList.add('va'); bottoneVoce = bottone; }
     speechSynthesis.speak(u);

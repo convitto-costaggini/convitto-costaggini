@@ -26,7 +26,8 @@
     { k: 'vl', g: 'Lettura', t: 'Voce più lenta', d: 'La lettura ad alta voce va un po\' più piano.' },
     { k: 'ca', g: 'Calma', t: 'Meno animazioni', d: 'Niente movimenti e coriandoli.' },
     { k: 'fo', g: 'Calma', t: 'Meno distrazioni', d: 'Nasconde punti, pulsanti flottanti e banner.' },
-    { k: 'te', g: 'Calma', t: 'Più tempo nelle sfide con il cronometro', d: 'Il tempo a disposizione cresce della metà.' }
+    { k: 'te', g: 'Calma', t: 'Più tempo nelle sfide con il cronometro', d: 'Il tempo a disposizione cresce della metà.' },
+    { k: 'cm', g: 'Calcolo', t: 'Calcolatrice in Matematica', d: 'Nelle pagine di matematica compare il pulsante 🧮 Calcolatrice: la apri quando ti serve.' }
   ];
   var TEMI = { '': 'Standard', cr: 'Crema', az: 'Azzurro', me: 'Menta', ro: 'Rosa' };
   var COLORI = { '': '#ffffff', cr: '#ffefc2', az: '#d6e8ff', me: '#d9f2e1', ro: '#fbdfe6' };
@@ -38,7 +39,7 @@
     '3': ['car', 'z3', 'sp', 'cr', 'ca', 'fo', 'te', 'vo', 'vl']
   };
 
-  function vuoto() { return { car: 0, sp: 0, ri: 0, vo: 0, vl: 0, ca: 0, fo: 0, te: 0, z: 0, tema: '' }; }
+  function vuoto() { return { car: 0, sp: 0, ri: 0, vo: 0, vl: 0, ca: 0, fo: 0, te: 0, cm: 0, z: 0, tema: '' }; }
   function leggiLista(lista) {
     var s = vuoto();
     (lista || []).forEach(function (x) {
@@ -76,7 +77,7 @@
   })();
 
   function applica() {
-    ['car', 'sp', 'ri', 'vo', 'vl', 'ca', 'fo', 'te'].forEach(function (k) { doc.classList.toggle('sup-' + k, !!stato[k]); });
+    ['car', 'sp', 'ri', 'vo', 'vl', 'ca', 'fo', 'te', 'cm'].forEach(function (k) { doc.classList.toggle('sup-' + k, !!stato[k]); });
     [1, 2, 3].forEach(function (n) { doc.classList.toggle('sup-z' + n, stato.z === n); });
     Object.keys(TEMI).forEach(function (t) { if (t) doc.classList.toggle('sup-' + t, stato.tema === t); });
     riga();
@@ -138,6 +139,7 @@
       gruppo('Lettura') +
       '<div class="sup-az"><button type="button" class="pieno" data-leggi>🔊 Leggi quello che ho selezionato</button><button type="button" data-zitto>🔇 Ferma la voce</button></div>' +
       gruppo('Calma') +
+      gruppo('Calcolo') +
       '<div class="sup-az"><button type="button" data-ripristina>↺ Ripristina tutto</button></div>' +
       '<p class="sup-nota">Le tue scelte restano solo su questo dispositivo: nessuno le vede e il sito non le conserva.</p>';
   }
@@ -149,6 +151,7 @@
   function costruisci() {
     if (document.getElementById('sup-btn')) return;
     var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/aula/supporti.css'; document.head.appendChild(css);
+    if (/\/aula\/matematica\//.test(location.pathname) && !window.CALCOLATRICE) { var cs = document.createElement('script'); cs.src = '/aula/matematica/calcolatrice.js'; document.head.appendChild(cs); }
     if (!window.VOCE && !document.querySelector('script[src="/aula/voce.js"]')) { var vs = document.createElement('script'); vs.src = '/aula/voce.js'; document.head.appendChild(vs); }
     var tinta = document.createElement('div'); tinta.id = 'sup-tinta'; tinta.setAttribute('aria-hidden', 'true'); document.body.appendChild(tinta);
     btn = document.createElement('button'); btn.type = 'button'; btn.id = 'sup-btn'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'sup-pann');

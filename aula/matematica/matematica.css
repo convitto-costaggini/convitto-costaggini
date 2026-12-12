@@ -565,3 +565,33 @@ html:not(.cr-chiuso) .cr-porta{display:none}
   .sc-grande .fz-foglio-t{font-size:20pt}
 }
 .mt-form{margin:0 0 1.4rem}
+
+/* ── la calcolatrice (calcolatrice.js): si vede solo con il supporto «cm» ── */
+#cm-apri{position:fixed;left:.7rem;bottom:4.4rem;z-index:2147483090;display:inline-flex;align-items:center;gap:.45rem;min-height:48px;padding:0 1rem;border-radius:99px;border:2px solid #2C3E2D;background:#fff;color:#2C3E2D;font:800 16px/1 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:0;word-spacing:0;box-shadow:0 4px 16px rgba(0,0,0,.2);cursor:pointer}
+#cm-apri[hidden]{display:none}
+#cm-apri[aria-expanded="true"]{background:#2C3E2D;color:#fff}
+#cm-box{position:fixed;right:.7rem;bottom:.7rem;z-index:2147483095;width:min(340px,calc(100vw - 1.4rem));max-height:calc(100vh - 1.4rem);max-height:calc(100dvh - 1.4rem);overflow:auto;box-sizing:border-box;padding:12px;border-radius:18px;border:2px solid #2C3E2D;background:#fff;color:#1A1A18;box-shadow:0 12px 40px rgba(0,0,0,.3);font:16px/1.4 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:0;word-spacing:0}
+#cm-box[hidden]{display:none}
+#cm-box *{box-sizing:border-box;letter-spacing:0;word-spacing:0;font-family:inherit}
+.cm-testa{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:8px}
+.cm-testa h2{font:800 18px/1.2 'Atkinson Hyperlegible',Arial,sans-serif;color:#2C3E2D;margin:0}
+.cm-x{min-height:40px;padding:0 .9rem;border-radius:99px;border:2px solid #2C3E2D;background:#fff;color:#2C3E2D;font-weight:800;cursor:pointer}
+.cm-schermo{background:#f4f7f4;border:1.5px solid #c9d1c9;border-radius:12px;padding:8px 12px;margin-bottom:10px;min-height:84px;text-align:right}
+.cm-conto{margin:0;font-size:22px;font-weight:700;color:#1A1A18;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.cm-ris{margin:4px 0 0;font-size:26px;font-weight:800;color:#2C3E2D;min-height:1.3em;font-variant-numeric:tabular-nums}
+.cm-ris small{display:block;font-size:15px;font-weight:700;color:#3d4a3e}
+.cm-tasti{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cm-t{min-height:52px;border-radius:12px;border:2px solid #c9d1c9;background:#fff;color:#1A1A18;font:800 22px/1 'Atkinson Hyperlegible',Arial,sans-serif;cursor:pointer}
+.cm-t.cm-op{background:#eef2ee;color:#2C3E2D;border-color:#9fb0a0}
+.cm-t.cm-fn{background:#fff7dc;color:#5c4508;border-color:#d9c07a;font-size:18px}
+.cm-t.cm-ug{grid-column:span 2;background:#2C3E2D;border-color:#2C3E2D;color:#fff}
+.cm-t:focus-visible,#cm-apri:focus-visible,.cm-x:focus-visible,.cm-usa:focus-visible{outline:3px solid #B8922A;outline-offset:2px}
+.cm-nastro{margin-top:10px;border-top:1px dashed #c9d1c9;padding-top:8px}
+.cm-et{margin:0 0 4px;font-weight:800;font-size:14px;color:#2C3E2D}
+.cm-et span{font-weight:600;color:#3d4a3e}
+.cm-nastro ol{list-style:none;margin:0;padding:0}
+.cm-nastro li{display:flex;align-items:center;justify-content:flex-end;gap:.4rem;flex-wrap:wrap;font-size:15px;padding:2px 0}
+.cm-n-e{color:#3d4a3e}
+.cm-usa{min-height:36px;min-width:44px;padding:0 .7rem;border-radius:10px;border:2px solid #2C3E2D;background:#fff;color:#2C3E2D;font-weight:800;cursor:pointer}
+@media (max-width:559px){#cm-box{right:.5rem;left:.5rem;width:auto;bottom:.5rem;max-height:70vh;max-height:70dvh}.cm-t{min-height:46px}}
+@media print{#cm-apri,#cm-box{display:none!important}}

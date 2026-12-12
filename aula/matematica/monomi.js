@@ -173,6 +173,7 @@
   T.allenati({ area: 'ex-area', conta: 'ex-conta', cambia: ['ex-tipo', 'ex-liv'],
     genera: function () { var t = $('ex-tipo').value; if (t === 'tutto') t = pesca(NOMI_TIPI); var q = Gen[t](+$('ex-liv').value); q.et = 'Esercizio'; return q; },
     guida: function (q) { if (q.guida) q.guida(); } });
+  T.scheda({ titolo: 'Dalle lettere ai monomi', genera: function (t, l) { if (t === 'tutto') t = pesca(NOMI_TIPI); return Gen[t](l); } });
 
   var COM = [['coeff', 1], ['grado', 1], ['simili', 2], ['valore', 2], ['scrivi', 2], ['scrivi', 3]];
   var CTX = ['Il tavolo 1 chiede:', 'Dalla cucina arriva:', 'Il cassiere deve riconoscere:', 'Il magazziniere calcola:', 'Il pasticciere detta:', 'L\'ordine speciale dello chef:'];

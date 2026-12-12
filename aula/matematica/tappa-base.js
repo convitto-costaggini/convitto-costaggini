@@ -248,5 +248,53 @@ window.TB = (function () {
     return { costruisci: costruisci, stato: function () { return SV; } };
   }
 
-  return { $: $, esc: esc, rnd: rnd, pesca: pesca, mescola: mescola, gcd: gcd, M: M, F: F, mfr: mfr, intero: intero, leggiFr: leggiFr, leggiDec: leggiDec, ugualiDec: ugualiDec, scriviDec: scriviDec, Q: Q, lim: lim, allenati: allenati, missione: missione, servizio: servizio, conSeme: conSeme, lsLeggi: lsLeggi, lsScrivi: lsScrivi };
+  /* ════════ LA SCHEDA DA STAMPARE ════════
+     cfg: { titolo, genera(tipo, liv) → q }. Tipi e livelli sono quelli di «Allenati» (#ex-tipo, #ex-liv).
+     Disegna i comandi in #sc-area e il foglio in #sc-out. La versione ad alta leggibilità ha gli stessi
+     esercizi con carattere grande e più spazio: sul foglio non c'è nessuna scritta che la distingua. */
+  function scheda(cfg) {
+    var A = $('sc-area'), O = $('sc-out'), tipi = $('ex-tipo'), liv = $('ex-liv');
+    if (!A || !O || !liv) return;
+    function op(id, testo, si) { return '<p class="fo-un"><input type="checkbox" id="' + id + '"' + (si ? ' checked' : '') + '/><label for="' + id + '">' + testo + '</label></p>'; }
+    A.innerHTML = '<div class="fz-scelte mm-due">' +
+      (tipi ? '<div><label for="sc-tipo">Che cosa mettere</label><select id="sc-tipo">' + tipi.innerHTML + '</select></div>' : '') +
+      '<div><label for="sc-liv">Livello</label><select id="sc-liv">' + liv.innerHTML + '</select></div>' +
+      '<div><label for="sc-n">Numero di esercizi</label><select id="sc-n"><option>6</option><option selected>8</option><option>10</option><option>12</option></select></div></div>' +
+      op('sc-ab', 'Due file (A e B): esercizi diversi dello stesso tipo') +
+      op('sc-dsa', 'Ad alta leggibilità: carattere grande e più spazio, stessi esercizi (sul foglio non compare nessuna scritta)') +
+      op('sc-sol', 'Le soluzioni in un foglio a parte', true) +
+      '<div class="fz-azioni"><button type="button" class="fz-btn" id="sc-crea">Prepara la scheda</button><button type="button" class="fz-btn sec" id="sc-stampa" hidden>Stampa o salva in PDF</button></div>' +
+      '<p class="fz-fb" id="sc-fb" role="status"></p>';
+    function esercizi(n) {
+      var t = tipi ? $('sc-tipo').value : 'tutto', l = +$('sc-liv').value, visti = {}, out = [];
+      for (var k = 0; out.length < n && k < n * 12; k++) {
+        var q = null; try { q = cfg.genera(t, l); } catch (e) { q = null; }
+        var ch = q && ((q.intro || '') + '|' + q.html + '|' + (q.opzioni ? q.opzioni.map(function (o) { return o[1]; }).join('|') : ''));
+        if (!q || !q.html || visti[ch]) continue;
+        visti[ch] = 1; out.push(q);
+      }
+      return out;
+    }
+    function voce(q) {
+      var h = '<li class="fz-es-i' + (q.intro || q.tipo === 'scelta' ? ' mm-es-pr' : '') + '">' + (q.intro ? '<p class="mm-p">' + q.intro + '</p>' : '') + '<div class="sc-q">' + q.html + '</div>';
+      if (q.tipo === 'scelta' && q.opzioni) h += '<ul class="sc-opz">' + q.opzioni.map(function (o) { return '<li><span class="sc-casella" aria-hidden="true"></span>' + o[1] + '</li>'; }).join('') + '</ul>';
+      return h + '</li>';
+    }
+    $('sc-crea').addEventListener('click', function () {
+      var n = +$('sc-n').value, file = $('sc-ab').checked ? ['A', 'B'] : [''], h = '', sol = '', pochi = n;
+      file.forEach(function (f) {
+        var L = esercizi(n); pochi = Math.min(pochi, L.length); var tit = esc(cfg.titolo) + (f ? ' · Fila ' + f : '');
+        h += '<div class="fz-pag' + (h ? ' fz-sol-pag' : '') + '"><h2 class="fz-foglio-t">' + tit + '</h2><p class="fz-foglio-i">Nome ______________________ Classe ________ Data ____________</p><p class="fz-foglio-c">Svolgi gli esercizi scrivendo i passaggi.</p><ol class="fz-es">' + L.map(voce).join('') + '</ol></div>';
+        sol += '<h3 class="fz-sottit">' + tit + '</h3><ol class="fz-es fz-es-sol">' + L.map(function (q) { var r = ''; try { r = q.rivela(); } catch (e) { r = '—'; } return '<li>' + r + '</li>'; }).join('') + '</ol>';
+      });
+      if ($('sc-sol').checked) h += '<div class="fz-pag fz-sol-pag no-voce"><h2 class="fz-foglio-t">Soluzioni</h2>' + sol + '</div>';
+      O.className = 'fz-foglio' + ($('sc-dsa').checked ? ' vf-grande sc-grande' : '');
+      O.innerHTML = h; O.hidden = false;
+      $('sc-stampa').hidden = false;
+      $('sc-fb').className = 'fz-fb si'; $('sc-fb').textContent = (pochi < n ? 'Di questo tipo, a questo livello, ci sono solo ' + pochi + ' esercizi diversi: li trovi tutti. ' : '') + 'La scheda è pronta qui sotto: controllala, poi premi «Stampa o salva in PDF». Ogni volta che la prepari, gli esercizi cambiano.';
+    });
+    $('sc-stampa').addEventListener('click', function () { window.print(); });
+  }
+
+  return { $: $, esc: esc, rnd: rnd, pesca: pesca, mescola: mescola, gcd: gcd, M: M, F: F, mfr: mfr, intero: intero, leggiFr: leggiFr, leggiDec: leggiDec, ugualiDec: ugualiDec, scriviDec: scriviDec, Q: Q, lim: lim, allenati: allenati, missione: missione, servizio: servizio, scheda: scheda, conSeme: conSeme, lsLeggi: lsLeggi, lsScrivi: lsScrivi };
 })();

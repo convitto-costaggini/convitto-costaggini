@@ -22,6 +22,7 @@
     { k: 'car', g: 'Testo', t: 'Carattere ad alta leggibilità', d: 'Lettere ben distinte, più facili da riconoscere.' },
     { k: 'sp', g: 'Testo', t: 'Più spazio fra lettere e righe', d: 'Il testo respira: meno righe che si confondono.' },
     { k: 'ri', g: 'Lettura', t: 'Riga guida', d: 'Appena muovi il dito o il mouse, una fascia chiara ti segue e oscura il resto.' },
+    { k: 'vo', g: 'Lettura', t: 'Tocca un testo e ascoltalo', d: 'Tocchi un paragrafo e la voce lo legge, evidenziando le parole. Legge anche le espressioni.' },
     { k: 'vl', g: 'Lettura', t: 'Voce più lenta', d: 'La lettura ad alta voce va un po\' più piano.' },
     { k: 'ca', g: 'Calma', t: 'Meno animazioni', d: 'Niente movimenti e coriandoli.' },
     { k: 'fo', g: 'Calma', t: 'Meno distrazioni', d: 'Nasconde punti, pulsanti flottanti e banner.' },
@@ -34,10 +35,10 @@
   var PROFILI = {
     '1': ['car', 'z1', 'sp', 'cr'],
     '2': ['car', 'z2', 'sp', 'cr', 'ca', 'fo', 'te'],
-    '3': ['car', 'z3', 'sp', 'cr', 'ca', 'fo', 'te', 'vl']
+    '3': ['car', 'z3', 'sp', 'cr', 'ca', 'fo', 'te', 'vo', 'vl']
   };
 
-  function vuoto() { return { car: 0, sp: 0, ri: 0, vl: 0, ca: 0, fo: 0, te: 0, z: 0, tema: '' }; }
+  function vuoto() { return { car: 0, sp: 0, ri: 0, vo: 0, vl: 0, ca: 0, fo: 0, te: 0, z: 0, tema: '' }; }
   function leggiLista(lista) {
     var s = vuoto();
     (lista || []).forEach(function (x) {
@@ -75,7 +76,7 @@
   })();
 
   function applica() {
-    ['car', 'sp', 'ri', 'vl', 'ca', 'fo', 'te'].forEach(function (k) { doc.classList.toggle('sup-' + k, !!stato[k]); });
+    ['car', 'sp', 'ri', 'vo', 'vl', 'ca', 'fo', 'te'].forEach(function (k) { doc.classList.toggle('sup-' + k, !!stato[k]); });
     [1, 2, 3].forEach(function (n) { doc.classList.toggle('sup-z' + n, stato.z === n); });
     Object.keys(TEMI).forEach(function (t) { if (t) doc.classList.toggle('sup-' + t, stato.tema === t); });
     riga();
@@ -108,8 +109,9 @@
     if (!avviso) return;
     avviso.textContent = t; avviso.hidden = false; clearTimeout(tAvviso); tAvviso = setTimeout(function () { avviso.hidden = true; }, 2600);
   }
-  function tuttoZitto() { if (window.speechSynthesis) speechSynthesis.cancel(); }
+  function tuttoZitto() { if (window.VOCE) VOCE.ferma(); else if (window.speechSynthesis) speechSynthesis.cancel(); }
   function leggiSelezione() {
+    if (window.VOCE) return VOCE.leggiSelezione();
     var sel = window.getSelection ? String(window.getSelection()).trim() : '';
     if (!sel) return dici('Prima seleziona un testo: tienilo premuto e trascina.');
     if (!window.speechSynthesis) return dici('Questo dispositivo non sa leggere ad alta voce.');
@@ -121,8 +123,8 @@
   function velocita() { return stato.vl ? 0.78 : 0.92; }
 
   function riga2(e) {
-    return '<div class="sup-riga"><span>' + e.t + '<small>' + e.d + '</small></span>' +
-      '<button type="button" class="sup-tasto" data-k="' + e.k + '" aria-pressed="' + (stato[e.k] ? 'true' : 'false') + '" aria-label="' + e.t + '">' + (stato[e.k] ? 'Sì' : 'No') + '</button></div>';
+    return '<div class="sup-riga"><span><span id="sup-t-' + e.k + '">' + e.t + '</span><small>' + e.d + '</small></span>' +
+      '<button type="button" class="sup-tasto" id="sup-b-' + e.k + '" data-k="' + e.k + '" aria-pressed="' + (stato[e.k] ? 'true' : 'false') + '" aria-labelledby="sup-t-' + e.k + ' sup-b-' + e.k + '">' + (stato[e.k] ? 'Sì' : 'No') + '</button></div>';
   }
   function gruppo(nome) { return '<h3>' + nome + '</h3>' + ELENCO.filter(function (e) { return e.g === nome; }).map(riga2).join(''); }
   function disegnaPannello() {
@@ -130,10 +132,10 @@
       '<div class="sup-testa"><h2 id="sup-tit">Rendi la pagina comoda per te</h2><button type="button" class="sup-x" data-chiudi aria-label="Chiudi">✕</button></div>' +
       '<h3>Scelta rapida</h3><div class="sup-scelte" role="group" aria-label="Scelta rapida">' +
         ['1', '2', '3'].map(function (n) { var on = comporta(stato) === comporta(leggiLista(PROFILI[n])); return '<button type="button" data-p="' + n + '" aria-pressed="' + (on ? 'true' : 'false') + '">Lettura ' + n + '</button>'; }).join('') + '</div>' +
-      '<p class="sup-nota" style="margin-top:4px">1: più chiara · 2: anche più calma e con più tempo · 3: anche testo più grande e voce lenta. Poi puoi aggiustare qui sotto.</p>' +
+      '<p class="sup-nota" style="margin-top:4px">1: più chiara · 2: anche più calma e con più tempo · 3: anche testo più grande, più spazio e la voce che legge quello che tocchi. Poi puoi aggiustare qui sotto.</p>' +
       gruppo('Testo') +
       '<h3>Grandezza del testo</h3><div class="sup-scelte" role="group" aria-label="Grandezza del testo">' +
-        ZETE.map(function (t, i) { return '<button type="button" data-z="' + i + '" aria-pressed="' + (stato.z === i ? 'true' : 'false') + '" style="font-size:' + (14 + i * 2) + 'px" aria-label="Testo ' + (i ? 'più grande, livello ' + i : 'normale') + '">' + t + '</button>'; }).join('') + '</div>' +
+        ZETE.map(function (t, i) { return '<button type="button" data-z="' + i + '" aria-pressed="' + (stato.z === i ? 'true' : 'false') + '" style="font-size:' + (14 + i * 2) + 'px" aria-label="' + t + ': testo ' + (i ? 'più grande, livello ' + i : 'normale') + '">' + t + '</button>'; }).join('') + '</div>' +
       '<h3>Colore della pagina</h3><div class="sup-scelte" role="group" aria-label="Colore della pagina">' +
         Object.keys(TEMI).map(function (t) { return '<button type="button" data-tema="' + t + '" aria-pressed="' + (stato.tema === t ? 'true' : 'false') + '"><span class="sw" style="background:' + COLORI[t] + '"></span>' + TEMI[t] + '</button>'; }).join('') + '</div>' +
       gruppo('Lettura') +
@@ -150,9 +152,10 @@
   function costruisci() {
     if (document.getElementById('sup-btn')) return;
     var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/aula/supporti.css'; document.head.appendChild(css);
+    if (!window.VOCE && !document.querySelector('script[src="/aula/voce.js"]')) { var vs = document.createElement('script'); vs.src = '/aula/voce.js'; document.head.appendChild(vs); }
     var tinta = document.createElement('div'); tinta.id = 'sup-tinta'; tinta.setAttribute('aria-hidden', 'true'); document.body.appendChild(tinta);
     btn = document.createElement('button'); btn.type = 'button'; btn.id = 'sup-btn'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'sup-pann');
-    btn.setAttribute('aria-label', 'Rendi la pagina comoda per te: carattere, spazi, colori, voce'); btn.innerHTML = '<span aria-hidden="true">Aa</span><span class="sup-et">Leggi a modo tuo</span>';
+    btn.title = 'Carattere, spazi, colori e voce';btn.innerHTML = '<span aria-hidden="true">Aa</span><span class="sup-et">Leggi a modo tuo</span>';
     pann = document.createElement('div'); pann.id = 'sup-pann'; pann.hidden = true; pann.setAttribute('role', 'dialog'); pann.setAttribute('aria-labelledby', 'sup-tit');
     avviso = document.createElement('div'); avviso.id = 'sup-toast'; avviso.hidden = true; avviso.setAttribute('role', 'status');
     document.body.appendChild(btn); document.body.appendChild(pann); document.body.appendChild(avviso);

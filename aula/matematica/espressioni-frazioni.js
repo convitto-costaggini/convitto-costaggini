@@ -239,6 +239,7 @@
   });
   $('ex-liv').addEventListener('change', exNuovo);
   exNuovo();
+  if (window.TB) TB.scheda({ titolo: 'Espressioni con le frazioni', genera: function (t, l) { var x = E.genera(l); return { html: E.math(x, null, true), rivela: function () { return fr(E.valore(x)); } }; } });
 
   /* ════════ 7 · MISSIONE ════════ */
   var RIP = [

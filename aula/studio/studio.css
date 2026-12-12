@@ -51,7 +51,7 @@
 @keyframes st-entra{from{opacity:0;transform:translateY(14px)}}
 .st-btn{display:inline-flex;align-items:center;gap:.4rem;font:800 .86rem var(--fu);border-radius:12px;padding:.7rem 1.1rem;border:2px solid var(--bosco);background:#fff;color:var(--bosco);cursor:pointer;min-height:46px;text-decoration:none}
 .st-btn.pieno{background:var(--bosco);color:#fff}
-.st-btn.oro{background:var(--oro);border-color:var(--oro);color:#fff}
+.st-btn.oro{background:var(--oro-txt,#745807);border-color:var(--oro-txt,#745807);color:#fff}
 .st-btn:disabled{opacity:.45;cursor:default}
 .st-btn:focus-visible,.st-scelta:focus-visible,.st-barra button:focus-visible,.st-tappa:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
 .st-azioni{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem;align-items:center}

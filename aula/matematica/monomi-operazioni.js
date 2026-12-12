@@ -175,6 +175,7 @@
   T.allenati({ area: 'ex-area', conta: 'ex-conta', cambia: ['ex-tipo', 'ex-liv'],
     genera: function () { var t = $('ex-tipo').value; if (t === 'tutto') t = pesca(NOMI_TIPI); var q = Gen[t](+$('ex-liv').value); q.et = 'Esercizio'; return q; },
     guida: function (q) { if (q.guida) q.guida(); } });
+  T.scheda({ titolo: 'Operazioni con i monomi', genera: function (t, l) { if (t === 'tutto') t = pesca(NOMI_TIPI); return Gen[t](l); } });
 
   var COM = [['somma', 1], ['prodotto', 1], ['quoziente', 2], ['potenza', 2], ['completa', 3], ['potenza', 3]];
   var CTX = ['Il tavolo 1 ordina:', 'Dalla cucina chiedono:', 'Il cassiere deve semplificare:', 'Il magazziniere calcola:', 'Il pasticciere chiede:', 'L\'ordine speciale dello chef:'];

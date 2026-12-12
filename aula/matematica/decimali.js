@@ -359,6 +359,7 @@
     genera: function () { var t = $('ex-tipo').value; if (t === 'tutto') t = pesca(NOMI_TIPI); var q = Gen[t](+$('ex-liv').value); q.et = 'Esercizio'; return q; },
     guida: function (q) { q.guida(); }
   });
+  T.scheda({ titolo: 'I numeri decimali', genera: function (t, l) { if (t === 'tutto') t = pesca(NOMI_TIPI); return Gen[t](l); } });
 
   /* ════════ IL SERVIZIO ════════ */
   var COM = [

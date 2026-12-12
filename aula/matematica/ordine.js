@@ -280,6 +280,7 @@
   T.allenati({ area: 'ex-area', conta: 'ex-conta', cambia: ['ex-tipo', 'ex-liv'],
     genera: function () { var t = $('ex-tipo').value; if (t === 'tutto') t = pesca(NOMI_TIPI); var liv = +$('ex-liv').value; var q = t === 'valore-senza' ? Gen.valore(liv, false) : t === 'valore-con' ? Gen.valore(Math.max(2, liv), true) : Gen[t](liv); q.et = 'Esercizio'; return q; },
     guida: function (q) { if (q.guida) q.guida(); } });
+  T.scheda({ titolo: 'L\'ordine delle operazioni', genera: function (t, l) { if (t === 'tutto') t = pesca(NOMI_TIPI); return t === 'valore-senza' ? Gen.valore(l, false) : t === 'valore-con' ? Gen.valore(Math.max(2, l), true) : Gen[t](l); } });
 
   /* ════════ IL SERVIZIO: scontrini ════════ */
   var CONTI = [

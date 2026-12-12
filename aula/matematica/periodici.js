@@ -237,6 +237,7 @@
   T.allenati({ area: 'ex-area', conta: 'ex-conta', cambia: ['ex-tipo', 'ex-liv'],
     genera: function () { var t = $('ex-tipo').value; if (t === 'tutto') t = pesca(NOMI_TIPI); var q = Gen[t](+$('ex-liv').value); q.et = 'Esercizio'; if (!q.guida && q.def) q.guida = function () { TU.avvia(q.def, $('metodo')); }; return q; },
     guida: function (q) { if (q.guida) q.guida(); } });
+  T.scheda({ titolo: 'Dal decimale alla frazione', genera: function (t, l) { if (t === 'tutto') t = pesca(NOMI_TIPI); return Gen[t](l); } });
 
   /* ════════ IL SERVIZIO ════════ */
   var COM = [['fin', 1], ['periodo', 1], ['decimale', 2], ['sem', 2], ['mis', 3], ['mis', 3]];

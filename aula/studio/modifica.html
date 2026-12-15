@@ -234,11 +234,18 @@
     var d = s.campi[0], o = oggetto(s.ob);
     return d[2] === 'lista' || d[2] === 'testi' ? (Array.isArray(o[d[0]]) ? o[d[0]].length : 0) : null;
   }
+  /* la versione Approfondita si corregge con gli stessi campi della Ridotta, nelle sue sezioni */
+  var SEZIONI_APP = SEZIONI.filter(function (s) {
+    return ['concetti', 'parole', 'quiz', 'vero_falso', 'completa', 'abbina', 'flashcard', 'da_ricordare'].indexOf(s.campi[0][0]) >= 0;
+  }).map(function (s) { return { t: '🚀 ' + s.t.replace(/^\S+\s/, '') + ' · Approfondita', ob: 'approfondita', campi: s.campi, app: true }; });
   function disegnaForm() {
     var f = $('md-form'); f.innerHTML = '';
-    SEZIONI.forEach(function (s, i) {
+    var tutte = SEZIONI.slice();
+    if (L && L.approfondita && typeof L.approfondita === 'object') tutte = tutte.concat(SEZIONI_APP);
+    tutte.forEach(function (s, i) {
       var n = quante(s), det = el('details', { class: 'st-card md-sez' });
       if (!i) det.open = true;
+      if (s.app && s === SEZIONI_APP[0]) f.appendChild(el('h2', { class: 'md-sep', style: 'font:800 1.05rem var(--fu);color:var(--bosco);margin:1.2rem 0 .4rem' }, '🚀 Versione Approfondita'));
       det.appendChild(el('summary', {}, esc(s.t) + (n != null ? ' <small>(' + n + ')</small>' : '')));
       var corpo = el('div', { class: 'md-corpo' }); det.appendChild(corpo);
       var fatto = false;

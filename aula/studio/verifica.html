@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#2C3E2D"/>
   <link rel="stylesheet" href="fonts.css"/>
   <link rel="stylesheet" href="style.min.css"/>
-  <link rel="stylesheet" href="aula/studio/studio.css"/>
+  <link rel="stylesheet" href="aula/studio/studio.css?v=20261215"/>
   <link rel="icon" href="favicon.ico" sizes="any"/>
   <script src="app.js" defer></script>
   <style>
@@ -97,6 +97,13 @@
       <div id="vf-app" hidden>
         <div class="st-card">
           <div class="dc-passo"><b>1</b><h2>Che cosa mettere</h2></div>
+          <div id="vf-liv" hidden>
+            <p class="st-sot" id="vf-liv-t">Da quale versione della lezione prendere le domande?</p>
+            <div role="group" aria-labelledby="vf-liv-t" style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.3rem 0 .8rem">
+              <label class="dc-spunta" style="flex:1 1 14rem"><input type="radio" name="vf-livello" value="ridotta" checked/><span><b>📘 Ridotta</b><small>Le domande sull'essenziale.</small></span></label>
+              <label class="dc-spunta" style="flex:1 1 14rem"><input type="radio" name="vf-livello" value="approfondita"/><span><b>🚀 Approfondita</b><small>Le domande che fanno ragionare, per i ragazzi più preparati.</small></span></label>
+            </div>
+          </div>
           <p class="st-sot">Il numero di domande per ogni tipo. Metti 0 per toglierne uno.</p>
           <div class="vf-tipi" id="vf-tipi"></div>
         </div>
@@ -144,15 +151,15 @@
 <script src="supabase.js"></script>
 <script src="aula/lingue/qrcode.js"></script>
 <script src="aula/lingue/finestra.js"></script>
-<script src="aula/studio/studio.js"></script>
+<script src="aula/studio/studio.js?v=20261215"></script>
 <script src="aula/studio/demo.js"></script>
-<script src="aula/studio/educatori.js"></script>
+<script src="aula/studio/educatori.js?v=20261215"></script>
 <script>
 (function () {
   'use strict';
   var E = window.EDUCATORI, esc = STUDIO.esc, $ = function (id) { return document.getElementById(id); };
   var codice = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  var L = null, seme = Date.now() % 100000;
+  var L = null, LB = null, seme = Date.now() % 100000;
   function arr(x) { return Array.isArray(x) ? x : []; }
 
   /* mescolamento ripetibile: con lo stesso seme, stessa verifica (e stesse soluzioni) */
@@ -164,7 +171,7 @@
   function tipi() {
     var seq = L.sequenza && arr(L.sequenza.passi).length >= 3;
     return [
-      ['quiz', 'Scelta multipla', 'Una sola risposta giusta fra tre', arr(L.quiz).length, 5],
+      ['quiz', 'Scelta multipla', 'Una sola risposta giusta fra più possibili', arr(L.quiz).length, 5],
       ['vf', 'Vero o falso', '', arr(L.vero_falso).length, 5],
       ['completa', 'Completa la frase', 'Con la parola mancante', arr(L.completa).length, 4],
       ['abbina', 'Collega', 'Coppie da collegare (un esercizio)', arr(L.abbina).length, Math.min(5, arr(L.abbina).length)],
@@ -299,13 +306,16 @@
     $('vf-err').textContent = '';
     E.chiama({ leggi: codice }).then(function (r) { if (!r.ok) { $('vf-err').textContent = r.messaggioErrore; return; } pronta(r.lezione.contenuto); });
   }
+  function livelloScelto() { var r = document.querySelector('input[name="vf-livello"]:checked'); return r ? r.value : 'ridotta'; }
   function pronta(l) {
-    L = l; $('vf-app').hidden = false;
+    LB = l; L = STUDIO.livello(LB, 'ridotta'); $('vf-app').hidden = false;
+    $('vf-liv').hidden = !STUDIO.haApprofondita(LB);
     $('vf-tit').innerHTML = '<span class="ic" aria-hidden="true">📝</span>Verifica: ' + esc(L.titolo);
     if (!$('vf-titolo').value) $('vf-titolo').value = 'Verifica' + (L.materia ? ' di ' + L.materia : '') + ': ' + L.titolo;
     if (!$('vf-classe').value && L.classe) $('vf-classe').value = L.classe;
     disegnaTipi(); anteprima();
   }
+  $('vf-liv').addEventListener('change', function () { L = STUDIO.livello(LB, livelloScelto()); disegnaTipi(); anteprima(); });
   $('vf-app').addEventListener('input', function (e) { if (!e.target.closest('#vf-fogli')) anteprima(); });
   $('vf-app').addEventListener('change', function (e) { if (!e.target.closest('#vf-fogli')) anteprima(); });
   $('vf-mescola').onclick = function () { seme = (seme * 31 + 17) % 100000; anteprima(); STUDIO.toast('Domande e ordine cambiati 🔀'); };

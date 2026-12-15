@@ -60,6 +60,50 @@ window.STUDIO = (function () {
   }
 
   /* ───── avvio ───── */
+  /* ═══ I DUE LIVELLI ═══
+     «Ridotta» è la lezione così com'è. «Approfondita» è facoltativa: L.approfondita contiene gli stessi campi (idee, glossario,
+     quiz, vero/falso, completa, abbina, flashcard, da ricordare) ma più impegnativi; il resto (gancio, mnemonica, sequenza,
+     intervista) si riusa. Qualunque cosa nell'approfondita sia incompleta viene scartata: la lezione non si rompe mai. */
+  function testoVero(v) { return typeof v === 'string' && /[A-Za-zÀ-ÿ0-9]/.test(v); }
+  function soloTesti(a) { return arr(a).filter(testoVero); }
+  function pulisciApprofondita(a) {
+    if (!a || typeof a !== 'object' || Array.isArray(a)) return null;
+    var o = {}, n = 0;
+    var C = arr(a.concetti).filter(function (c) { return c && testoVero(c.titolo) && testoVero(c.spiegazione); });
+    if (C.length < 3) return null;
+    o.concetti = C;
+    if (testoVero(a.sottotitolo)) o.sottotitolo = a.sottotitolo;
+    var P = arr(a.parole).filter(function (p) { return p && testoVero(p.termine) && testoVero(p.definizione); }); if (P.length) o.parole = P;
+    var Q = arr(a.quiz).filter(function (q) { return q && testoVero(q.domanda) && Array.isArray(q.opzioni) && q.opzioni.length >= 2 && q.opzioni.every(testoVero) && Number.isInteger(q.corretta) && q.corretta >= 0 && q.corretta < q.opzioni.length; });
+    if (Q.length) { o.quiz = Q; n += Q.length; }
+    var V = arr(a.vero_falso).filter(function (v) { return v && testoVero(v.affermazione) && typeof v.vero === 'boolean'; });
+    if (V.length) { o.vero_falso = V; n += V.length; }
+    var K = arr(a.completa).filter(function (c) { return c && testoVero(c.frase) && c.frase.indexOf('___') >= 0 && testoVero(c.risposta); }).map(function (c) { return { frase: c.frase, risposta: c.risposta, distrattori: soloTesti(c.distrattori) }; });
+    if (K.length) { o.completa = K; n += K.length; }
+    var B = arr(a.abbina).filter(function (c) { return c && testoVero(c.sinistra) && testoVero(c.destra); });
+    if (B.length >= 3) { o.abbina = B; n += B.length; }
+    var F = arr(a.flashcard).filter(function (c) { return c && testoVero(c.fronte) && testoVero(c.retro); });
+    if (F.length) { o.flashcard = F; n += F.length; }
+    var R = soloTesti(a.da_ricordare); if (R.length) o.da_ricordare = R;
+    return n >= 4 ? o : null; /* troppo poco per essere una versione a sé: meglio non mostrarla */
+  }
+  function haApprofondita(L) { return !!(L && pulisciApprofondita(L.approfondita)); }
+  function livello(L, nome) {
+    var A = nome === 'approfondita' && L ? pulisciApprofondita(L.approfondita) : null;
+    if (!A) return L;
+    var R = {}; Object.keys(L).forEach(function (k) { if (k !== 'approfondita') R[k] = L[k]; });
+    Object.keys(A).forEach(function (k) { R[k] = A[k]; });
+    R.livello = 'approfondita';
+    return R;
+  }
+
+  /* minuti indicativi di ogni tappa: nell'approfondita gli esercizi sono più impegnativi, quindi più lunghi */
+  function minuti(L) {
+    var deep = L.livello === 'approfondita';
+    return { gancio: 1, idee: Math.max(3, Math.round(arr(L.concetti).length * (deep ? 1 : 0.6)) + 2), memo: 3, allena: deep ? 9 : 5, flash: deep ? 4 : 3, sfida: deep ? 4 : 3, ricorda: 1 };
+  }
+  function minutiTotali(L) { var m = minuti(L); return Object.keys(m).reduce(function (t, k) { return t + m[k]; }, 0); }
+
   function avvia(L, radice, opz) {
     opz = opz || {};
     var chiave = 'studio-' + (opz.id || L.titolo || 'lezione');
@@ -80,7 +124,7 @@ window.STUDIO = (function () {
     ];
     var corrente = Math.min(stato.vista || 0, TAPPE.length - 1);
     /* minuti indicativi: aiutano a organizzarsi (si può fare in più volte) */
-    var MINUTI = { gancio: 1, idee: Math.max(3, Math.round(arr(L.concetti).length * 0.6) + 2), memo: 3, allena: 5, flash: 3, sfida: 3, ricorda: 1 };
+    var MINUTI = minuti(L);
     var TOTALE = TAPPE.reduce(function (t, x) { return t + MINUTI[x.id]; }, 0);
     /* dopo tre tappe fatte di fila, un invito (facoltativo) alla pausa */
     var fatteOra = 0, pausaVista = false;
@@ -526,5 +570,5 @@ window.STUDIO = (function () {
   }
 
   /* anche per i formati (aula/studio/formati.js): escape room, mappa, sfida a squadre e gli altri modi */
-  return { avvia: avvia, esc: esc, toast: toast, mescola: mescola, pesca: pesca, coriandoli: coriandoli, leggi: leggi, zitto: zitto, tastoVoce: tastoVoce, BRAVO: BRAVO };
+  return { avvia: avvia, esc: esc, toast: toast, mescola: mescola, pesca: pesca, coriandoli: coriandoli, leggi: leggi, zitto: zitto, tastoVoce: tastoVoce, BRAVO: BRAVO, minutiTotali: minutiTotali, livello: livello, haApprofondita: haApprofondita, pulisciApprofondita: pulisciApprofondita };
 })();

@@ -285,7 +285,7 @@ html.ed-cartello-aperto{overflow:hidden}
 /* ═══ altri modi di studiare (aula/studio/formati.js) ═══ */
 /* «Come vuoi studiare?» */
 .fm-modi{max-width:860px;margin:1rem auto 0;padding:0 .8rem;scroll-margin-top:90px}
-.fm-modi-t{font:800 .75rem var(--fu);letter-spacing:.14em;text-transform:uppercase;color:var(--oro);margin:0 0 .45rem}
+.fm-modi-t{font:800 .75rem var(--fu);letter-spacing:.14em;text-transform:uppercase;color:var(--oro-txt);margin:0 0 .45rem}
 .fm-modi-r{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
 @media (max-width:640px){.fm-modi-r{grid-template-columns:repeat(2,1fr)}}
 .fm-modi-r button{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.1rem;background:#fff;border:2px solid var(--av3);border-radius:14px;padding:.6rem .4rem;cursor:pointer;color:var(--bosco);font-family:var(--fu);min-height:44px}
@@ -574,3 +574,15 @@ button.fm-tessera.no{border-color:var(--st-no);animation:st-scuoti .4s}
 .st-card.gcr-qui::before{content:'👉 Sei qui';position:absolute;top:-.8rem;right:1rem;background:var(--oro-txt);color:#fff;font:800 .76rem var(--fu);padding:.28rem .8rem;border-radius:99px}
 @media (prefers-reduced-motion:reduce){.gcr-cur,.gcr-el,.gcr-btn{transition:none!important}.gcr-onda{display:none}}
 #gcr-vai{background:var(--oro-txt);border-color:var(--oro-txt);color:#fff}
+
+/* ── selettore «Ridotta / Approfondita» ── */
+.fm-liv{max-width:860px;margin:1rem auto 0;padding:0 .8rem}
+.fm-liv-r{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media (max-width:640px){.fm-liv-r{grid-template-columns:1fr}}
+.fm-liv-r button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:.7rem;align-items:center;text-align:left;background:#fff;border:3px solid var(--av3);border-radius:16px;padding:.75rem .9rem;cursor:pointer;color:var(--bosco);font-family:var(--fu);min-height:64px}
+.fm-liv-r button .ic{grid-row:1 / 3;font-size:2rem;line-height:1}
+.fm-liv-r button b{font-size:1.05rem;line-height:1.2}
+.fm-liv-r button small{font-size:.8rem;color:var(--txt2);line-height:1.3}
+.fm-liv-r button[aria-pressed="true"]{border-color:var(--bosco);background:var(--bosco);color:#fff}
+.fm-liv-r button[aria-pressed="true"] small{color:rgba(255,255,255,.88)}
+.fm-liv-r button:focus-visible{outline:3px solid var(--oro);outline-offset:2px}

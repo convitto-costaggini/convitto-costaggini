@@ -128,5 +128,58 @@ window.STUDIO_DEMO = {
     'Energia per grammo: carboidrati 4 kcal, proteine 4 kcal, lipidi 9 kcal.',
     'Vitamine liposolubili: A, D, E, K. Idrosolubili: C e gruppo B.',
     'L\'acqua è circa il 60% del corpo e non dà energia.'
-  ]
+  ],
+  /* la versione «Approfondita»: stessi campi, più impegnativi; gancio, mnemonica, sequenza e intervista restano quelli della Ridotta */
+  approfondita: {
+    sottotitolo: 'Dalle calorie al metabolismo: capire come lavora il corpo, per cucinare e servire meglio',
+    concetti: [
+      { emoji: '🔬', titolo: 'Macronutrienti e micronutrienti', spiegazione: 'I nutrienti si dividono in base alla quantità che serve al corpo. I macronutrienti (carboidrati, proteine, lipidi) servono in grammi e danno energia. I micronutrienti (vitamine e sali minerali) servono in milligrammi o meno e non danno energia, ma senza di loro il corpo non usa bene i macronutrienti.', parola_chiave: 'macronutrienti', esempio: 'Una dieta con abbastanza calorie ma senza vitamina C porta allo scorbuto: i marinai dei lunghi viaggi lo scoprirono a loro spese.' },
+      { emoji: '⚙️', titolo: 'Metabolismo: scomporre e costruire', spiegazione: 'Il metabolismo è l\'insieme delle reazioni chimiche del corpo. Il catabolismo scompone le molecole per ricavare energia. L\'anabolismo usa energia per costruire molecole nuove, come le proteine dei muscoli. Il metabolismo basale è l\'energia minima che serve a riposo per restare in vita.', parola_chiave: 'catabolismo', esempio: 'Un cuoco che sta in piedi e si muove per ore consuma molta più energia di chi sta seduto: il suo fabbisogno è più alto.' },
+      { emoji: '🧮', titolo: 'Calcolare le kcal di un piatto', spiegazione: 'Per stimare l\'energia di un piatto si moltiplicano i grammi di ogni nutriente per le sue kcal: 4 per carboidrati e proteine, 9 per i lipidi. Poi si sommano i risultati. L\'alcol etilico dà circa 7 kcal per grammo.', parola_chiave: 'moltiplicano', esempio: 'Una porzione con 60 g di carboidrati, 15 g di proteine e 10 g di lipidi: 60×4 + 15×4 + 10×9 = 240 + 60 + 90 = 390 kcal.' },
+      { emoji: '🧂', titolo: 'Sali minerali: macroelementi e oligoelementi', spiegazione: 'I macroelementi servono in quantità maggiori: calcio, fosforo, sodio, potassio, magnesio. Gli oligoelementi ne richiedono tracce: ferro, iodio, zinco, fluoro. Il calcio fissa le ossa, il ferro trasporta l\'ossigeno nel sangue, lo iodio serve alla tiroide.', parola_chiave: 'oligoelementi', esempio: 'Il sale da cucina iodato è un modo semplice per assicurarsi lo iodio: in cucina conviene sceglierlo.' },
+      { emoji: '💧', titolo: 'L\'acqua: quanta se ne perde e perché', spiegazione: 'Un adulto perde ogni giorno circa 2-2,5 litri di acqua con urina, sudore, respiro e feci, e deve reintegrarli bevendo e mangiando. Con il caldo o lo sforzo il fabbisogno cresce. Anche una lieve disidratazione fa calare attenzione e prestazioni.', parola_chiave: 'disidratazione', esempio: 'In una cucina calda, chi lavora senza bere può sentirsi stanco e distratto prima ancora di avere sete.' }
+    ],
+    parole: [
+      { termine: 'Macronutriente', definizione: 'Nutriente che serve in grammi e dà energia: carboidrati, proteine, lipidi.' },
+      { termine: 'Micronutriente', definizione: 'Nutriente che serve in quantità minime e non dà energia: vitamine e sali minerali.' },
+      { termine: 'Metabolismo basale', definizione: 'Energia minima che il corpo consuma a riposo per restare in vita.' },
+      { termine: 'Anabolismo', definizione: 'Insieme delle reazioni che costruiscono molecole nuove usando energia.' },
+      { termine: 'Oligoelemento', definizione: 'Sale minerale di cui bastano tracce, come il ferro o lo iodio.' }
+    ],
+    quiz: [
+      { domanda: 'Una porzione contiene 80 g di carboidrati, 20 g di proteine e 15 g di lipidi. Circa quante kcal fornisce?', opzioni: ['1035 kcal', '460 kcal', '535 kcal', '115 kcal'], corretta: 2, spiegazione: '80×4 + 20×4 + 15×9 = 320 + 80 + 135 = 535 kcal. Chi moltiplica tutto per 9 o per 4 dimentica che i lipidi valgono il doppio.' },
+      { domanda: 'Perché una dieta con molte calorie può far comunque ammalare?', opzioni: ['Perché le calorie fanno male in ogni caso', 'Perché mancano micronutrienti, che non danno energia ma servono al corpo', 'Perché l\'acqua da sola dà energia', 'Perché i micronutrienti sono lipidi'], corretta: 1, spiegazione: 'Vitamine e sali minerali non danno calorie, ma senza di loro il corpo non funziona: la carenza di vitamina C, per esempio, porta allo scorbuto.' },
+      { domanda: 'In una giornata caldissima in cucina, una collega è stanca e fa fatica a concentrarsi. Che cosa controlli per prima cosa?', opzioni: ['Se ha bevuto abbastanza, perché con il sudore si perde acqua', 'Se ha mangiato abbastanza vitamina D', 'Se il pasto aveva troppi lipidi', 'Se ha poco calcio nelle ossa'], corretta: 0, spiegazione: 'Con il caldo il corpo perde molta acqua: anche una lieve disidratazione fa calare attenzione e prestazioni. È la causa più semplice e più probabile.' },
+      { domanda: 'Quale frase descrive giusto catabolismo e anabolismo?', opzioni: ['Il catabolismo costruisce i muscoli, l\'anabolismo brucia i grassi', 'Entrambi producono soltanto calore', 'Il catabolismo scompone molecole per ricavare energia, l\'anabolismo usa energia per costruirne di nuove', 'Il catabolismo riguarda solo le vitamine'], corretta: 2, spiegazione: 'Sono i due versanti del metabolismo: scomporre per avere energia e costruire usando energia.' }
+    ],
+    vero_falso: [
+      { affermazione: 'I micronutrienti danno poca energia, ma la danno in modo costante.', vero: false, spiegazione: 'Vitamine e sali minerali non danno energia: servono in piccole quantità per far funzionare il corpo.' },
+      { affermazione: 'Un grammo di lipidi dà più del doppio delle kcal di un grammo di carboidrati.', vero: true, spiegazione: '9 kcal contro 4: più del doppio.' },
+      { affermazione: 'Il metabolismo basale è l\'energia che si consuma soltanto durante lo sport.', vero: false, spiegazione: 'È l\'energia minima che il corpo consuma a riposo, per restare in vita.' }
+    ],
+    completa: [
+      { frase: 'L\'energia minima che il corpo consuma a riposo si chiama metabolismo ___.', risposta: 'basale', distrattori: ['muscolare', 'alimentare'] },
+      { frase: 'Il ferro, lo iodio e lo zinco sono ___, perché ne bastano quantità minime.', risposta: 'oligoelementi', distrattori: ['macronutrienti', 'vitamine'] },
+      { frase: 'L\'alcol etilico fornisce circa ___ kcal per grammo.', risposta: '7', distrattori: ['4', '9'] }
+    ],
+    abbina: [
+      { sinistra: 'Catabolismo', destra: 'scompone molecole per ricavare energia' },
+      { sinistra: 'Anabolismo', destra: 'costruisce molecole nuove usando energia' },
+      { sinistra: 'Macroelemento', destra: 'serve in quantità maggiori, come il calcio' },
+      { sinistra: 'Oligoelemento', destra: 'ne bastano tracce, come lo iodio' }
+    ],
+    flashcard: [
+      { fronte: 'Come si stimano le kcal di un piatto?', retro: 'Si moltiplicano i grammi di carboidrati e proteine per 4 e quelli dei lipidi per 9, poi si sommano.' },
+      { fronte: 'Che differenza c\'è tra macronutrienti e micronutrienti?', retro: 'I macro servono in grammi e danno energia; i micro servono in quantità minime e non danno energia.' },
+      { fronte: 'A che cosa serve il ferro?', retro: 'A trasportare l\'ossigeno nel sangue.' },
+      { fronte: 'Che cosa succede se il corpo perde più acqua di quella che beve?', retro: 'Si disidrata: calano attenzione e prestazioni.' }
+    ],
+    da_ricordare: [
+      'Macronutrienti (carboidrati, proteine, lipidi): in grammi, danno energia. Micronutrienti (vitamine, sali): in quantità minime, senza energia.',
+      'Kcal di un piatto: grammi di carboidrati e proteine per 4, grammi di lipidi per 9, poi si somma.',
+      'Metabolismo = catabolismo (scomporre per avere energia) + anabolismo (costruire usando energia).',
+      'Macroelementi in quantità maggiori (calcio), oligoelementi in tracce (ferro, iodio).',
+      'Si perdono circa 2-2,5 litri di acqua al giorno: con caldo e sforzo si beve di più.'
+    ]
+  }
 };

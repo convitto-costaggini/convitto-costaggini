@@ -88,6 +88,10 @@
         <label for="dc-json">La risposta dell'IA</label>
         <textarea id="dc-json" style="min-height:120px;font-family:monospace;font-size:.82rem" placeholder='{"titolo": "...", ...}'></textarea>
         <div class="st-azioni" style="margin-top:.5rem"><button type="button" class="st-btn" id="dc-incolla">📋 Incolla</button><span class="st-nota" id="dc-letto"></span></div>
+        <div class="dc-app-box" id="dc-app-box" hidden>
+          <p class="st-nota" style="margin:.4rem 0"><b>La versione Approfondita non c'è</b> (l'IA l'ha saltata o si è interrotta). La lezione funziona lo stesso, come Ridotta. Se vuoi aggiungerla: copia la richiesta, incollala <b>nella stessa conversazione</b> con l'IA, poi incolla qui sopra la nuova risposta al posto di questa.</p>
+          <div class="st-azioni"><button type="button" class="st-btn oro" id="dc-app-chiedi">➕ Copia la richiesta dell'approfondimento</button></div>
+        </div>
         <label for="dc-aut">Autore (come comparirà nell'Archivio)</label><input type="text" id="dc-aut" maxlength="80" autocomplete="name"/>
         <label class="dc-spunta" for="dc-cond"><input type="checkbox" id="dc-cond"/><span><b>🌐 Condividi nell'Archivio della Sala studio</b><small>Docenti ed educatori la troveranno nell'Archivio, per anno e materia, e potranno usarla con i loro ragazzi. Solo tu potrai modificarla o cancellarla. Puoi cambiare idea quando vuoi da "Modifica".</small></span></label>
         <div class="st-azioni"><button type="button" class="st-btn oro" id="dc-manuale">✨ Pubblica la lezione</button></div>
@@ -113,9 +117,9 @@
 <script src="aula/lingue/qrcode.js"></script>
 <script src="aula/lingue/pacchetto.js"></script>
 <script src="aula/lingue/finestra.js"></script>
-<script src="aula/studio/studio.js"></script>
-<script src="aula/studio/demo.js"></script>
-<script src="aula/studio/educatori.js"></script>
+<script src="aula/studio/studio.js?v=20261215"></script>
+<script src="aula/studio/demo.js?v=20261215"></script>
+<script src="aula/studio/educatori.js?v=20261215"></script>
 <script>
 (function () {
   'use strict';
@@ -239,11 +243,22 @@
     var t = E.istruzioni({ argomento: $('dc-arg').value.trim(), materia: materia(), anno: $('dc-anno').value, classe: $('dc-cla').value.trim(), note: $('dc-note').value.trim() });
     E.copia(t, this, 'Istruzioni copiate: ora apri l\'assistente IA 📋');
   };
+  /* la lezione letta, con la versione Ridotta e (se c'è) l'Approfondita; se si incolla solo l'approfondita si unisce all'ultima lezione letta */
+  var base = null;
+  function lezione() {
+    var t = $('dc-json').value;
+    if (!t.trim()) { base = null; return null; }
+    var L = E.leggi(t, base);
+    if (L) base = L;
+    return L;
+  }
   function controlla() {
-    var L = E.leggi($('dc-json').value);
-    $('dc-letto').textContent = !$('dc-json').value.trim() ? '' : L ? '✅ Lezione letta: «' + L.titolo + '»' : '⚠️ ' + E.perche($('dc-json').value);
+    var L = lezione(), app = !!L && STUDIO.haApprofondita(L);
+    $('dc-letto').textContent = !$('dc-json').value.trim() ? '' : L ? '✅ Lezione letta: «' + L.titolo + '»' + (app ? ' · Ridotta e Approfondita' : ' · solo Ridotta') : '⚠️ ' + E.perche($('dc-json').value);
+    $('dc-app-box').hidden = !L || app;
     bozza();
   }
+  $('dc-app-chiedi').onclick = function () { if (base) E.copia(E.richiestaApprofondita(base), this, 'Richiesta copiata: incollala nella stessa conversazione con l\'IA 📋'); };
   $('dc-json').addEventListener('input', controlla);
   $('dc-incolla').onclick = function () {
     if (!navigator.clipboard || !navigator.clipboard.readText) { $('dc-json').focus(); return STUDIO.toast('Tieni premuto nel riquadro e scegli Incolla'); }
@@ -251,7 +266,7 @@
       .catch(function () { $('dc-json').focus(); STUDIO.toast('Tieni premuto nel riquadro e scegli Incolla'); });
   };
   $('dc-manuale').onclick = function () {
-    var e2 = $('dc-err2'), L = E.leggi($('dc-json').value), d = dati(), btn = this;
+    var e2 = $('dc-err2'), L = lezione(), d = dati(), btn = this;
     e2.textContent = '';
     if (!L) { e2.textContent = E.perche($('dc-json').value); return; }
     if (nonEntrato(e2)) return;
@@ -261,6 +276,14 @@
     E.chiama(d).then(function (r) {
       btn.disabled = false; btn.textContent = '✨ Pubblica la lezione';
       if (r.ok) {
+        /* il server non conosce ancora l'approfondita? Si dice invece di perderla in silenzio, e si dà il link che le contiene entrambe */
+        if (STUDIO.haApprofondita(L) && !(r.lezione && STUDIO.haApprofondita(r.lezione))) {
+          return window.PACCHETTO.codifica(L).then(function (p) {
+            caricaElenco(); $('dc-json').value = ''; base = null; controlla(); $('dc-modulo').hidden = true;
+            esito(L, '', BASE + '#l=' + p);
+            $('dc-esito').insertAdjacentHTML('afterbegin', '<p class="dc-err" role="alert">⚠️ Il server non ha ancora l\'aggiornamento per la versione Approfondita: la lezione con il codice <b>' + esc(r.codice) + '</b> contiene solo la Ridotta. Per averle entrambe usa il link e il QR qui sotto.</p>');
+          });
+        }
         caricaElenco();
         $('dc-json').value = ''; $('dc-note').value = ''; $('dc-arg').value = ''; controlla(); bozza(null);
         $('dc-modulo').hidden = true; esito(r.lezione, r.codice);

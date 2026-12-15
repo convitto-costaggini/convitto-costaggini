@@ -24,7 +24,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const MAX_ORA = 30; // lezioni create in un'ora, in tutto: freno contro gli abusi
-const MAX_LEZIONE = 120_000; // caratteri del JSON di una lezione incollata
+const MAX_LEZIONE = 200_000; // caratteri del JSON di una lezione incollata (ridotta + approfondita)
 const MAX_ELENCO = 300; // lezioni mostrate nell'elenco degli educatori
 const ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // niente 0/O, 1/I
 const DOMINI = ["@alberghierorieti.it", "@alberghierorieti.edu.it"];
@@ -113,6 +113,33 @@ function mailValida(email: string) { return /^[^\s@]{1,64}@[^\s@]{1,190}$/.test(
 function nomeDaMail(email: string) { return email.split("@")[0].split(/[._-]+/).filter(Boolean).map((p) => p[0].toUpperCase() + p.slice(1)).join(" ").slice(0, 80); }
 function codiceSeiCifre() { const v = new Uint32Array(1); crypto.getRandomValues(v); return String(v[0] % 1000000).padStart(6, "0"); }
 
+// la versione «approfondita» (facoltativa, dentro la lezione): stessi campi della lezione ma più impegnativi.
+// Si tiene solo se è una versione vera (almeno 3 idee e 4 esercizi validi); altrimenti si scarta e la lezione resta «ridotta».
+function pulisciApprofondita(a: any) {
+  const arr = (x: unknown) => (Array.isArray(x) ? x : []);
+  const t = (v: unknown) => typeof v === "string" && /[\p{L}\p{N}]/u.test(v);
+  if (!a || typeof a !== "object" || Array.isArray(a)) return null;
+  const o: any = {};
+  const concetti = arr(a.concetti).filter((c: any) => c && t(c.titolo) && t(c.spiegazione));
+  if (concetti.length < 3) return null;
+  o.concetti = concetti;
+  if (t(a.sottotitolo)) o.sottotitolo = a.sottotitolo;
+  const parole = arr(a.parole).filter((p: any) => p && t(p.termine) && t(p.definizione)); if (parole.length) o.parole = parole;
+  let n = 0;
+  const quiz = arr(a.quiz).filter((q: any) => q && t(q.domanda) && Array.isArray(q.opzioni) && q.opzioni.length >= 2 && q.opzioni.every(t) && Number.isInteger(q.corretta) && q.corretta >= 0 && q.corretta < q.opzioni.length);
+  if (quiz.length) { o.quiz = quiz; n += quiz.length; }
+  const vf = arr(a.vero_falso).filter((v: any) => v && t(v.affermazione) && typeof v.vero === "boolean");
+  if (vf.length) { o.vero_falso = vf; n += vf.length; }
+  const completa = arr(a.completa).filter((c: any) => c && t(c.frase) && c.frase.includes("___") && t(c.risposta)).map((c: any) => ({ frase: c.frase, risposta: c.risposta, distrattori: arr(c.distrattori).filter(t) }));
+  if (completa.length) { o.completa = completa; n += completa.length; }
+  const abbina = arr(a.abbina).filter((c: any) => c && t(c.sinistra) && t(c.destra));
+  if (abbina.length >= 3) { o.abbina = abbina; n += abbina.length; }
+  const flash = arr(a.flashcard).filter((c: any) => c && t(c.fronte) && t(c.retro));
+  if (flash.length) { o.flashcard = flash; n += flash.length; }
+  const ricorda = arr(a.da_ricordare).filter(t); if (ricorda.length) o.da_ricordare = ricorda;
+  return n >= 4 ? o : null;
+}
+
 // una lezione incollata o corretta: solo i campi previsti, e almeno titolo e concetti
 function pulisci(l: any) {
   if (!l || typeof l !== "object" || Array.isArray(l) || JSON.stringify(l).length > MAX_LEZIONE) return null;
@@ -121,6 +148,8 @@ function pulisci(l: any) {
   if (!pieno(l.titolo) || !Array.isArray(l.concetti) || !l.concetti.some((c: any) => c && pieno(c.spiegazione))) return null;
   const p: any = {};
   for (const k of Object.keys(SCHEMA.properties)) if (k !== "problema" && l[k] !== undefined) p[k] = l[k];
+  const app = pulisciApprofondita(l.approfondita);
+  if (app) p.approfondita = app;
   // le risposte del quiz devono puntare a un'opzione che esiste
   p.quiz = (Array.isArray(p.quiz) ? p.quiz : []).filter((q: any) => q && Array.isArray(q.opzioni) && Number.isInteger(q.corretta) && q.corretta >= 0 && q.corretta < q.opzioni.length);
   return p;

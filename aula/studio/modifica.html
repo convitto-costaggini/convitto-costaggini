@@ -79,6 +79,19 @@
       <p class="st-sot">Apri una sezione, correggi il testo e premi <b>Salva</b> in fondo alla pagina.</p>
       <div id="md-form"></div>
 
+      <div class="st-card" id="md-app-box" hidden>
+        <details id="md-app">
+          <summary id="md-app-sum">🚀 Versione Approfondita</summary>
+          <p class="st-nota" id="md-app-stato"></p>
+          <p class="st-nota">Per i ragazzi più preparati: idee più a fondo, casi da ragionare e domande che fanno pensare. Copia la richiesta, incollala in Claude, ChatGPT o Gemini, poi incolla qui la risposta e salva.</p>
+          <div class="st-azioni"><button type="button" class="st-btn oro" id="md-app-copia">📋 Copia la richiesta</button><a class="st-btn pieno" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="st-btn pieno" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a class="st-btn pieno" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a></div>
+          <label for="md-app-risp">La risposta dell'IA</label>
+          <textarea id="md-app-risp" style="min-height:100px;font-family:monospace;font-size:.82rem" placeholder='{"approfondita": {...}}'></textarea>
+          <div class="st-azioni"><button type="button" class="st-btn" id="md-app-incolla">📋 Incolla</button><button type="button" class="st-btn pieno" id="md-app-applica">↻ Aggiungi alla lezione</button></div>
+          <p class="dc-err" id="md-app-err" role="alert"></p>
+        </details>
+      </div>
+
       <div class="st-card" id="md-ia-box">
         <details id="md-ia">
           <summary>🤖 Fatti aiutare dall'IA a correggerla</summary>
@@ -111,9 +124,9 @@
 <script src="supabase.js"></script>
 <script src="aula/lingue/qrcode.js"></script>
 <script src="aula/lingue/finestra.js"></script>
-<script src="aula/studio/studio.js"></script>
-<script src="aula/studio/demo.js"></script>
-<script src="aula/studio/educatori.js"></script>
+<script src="aula/studio/studio.js?v=20261215"></script>
+<script src="aula/studio/demo.js?v=20261215"></script>
+<script src="aula/studio/educatori.js?v=20261215"></script>
 <script>
 (function () {
   'use strict';
@@ -251,7 +264,7 @@
       }
       var x = r.lezione; L = x.contenuto; mia = !!x.mia;
       $('md-app').hidden = false; $('md-sola').hidden = mia;
-      $('md-elimina-box').hidden = !mia; $('md-ia-box').hidden = !mia;
+      $('md-elimina-box').hidden = !mia; $('md-ia-box').hidden = !mia; $('md-app-box').hidden = !mia; statoApp();
       $('md-tit').innerHTML = '<span class="ic" aria-hidden="true">' + esc(L.icona || '✏️') + '</span>' + esc(L.titolo);
       $('md-sot').textContent = mia ? 'Le modifiche valgono subito per tutti quando salvi: codice e QR non cambiano.' : 'Lezione condivisa da un collega: puoi consultarla, non modificarla.';
       E.riempiMaterie($('md-mat'), x.materia || L.materia || ''); E.materiaScelta($('md-mat'), $('md-mat-altra'));
@@ -277,10 +290,30 @@
     b.disabled = true; $('md-stato').textContent = '⏳ Salvo…';
     E.chiama({ modifica: codice, lezione: L, materia: materia, anno: anno, classe: $('md-cla').value.trim(), autore: $('md-aut').value.trim(), condivisa: cond }).then(function (r) {
       if (!r.ok) { b.disabled = false; $('md-stato').textContent = '⚠️ ' + r.messaggioErrore; return; }
-      L = r.lezione; cambiata = false; $('md-stato').textContent = '✅ Salvata. I ragazzi vedono già la versione nuova.'; STUDIO.toast('Lezione salvata 💾');
+      var persa = STUDIO.haApprofondita(L) && !STUDIO.haApprofondita(r.lezione);
+      if (!persa) L = r.lezione;
+      cambiata = false; statoApp(); if (persa) b.disabled = false; /* resta possibile riprovare quando il server sarà aggiornato */
+      $('md-stato').textContent = persa ? '⚠️ Salvata, ma il server non ha ancora l\'aggiornamento per la versione Approfondita: per ora i ragazzi vedono solo la Ridotta.' : '✅ Salvata. I ragazzi vedono già la versione nuova.';
+      STUDIO.toast(persa ? 'Salvata solo la versione Ridotta' : 'Lezione salvata 💾');
       $('md-tit').innerHTML = '<span class="ic" aria-hidden="true">' + esc(L.icona || '✏️') + '</span>' + esc(L.titolo);
       disegnaForm();
     });
+  };
+  function statoApp() {
+    var c = STUDIO.haApprofondita(L);
+    $('md-app-stato').innerHTML = c ? '✅ <b>Questa lezione ha la versione Approfondita.</b> Se vuoi rifarla, la nuova sostituisce quella attuale.' : '➕ <b>Questa lezione ha solo la versione Ridotta.</b> Aggiungi l\'Approfondita: i ragazzi troveranno un selettore in cima alla lezione.';
+    $('md-app-sum').textContent = c ? '🚀 Versione Approfondita (presente)' : '🚀 Aggiungi la versione Approfondita';
+  }
+  $('md-app-copia').onclick = function () { E.copia(E.richiestaApprofondita(L), this, 'Richiesta copiata: ora apri l\'assistente IA 📋'); };
+  $('md-app-incolla').onclick = function () {
+    if (!navigator.clipboard || !navigator.clipboard.readText) { $('md-app-risp').focus(); return STUDIO.toast('Tieni premuto nel riquadro e scegli Incolla'); }
+    navigator.clipboard.readText().then(function (t) { $('md-app-risp').value = t; }).catch(function () { $('md-app-risp').focus(); STUDIO.toast('Tieni premuto nel riquadro e scegli Incolla'); });
+  };
+  $('md-app-applica').onclick = function () {
+    var t = $('md-app-risp').value, N = t.trim() ? E.leggi(t, L) : null;
+    if (!N || !STUDIO.haApprofondita(N)) { $('md-app-err').textContent = t.trim() ? 'Non trovo una versione Approfondita completa in questa risposta. Copia tutta la risposta dell\'IA, dall\'inizio alla fine; se si è interrotta, scrivi «continua» oppure rifai la richiesta.' : 'Incolla prima la risposta dell\'IA.'; return; }
+    $('md-app-err').textContent = ''; L.approfondita = N.approfondita; segna(); statoApp(); $('md-app-risp').value = '';
+    $('md-stato').textContent = '🚀 Versione Approfondita aggiunta: controlla la lezione e premi Salva.';
   };
   $('md-qr').onclick = function () { E.cartello(url, { titolo: L.titolo, icona: L.icona, materia: E.materiaScelta($('md-mat'), $('md-mat-altra')) }, codice, false); };
   $('md-copia').onclick = function () {
@@ -294,7 +327,8 @@
   $('md-applica').onclick = function () {
     var N = E.leggi($('md-risp').value);
     if (!N) { $('md-err-ia').textContent = E.perche($('md-risp').value); return; }
-    $('md-err-ia').textContent = ''; L = N; segna(); disegnaForm(); $('md-risp').value = '';
+    if (!N.approfondita && L.approfondita) N.approfondita = L.approfondita; /* una correzione che non la riporta non deve cancellarla */
+    $('md-err-ia').textContent = ''; L = N; segna(); statoApp(); disegnaForm(); $('md-risp').value = '';
     $('md-stato').textContent = '✏️ Versione dell\'IA caricata: controllala e premi Salva.';
     $('md-form').scrollIntoView({ behavior: 'smooth' });
   };

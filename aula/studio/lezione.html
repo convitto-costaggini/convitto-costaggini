@@ -15,7 +15,7 @@
   <meta name="theme-color" content="#2C3E2D"/>
   <link rel="stylesheet" href="fonts.css"/>
   <link rel="stylesheet" href="style.min.css"/>
-  <link rel="stylesheet" href="aula/studio/studio.css?v=20261117"/>
+  <link rel="stylesheet" href="aula/studio/studio.css?v=20261215"/>
   <link rel="icon" href="favicon.ico" sizes="any"/>
   <script src="app.js" defer></script>
 </head>
@@ -33,6 +33,7 @@
     </div>
   </section>
   <div id="st-ripasso" class="st-palco" style="padding-bottom:0"></div>
+  <div id="st-livello"></div>
   <div id="st-modi"></div>
   <div id="st-app"></div>
 </main>
@@ -40,9 +41,9 @@
 <script src="supabase.js"></script>
 <script src="aula/lingue/pacchetto.js"></script>
 <script src="aula/lingue/finestra.js"></script>
-<script src="aula/studio/studio.js?v=20261117"></script>
-<script src="aula/studio/formati.js?v=20261117"></script>
-<script src="aula/studio/demo.js"></script>
+<script src="aula/studio/studio.js?v=20261215"></script>
+<script src="aula/studio/formati.js?v=20261215"></script>
+<script src="aula/studio/demo.js?v=20261215"></script>
 <script src="aula/studio/ripasso.js"></script>
 <script>
 (function () {
@@ -59,7 +60,8 @@
     $('st-tit').innerHTML = '<span class="ic" aria-hidden="true">' + esc(L.icona || '📚') + '</span>' + esc(L.titolo);
     $('st-sot').textContent = L.sottotitolo || '';
     if (id && id !== 'DEMO' && id.length === 6) { $('st-cod').hidden = false; $('st-cod').textContent = 'Codice ' + id; }
-    modi(L, id);
+    var M = modi(L, id);
+    livelli(L, M);
     /* se è il giorno del ripasso di questa lezione lo propone; se no, un riscaldamento sull'ultima lezione fatta */
     if (window.RIPASSO) RIPASSO.invito($('st-ripasso'), id);
   }
@@ -77,8 +79,10 @@
     ['parola', '🔤', 'Indovina la parola', 'una lettera alla volta'],
     ['squadre', '🏆', 'Sfida a squadre', 'alla LIM, con la classe']
   ];
-  function modi(L, id) {
+  function modi(Lbase, id) {
     var q = new URLSearchParams(location.search), m = q.get('m'), aperto = !m;
+    var liv = q.get('v') === 'app' && STUDIO.haApprofondita(Lbase) ? 'approfondita' : 'ridotta';
+    var L = STUDIO.livello(Lbase, liv);
     if (!MODI.some(function (x) { return x[0] === m; })) m = 'percorso';
     /* la scelta si vede tutta all'inizio; dopo, resta una riga sola con «Cambia modo» */
     function barra() {
@@ -93,7 +97,7 @@
       STUDIO.zitto();
       /* un contenitore nuovo a ogni cambio: nessun resto del modo di prima */
       var vecchio = $('st-app'), nuovo = document.createElement('div'); nuovo.id = 'st-app'; vecchio.parentNode.replaceChild(nuovo, vecchio);
-      if (m === 'percorso') STUDIO.avvia(L, nuovo, { id: id });
+      if (m === 'percorso') STUDIO.avvia(L, nuovo, { id: liv === 'approfondita' ? id + '-app' : id });
       else if (window.FORMATI && typeof FORMATI[m] === 'function') { try { sessionStorage.removeItem('studio-ricarica'); } catch (e) {} nuovo.classList.add('st'); FORMATI[m](L, nuovo); }
       else {
         /* il browser ha tenuto in memoria i giochi di una versione precedente: si ricarica una volta da capo */
@@ -113,6 +117,37 @@
       $('st-modi').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     barra(); apri();
+    return {
+      livello: function () { return liv; },
+      cambia: function (nome) {
+        if (nome === liv) return;
+        liv = nome; L = STUDIO.livello(Lbase, liv);
+        var u = new URL(location.href);
+        if (liv === 'approfondita') u.searchParams.set('v', 'app'); else u.searchParams.delete('v');
+        history.replaceState(null, '', u);
+        apri();
+      }
+    };
+  }
+  /* «Quale versione vuoi studiare?»: compare solo se la lezione ha anche l'approfondita */
+  function livelli(L, M) {
+    var box = $('st-livello');
+    if (!STUDIO.haApprofondita(L)) { box.innerHTML = ''; return; }
+    var mR = STUDIO.minutiTotali(L), mA = STUDIO.minutiTotali(STUDIO.livello(L, 'approfondita'));
+    function disegna() {
+      var a = M.livello() === 'approfondita';
+      box.innerHTML = '<section class="fm-liv st" aria-labelledby="fm-liv-t"><p class="fm-modi-t" id="fm-liv-t">Quale versione vuoi studiare?</p><div class="fm-liv-r" role="group" aria-labelledby="fm-liv-t">' +
+        '<button type="button" data-liv="ridotta" aria-pressed="' + !a + '"><span class="ic" aria-hidden="true">📘</span><b>Ridotta</b><small>L\'essenziale, ben spiegato · circa ' + mR + ' minuti</small></button>' +
+        '<button type="button" data-liv="approfondita" aria-pressed="' + a + '"><span class="ic" aria-hidden="true">🚀</span><b>Approfondita</b><small>Più a fondo, con casi e domande che fanno ragionare · circa ' + mA + ' minuti</small></button>' +
+        '</div></section>';
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-liv]'); if (!b) return;
+      M.cambia(b.getAttribute('data-liv')); disegna();
+      var n = box.querySelector('[aria-pressed="true"]'); if (n) n.focus();
+      STUDIO.toast(M.livello() === 'approfondita' ? 'Versione approfondita 🚀' : 'Versione ridotta 📘');
+    });
+    disegna();
   }
   window.addEventListener('hashchange', function () { location.reload(); });
   var q = new URLSearchParams(location.search), c = (q.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');

@@ -1,5 +1,6 @@
-/* Guida «Una lezione in 3 mosse» per la pagina Crea una lezione (aula/studio/docente.html).
-   1) Una dimostrazione animata, in tre scene, di ciò che si fa: copiare le istruzioni, usare l'assistente IA, incollare e pubblicare.
+/* Guida «Una lezione in 5 mosse» per la pagina Crea una lezione (aula/studio/docente.html).
+   1) Una dimostrazione animata, in cinque scene, di ciò che si fa: copiare le istruzioni, usare l'assistente IA, incollare la lezione base,
+      aggiungere l'Area di approfondimento (seconda richiesta, nella stessa conversazione) e pubblicare.
       Parte una volta sola (un solo giro), ha sempre «Metti in pausa», e con «riduci movimento» non parte da sola.
    2) Un indicatore «Dove sei» che segue davvero quello che l'insegnante sta facendo nella pagina e propone un solo pulsante: il passo successivo.
    Non cambia la logica della pagina: legge soltanto lo stato dei suoi elementi. */
@@ -12,7 +13,7 @@
   var ridotto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var TITOLO = 'La Rivoluzione francese';
 
-  /* ───── le tre scene (finte finestre, solo da guardare) ───── */
+  /* ───── le cinque scene (finte finestre, solo da guardare) ───── */
   var SCENE = [
     {
       nome: 'Copia le istruzioni',
@@ -60,21 +61,63 @@
       }
     },
     {
-      nome: 'Incolla e pubblica',
-      testo: 'Torna qui: tocca «Incolla». Poi chiedi all\'IA anche l\'Area di approfondimento (passo 4) e pubblica: compaiono il QR e il link per i ragazzi.',
+      nome: 'Incolla la lezione base',
+      testo: 'Torna qui e tocca «Incolla» (passo 3): la lezione base è letta.',
       html:
-        '<div class="gcr-win"><div class="gcr-h">3 · Incolla e pubblica</div>' +
+        '<div class="gcr-win"><div class="gcr-h">3 · Incolla la lezione base</div>' +
         '<div class="gcr-l">La risposta dell\'IA</div><div class="gcr-ta"><code data-s="tac"></code></div>' +
-        '<div class="gcr-riga"><span class="gcr-btn" data-s="inc">📋 Incolla</span><span class="gcr-ok gcr-el" data-s="ok">✅ Lezione letta: «' + TITOLO + '»</span></div>' +
-        '<div class="gcr-az"><span class="gcr-btn oro" data-s="pub">✨ Pubblica la lezione</span></div>' +
-        '<div class="gcr-fin gcr-el" data-s="fin"><div class="gcr-qr" data-s="qr"></div><div><b>Fatto!</b><br>Ecco il QR per i ragazzi</div></div></div>',
-      finale: function (r) { r.tac.textContent = '{ "titolo": "' + TITOLO + '", … }'; on(r.ok); on(r.fin); },
-      azzera: function (r) { r.tac.textContent = ''; off(r.ok); off(r.fin); },
+        '<div class="gcr-riga"><span class="gcr-btn" data-s="inc">📋 Incolla</span><span class="gcr-ok gcr-el" data-s="ok">✅ Lezione base letta: «' + TITOLO + '»</span></div></div>',
+      finale: function (r) { r.tac.textContent = '{ "titolo": "' + TITOLO + '", … }'; on(r.ok); },
+      azzera: function (r) { r.tac.textContent = ''; off(r.ok); },
       corsa: function (r, c) {
         return [
           [500, function () { c.vai(r.inc); }],
-          [900, function () { c.tocca(r.inc); r.tac.textContent = '{ "titolo": "' + TITOLO + '", … }'; on(r.ok); }],
-          [1400, function () { c.vai(r.pub); }],
+          [900, function () { c.tocca(r.inc); r.tac.textContent = '{ "titolo": "' + TITOLO + '", … }'; on(r.ok); }]
+        ];
+      }
+    },
+    {
+      nome: 'L\'Area di approfondimento',
+      testo: 'Passo 4: copia la seconda richiesta, incollala nella STESSA conversazione con l\'IA, copia la risposta e incollala nel riquadro dell\'Area.',
+      html:
+        '<div class="gcr-win"><div class="gcr-h">4 · 🚀 L\'Area di approfondimento</div>' +
+        '<div class="gcr-riga"><span class="gcr-btn oro" data-s="copia">📋 Copia la seconda richiesta</span><span class="gcr-ok gcr-el" data-s="cop">✓ Copiata</span></div>' +
+        '<div class="gcr-l">Nella stessa conversazione con l\'IA</div>' +
+        '<div class="gcr-bol gcr-el" data-s="risp"><code>{ "approfondita": { "dossier": [ … ] } }</code><span class="gcr-mini" data-s="cp">📋 Copia</span></div>' +
+        '<div class="gcr-comp"><span class="gcr-ti" data-s="ti">Scrivi un messaggio…</span><span class="gcr-send" data-s="send">➤</span></div>' +
+        '<div class="gcr-l">Torna qui: il riquadro dell\'Area</div>' +
+        '<div class="gcr-riga"><span class="gcr-btn" data-s="inc">📋 Incolla</span><span class="gcr-ok gcr-el" data-s="ok">✅ Area di approfondimento letta</span></div></div>',
+      finale: function (r) { on(r.cop); on(r.risp); on(r.ok); r.ti.textContent = 'Seconda richiesta incollata ✓'; r.ti.classList.add('gcr-pieno'); },
+      azzera: function (r) { off(r.cop); off(r.risp); off(r.ok); r.ti.textContent = 'Scrivi un messaggio…'; r.ti.classList.remove('gcr-pieno'); },
+      corsa: function (r, c) {
+        return [
+          [500, function () { c.vai(r.copia); }],
+          [900, function () { c.tocca(r.copia); on(r.cop); }],
+          [1000, function () { c.vai(r.ti); }],
+          [900, function () { c.tocca(r.ti); r.ti.textContent = 'Seconda richiesta incollata ✓'; r.ti.classList.add('gcr-pieno'); }],
+          [800, function () { c.vai(r.send); }],
+          [800, function () { c.tocca(r.send); }],
+          [800, function () { on(r.risp); }],
+          [700, function () { c.vai(r.cp); }],
+          [900, function () { c.tocca(r.cp); }],
+          [900, function () { c.vai(r.inc); }],
+          [900, function () { c.tocca(r.inc); on(r.ok); }]
+        ];
+      }
+    },
+    {
+      nome: 'Pubblica',
+      testo: 'Tocca «Pubblica la lezione»: compaiono il QR e il link. I ragazzi trovano la lezione base e l\'Area di approfondimento.',
+      html:
+        '<div class="gcr-win"><div class="gcr-h">5 · Pubblica</div>' +
+        '<div class="gcr-l">Autore e condivisione: facoltativi</div><div class="gcr-in gcr-vuoto">Puoi lasciarli come sono</div>' +
+        '<div class="gcr-az"><span class="gcr-btn oro" data-s="pub">✨ Pubblica la lezione</span></div>' +
+        '<div class="gcr-fin gcr-el" data-s="fin"><div class="gcr-qr" data-s="qr"></div><div><b>Fatto!</b><br>Ecco il QR per i ragazzi<br><small>📘 Lezione base · 🚀 Area di approfondimento</small></div></div></div>',
+      finale: function (r) { on(r.fin); },
+      azzera: function (r) { off(r.fin); },
+      corsa: function (r, c) {
+        return [
+          [500, function () { c.vai(r.pub); }],
           [900, function () { c.tocca(r.pub); on(r.fin); }]
         ];
       }
@@ -89,7 +132,7 @@
   sec.className = 'st-card gcr'; sec.id = 'gcr'; sec.setAttribute('aria-labelledby', 'gcr-t');
   sec.innerHTML =
     '<p class="fm-etic">Prima volta? Guarda come si fa</p>' +
-    '<h2 id="gcr-t">Una lezione in 3 mosse</h2>' +
+    '<h2 id="gcr-t">Una lezione in 5 mosse</h2>' +
     '<p class="st-sot">Copiare, incollare, pubblicare: pochi gesti, circa cinque minuti con l\'Area di approfondimento. Non serve alcuna competenza informatica.</p>' +
     '<div class="gcr-stage" aria-hidden="true"><div class="gcr-scene" id="gcr-scena"></div>' +
       '<svg class="gcr-cur" id="gcr-cur" viewBox="0 0 24 24" width="34" height="34" focusable="false"><path d="M5 3l14 8-6 1.8L10.5 19z" fill="#2C3E2D" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>' +
@@ -122,7 +165,7 @@
   /* il finto QR: un reticolo fisso, solo decorativo */
   (function () {
     var m = '111111101011111110000010100100000101110101111101011101110100100100101110111010111101011100000110010100000111111101010101111111';
-    var q = refs[2].qr, h = ''; for (var k = 0; k < 49; k++) h += '<i' + (m.charAt(k * 2 % m.length) === '1' ? ' class="p"' : '') + '></i>';
+    var q = refs[refs.length - 1].qr, h = ''; for (var k = 0; k < 49; k++) h += '<i' + (m.charAt(k * 2 % m.length) === '1' ? ' class="p"' : '') + '></i>';
     q.innerHTML = h;
   })();
 

@@ -515,7 +515,7 @@ button.fm-tessera.no{border-color:var(--st-no);animation:st-scuoti .4s}
 .fm-abc button.no{background:#f1eee8;color:#6b6659;text-decoration:line-through}
 .fm-abc button:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
 
-/* ───── Guida «Una lezione in 3 mosse» (guida-crea.js) ───── */
+/* ───── Guida «Una lezione in 5 mosse» (guida-crea.js) ───── */
 .gcr{border-left:4px solid var(--oro)}
 .gcr h2{margin:.1rem 0 .3rem}
 .gcr-stage{position:relative;background:var(--bosco);border-radius:16px;padding:clamp(.6rem,2.5vw,1.1rem);margin:.9rem 0 .6rem;overflow:hidden;container-type:inline-size}

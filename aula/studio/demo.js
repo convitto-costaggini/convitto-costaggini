@@ -129,57 +129,137 @@ window.STUDIO_DEMO = {
     'Vitamine liposolubili: A, D, E, K. Idrosolubili: C e gruppo B.',
     'L\'acqua è circa il 60% del corpo e non dà energia.'
   ],
-  /* la versione «Approfondita»: stessi campi, più impegnativi; gancio, mnemonica, sequenza e intervista restano quelli della Ridotta */
+  /* l'Area di approfondimento: contenuti ed esercizi suoi, con un percorso suo (aula/studio/approfondimento.js) */
   approfondita: {
-    sottotitolo: 'Dalle calorie al metabolismo: capire come lavora il corpo, per cucinare e servire meglio',
-    concetti: [
-      { emoji: '🔬', titolo: 'Macronutrienti e micronutrienti', spiegazione: 'I nutrienti si dividono in base alla quantità che serve al corpo. I macronutrienti (carboidrati, proteine, lipidi) servono in grammi e danno energia. I micronutrienti (vitamine e sali minerali) servono in milligrammi o meno e non danno energia, ma senza di loro il corpo non usa bene i macronutrienti.', parola_chiave: 'macronutrienti', esempio: 'Una dieta con abbastanza calorie ma senza vitamina C porta allo scorbuto: i marinai dei lunghi viaggi lo scoprirono a loro spese.' },
-      { emoji: '⚙️', titolo: 'Metabolismo: scomporre e costruire', spiegazione: 'Il metabolismo è l\'insieme delle reazioni chimiche del corpo. Il catabolismo scompone le molecole per ricavare energia. L\'anabolismo usa energia per costruire molecole nuove, come le proteine dei muscoli. Il metabolismo basale è l\'energia minima che serve a riposo per restare in vita.', parola_chiave: 'catabolismo', esempio: 'Un cuoco che sta in piedi e si muove per ore consuma molta più energia di chi sta seduto: il suo fabbisogno è più alto.' },
-      { emoji: '🧮', titolo: 'Calcolare le kcal di un piatto', spiegazione: 'Per stimare l\'energia di un piatto si moltiplicano i grammi di ogni nutriente per le sue kcal: 4 per carboidrati e proteine, 9 per i lipidi. Poi si sommano i risultati. L\'alcol etilico dà circa 7 kcal per grammo.', parola_chiave: 'moltiplicano', esempio: 'Una porzione con 60 g di carboidrati, 15 g di proteine e 10 g di lipidi: 60×4 + 15×4 + 10×9 = 240 + 60 + 90 = 390 kcal.' },
-      { emoji: '🧂', titolo: 'Sali minerali: macroelementi e oligoelementi', spiegazione: 'I macroelementi servono in quantità maggiori: calcio, fosforo, sodio, potassio, magnesio. Gli oligoelementi ne richiedono tracce: ferro, iodio, zinco, fluoro. Il calcio fissa le ossa, il ferro trasporta l\'ossigeno nel sangue, lo iodio serve alla tiroide.', parola_chiave: 'oligoelementi', esempio: 'Il sale da cucina iodato è un modo semplice per assicurarsi lo iodio: in cucina conviene sceglierlo.' },
-      { emoji: '💧', titolo: 'L\'acqua: quanta se ne perde e perché', spiegazione: 'Un adulto perde ogni giorno circa 2-2,5 litri di acqua con urina, sudore, respiro e feci, e deve reintegrarli bevendo e mangiando. Con il caldo o lo sforzo il fabbisogno cresce. Anche una lieve disidratazione fa calare attenzione e prestazioni.', parola_chiave: 'disidratazione', esempio: 'In una cucina calda, chi lavora senza bere può sentirsi stanco e distratto prima ancora di avere sete.' }
+    versione: 2,
+    sottotitolo: 'Dalle calorie al metabolismo: come lavora il corpo, per cucinare e servire da professionisti',
+    obiettivi: [
+      'spiegare perché lipidi, carboidrati e proteine danno quantità diverse di energia',
+      'calcolare le kcal di un piatto e capire da dove viene la sua energia',
+      'scegliere cotture e abbinamenti che conservano i nutrienti, e motivare la scelta a un cliente'
     ],
-    parole: [
-      { termine: 'Macronutriente', definizione: 'Nutriente che serve in grammi e dà energia: carboidrati, proteine, lipidi.' },
-      { termine: 'Micronutriente', definizione: 'Nutriente che serve in quantità minime e non dà energia: vitamine e sali minerali.' },
-      { termine: 'Metabolismo basale', definizione: 'Energia minima che il corpo consuma a riposo per restare in vita.' },
-      { termine: 'Anabolismo', definizione: 'Insieme delle reazioni che costruiscono molecole nuove usando energia.' },
-      { termine: 'Oligoelemento', definizione: 'Sale minerale di cui bastano tracce, come il ferro o lo iodio.' }
+    dossier: [
+      { emoji: '🔬', titolo: 'Macronutrienti e micronutrienti', domanda: 'Perché il corpo ha bisogno di nutrienti in quantità così diverse?',
+        testo: 'I principi nutritivi non servono tutti nella stessa quantità. Carboidrati, proteine e lipidi si chiamano macronutrienti: ne servono decine o centinaia di grammi al giorno, perché sono il materiale con cui il corpo ricava energia e costruisce i tessuti.\n\nVitamine e sali minerali sono invece micronutrienti: ne bastano milligrammi, a volte microgrammi. Non danno energia, ma senza di loro le reazioni chimiche del corpo non funzionano. Molte vitamine, per esempio, aiutano gli enzimi che liberano l\'energia dai macronutrienti.\n\nPer questo una dieta può avere tutte le calorie necessarie e far ammalare lo stesso. Nei lunghi viaggi per mare, i marinai che mangiavano gallette e carne salata, senza frutta né verdura fresca, si ammalavano di scorbuto: mancava la vitamina C.',
+        termini: [
+          { termine: 'Macronutriente', spiegazione: 'Nutriente che serve in grammi e dà energia o materiale da costruzione: carboidrati, proteine, lipidi.' },
+          { termine: 'Micronutriente', spiegazione: 'Nutriente che serve in quantità minime e non dà energia: vitamine e sali minerali.' },
+          { termine: 'Enzima', spiegazione: 'Proteina che fa avvenire più in fretta una reazione chimica del corpo.' }
+        ] },
+      { emoji: '⚙️', titolo: 'Il metabolismo: scomporre e costruire', domanda: 'Che differenza c\'è tra catabolismo e anabolismo, e che cosa c\'entra il metabolismo basale?',
+        testo: 'Il metabolismo è l\'insieme di tutte le reazioni chimiche che avvengono nel corpo. Ha due versanti. Il catabolismo scompone le molecole grandi in molecole più piccole e libera energia: succede quando il corpo «brucia» zuccheri e grassi. L\'anabolismo fa il contrario: usa energia per costruire molecole nuove, come le proteine dei muscoli dopo un allenamento.\n\nAnche a riposo il corpo consuma energia: per respirare, far battere il cuore, mantenere la temperatura. Questa spesa minima si chiama metabolismo basale ed è la parte più grande del consumo di una giornata. A questa si aggiunge l\'energia per il lavoro e il movimento.\n\nPer questo il fabbisogno cambia da persona a persona. Un cuoco che passa otto ore in piedi, tra fornelli e celle frigorifere, consuma molta più energia di chi lavora seduto alla scrivania.',
+        termini: [
+          { termine: 'Catabolismo', spiegazione: 'Reazioni che scompongono le molecole e liberano energia.' },
+          { termine: 'Anabolismo', spiegazione: 'Reazioni che costruiscono molecole nuove usando energia.' },
+          { termine: 'Metabolismo basale', spiegazione: 'Energia minima che il corpo consuma a riposo, in 24 ore, per restare in vita.' }
+        ] },
+      { emoji: '🧮', titolo: 'Dal piatto alle kcal', domanda: 'Perché un grammo di grassi dà più del doppio dell\'energia di un grammo di zuccheri?',
+        testo: 'L\'energia di un alimento si stima così: si moltiplicano i grammi di carboidrati e di proteine per 4, i grammi di lipidi per 9, e si sommano i risultati. L\'alcol etilico, che non è un nutriente ma dà energia, vale circa 7 kcal per grammo.\n\nI lipidi valgono di più perché le loro molecole contengono molti legami tra carbonio e idrogeno e poco ossigeno: quando il corpo le ossida, ne ricava più energia. Per lo stesso motivo il corpo conserva le riserve di energia soprattutto sotto forma di grasso: in poco peso ce n\'è tanta.\n\nIn cucina questo calcolo ha conseguenze pratiche. Un cucchiaio d\'olio in più (10 g) aggiunge circa 90 kcal a un piatto, quanto circa 25 g di pasta secca. Per questo, nei menu leggeri, la scelta della cottura conta quanto la scelta degli ingredienti.',
+        termini: [
+          { termine: 'Chilocaloria (kcal)', spiegazione: 'Unità con cui si misura l\'energia che danno gli alimenti.' },
+          { termine: 'Ossidazione', spiegazione: 'Reazione con l\'ossigeno: nel corpo è il modo in cui si ricava energia dai nutrienti.' }
+        ] },
+      { emoji: '💧', titolo: 'Vitamine, sali e acqua: che cosa succede in cucina', domanda: 'Come si scelgono cottura e condimento per non perdere i micronutrienti?',
+        testo: 'Le vitamine idrosolubili (la C e quelle del gruppo B) si sciolgono in acqua, e la vitamina C si rovina anche con il calore e l\'aria. Una bollitura lunga in tanta acqua ne fa finire una parte nell\'acqua di cottura, che poi si butta. Il vapore, le cotture brevi e il taglio poco prima di cuocere ne conservano di più.\n\nLe vitamine liposolubili (A, D, E, K) si sciolgono nei grassi: si assorbono meglio se nel pasto c\'è un po\' di grasso. Le carote crude condite con un filo d\'olio sono un esempio: il betacarotene, da cui il corpo ricava la vitamina A, passa meglio nell\'organismo.\n\nTra i sali minerali, alcuni servono in quantità maggiori (calcio, fosforo, sodio, potassio), altri solo in tracce (ferro, iodio, zinco). L\'acqua, infine, si perde ogni giorno per circa 2-2,5 litri, e di più con caldo e fatica: la sete arriva quando una lieve disidratazione è già cominciata.',
+        termini: [
+          { termine: 'Idrosolubile', spiegazione: 'Che si scioglie in acqua.' },
+          { termine: 'Liposolubile', spiegazione: 'Che si scioglie nei grassi.' },
+          { termine: 'Oligoelemento', spiegazione: 'Sale minerale di cui bastano tracce, come il ferro o lo iodio.' }
+        ] }
     ],
-    quiz: [
-      { domanda: 'Una porzione contiene 80 g di carboidrati, 20 g di proteine e 15 g di lipidi. Circa quante kcal fornisce?', opzioni: ['1035 kcal', '460 kcal', '535 kcal', '115 kcal'], corretta: 2, spiegazione: '80×4 + 20×4 + 15×9 = 320 + 80 + 135 = 535 kcal. Chi moltiplica tutto per 9 o per 4 dimentica che i lipidi valgono il doppio.' },
-      { domanda: 'Perché una dieta con molte calorie può far comunque ammalare?', opzioni: ['Perché le calorie fanno male in ogni caso', 'Perché mancano micronutrienti, che non danno energia ma servono al corpo', 'Perché l\'acqua da sola dà energia', 'Perché i micronutrienti sono lipidi'], corretta: 1, spiegazione: 'Vitamine e sali minerali non danno calorie, ma senza di loro il corpo non funziona: la carenza di vitamina C, per esempio, porta allo scorbuto.' },
-      { domanda: 'In una giornata caldissima in cucina, una collega è stanca e fa fatica a concentrarsi. Che cosa controlli per prima cosa?', opzioni: ['Se ha bevuto abbastanza, perché con il sudore si perde acqua', 'Se ha mangiato abbastanza vitamina D', 'Se il pasto aveva troppi lipidi', 'Se ha poco calcio nelle ossa'], corretta: 0, spiegazione: 'Con il caldo il corpo perde molta acqua: anche una lieve disidratazione fa calare attenzione e prestazioni. È la causa più semplice e più probabile.' },
-      { domanda: 'Quale frase descrive giusto catabolismo e anabolismo?', opzioni: ['Il catabolismo costruisce i muscoli, l\'anabolismo brucia i grassi', 'Entrambi producono soltanto calore', 'Il catabolismo scompone molecole per ricavare energia, l\'anabolismo usa energia per costruirne di nuove', 'Il catabolismo riguarda solo le vitamine'], corretta: 2, spiegazione: 'Sono i due versanti del metabolismo: scomporre per avere energia e costruire usando energia.' }
+    trappole: [
+      { idea: 'I grassi fanno male: il meglio è eliminarli del tutto.', verita: 'I grassi servono: portano le vitamine liposolubili, danno acidi grassi essenziali ed energia. Conta la quantità, e quali grassi si scelgono.', perche: 'Si confonde l\'eccesso di grassi, che fa male, con la loro presenza nella dieta, che è necessaria.' },
+      { idea: 'Le vitamine danno energia: per questo si prendono quando si è stanchi.', verita: 'Le vitamine non danno energia: aiutano il corpo a ricavarla dai macronutrienti.', perche: 'La pubblicità di integratori e bevande parla spesso di «energia», e le due cose si mescolano.' },
+      { idea: 'Un prodotto «light» non fa ingrassare: se ne può mangiare quanto si vuole.', verita: '«Light» vuol dire che ha meno di qualcosa (calorie, grassi o zuccheri) rispetto a un prodotto simile: le calorie restano.', perche: 'La parola fa pensare a qualcosa di «leggerissimo», e si finisce per mangiarne di più.' },
+      { idea: 'Si beve solo quando si ha sete: è il corpo a dirlo.', verita: 'Con caldo e fatica conviene bere spesso, anche senza sete.', perche: 'La sete compare quando una lieve disidratazione è già cominciata, e attenzione e prestazioni sono già un po\' calate.' }
     ],
-    vero_falso: [
-      { affermazione: 'I micronutrienti danno poca energia, ma la danno in modo costante.', vero: false, spiegazione: 'Vitamine e sali minerali non danno energia: servono in piccole quantità per far funzionare il corpo.' },
-      { affermazione: 'Un grammo di lipidi dà più del doppio delle kcal di un grammo di carboidrati.', vero: true, spiegazione: '9 kcal contro 4: più del doppio.' },
-      { affermazione: 'Il metabolismo basale è l\'energia che si consuma soltanto durante lo sport.', vero: false, spiegazione: 'È l\'energia minima che il corpo consuma a riposo, per restare in vita.' }
+    casi: [
+      { titolo: 'Il pranzo della squadra', emoji: '⚽',
+        scena: 'Sono le 12. Alle 12:30 arriva una squadra di calcio giovanile: la partita è alle 15:30. L\'allenatore chiede un pranzo che dia energia senza appesantire. In dispensa hai pasta, riso, lasagne già pronte con besciamella, petti di pollo, pesce da friggere, verdure, frutta, acqua e bibite.',
+        passi: [
+          { domanda: 'Che primo proponi?', scelte: [
+            { testo: 'Pasta al pomodoro con poco olio e un po\' di parmigiano', giusta: true, conseguenza: 'Giusto: tanti carboidrati, la fonte di energia più pronta, e pochi grassi, che rallenterebbero la digestione.' },
+            { testo: 'Le lasagne con besciamella: sono più sostanziose', giusta: false, conseguenza: 'Besciamella e ragù portano molti grassi: la digestione dura a lungo e i ragazzi arrivano in campo appesantiti.' },
+            { testo: 'Solo un\'insalata mista, per stare leggeri', giusta: false, conseguenza: 'Leggera, sì, ma con pochissima energia: a metà partita la squadra resterebbe senza benzina.' }
+          ] },
+          { domanda: 'Per secondo, un ragazzo chiede una doppia porzione di pesce fritto. Che cosa fai?', scelte: [
+            { testo: 'Proponi pollo ai ferri con verdure, spiegando perché è meglio oggi', giusta: true, conseguenza: 'Ottimo: proteine senza i grassi della frittura, e una spiegazione che il cliente capisce.' },
+            { testo: 'Lo accontenti: il cliente ha sempre ragione', giusta: false, conseguenza: 'La frittura aggiunge molti grassi: ogni 10 g d\'olio assorbito sono circa 90 kcal che si digeriscono lentamente.' },
+            { testo: 'Gli dici che il secondo non è previsto', giusta: false, conseguenza: 'Un rifiuto senza alternativa scontenta il cliente, e una porzione leggera di proteine va bene anche prima di una partita.' }
+          ] },
+          { domanda: 'Da bere, che cosa servi?', scelte: [
+            { testo: 'Acqua fresca ma non gelata, durante il pasto', giusta: true, conseguenza: 'Esatto: arrivano idratati alla partita, senza zuccheri in eccesso e senza gas.' },
+            { testo: 'Bibite gassate e zuccherate, che danno energia', giusta: false, conseguenza: 'Molti zuccheri semplici e il gas gonfiano lo stomaco: non è la scelta giusta prima di uno sforzo.' },
+            { testo: 'Poco da bere, così non si appesantiscono', giusta: false, conseguenza: 'Arriverebbero in campo già un po\' disidratati, con meno attenzione e meno resistenza.' }
+          ] }
+        ],
+        esperto: 'Un professionista parte dall\'obiettivo del cliente (energia pronta, digestione veloce) e lo traduce in scelte concrete: carboidrati, pochi grassi, proteine leggere e acqua. E spiega le scelte con gentilezza, così il cliente si sente consigliato e non contraddetto.' }
     ],
-    completa: [
-      { frase: 'L\'energia minima che il corpo consuma a riposo si chiama metabolismo ___.', risposta: 'basale', distrattori: ['muscolare', 'alimentare'] },
-      { frase: 'Il ferro, lo iodio e lo zinco sono ___, perché ne bastano quantità minime.', risposta: 'oligoelementi', distrattori: ['macronutrienti', 'vitamine'] },
-      { frase: 'L\'alcol etilico fornisce circa ___ kcal per grammo.', risposta: '7', distrattori: ['4', '9'] }
+    asserzioni: [
+      { asserzione: 'Un grammo di olio dà più energia di un grammo di zucchero.', ragione: 'I lipidi danno circa 9 kcal per grammo, i carboidrati circa 4.', a: true, r: true, nesso: true, spiegazione: 'Sono vere tutte e due, e R è proprio il motivo di A.' },
+      { asserzione: 'Le verdure bollite a lungo perdono parte della vitamina C.', ragione: 'La vitamina C si scioglie in acqua e si rovina con il calore.', a: true, r: true, nesso: true, spiegazione: 'R spiega A: acqua e calore sono le due cause della perdita.' },
+      { asserzione: 'Le proteine servono a costruire e riparare i tessuti.', ragione: 'Il ferro trasporta l\'ossigeno nel sangue.', a: true, r: true, nesso: false, spiegazione: 'Sono vere tutte e due, ma parlano di cose diverse: il ferro non spiega la funzione delle proteine.' },
+      { asserzione: 'L\'acqua è indispensabile alla vita.', ragione: 'L\'acqua fornisce molte calorie.', a: true, r: false, nesso: false, spiegazione: 'A è vera, ma R è falsa: l\'acqua non dà energia. È indispensabile per altri motivi (trasporto, temperatura, eliminazione delle scorie).' },
+      { asserzione: 'Le vitamine liposolubili si assorbono meglio in un pasto senza grassi.', ragione: 'Le vitamine liposolubili si sciolgono nei grassi.', a: false, r: true, nesso: false, spiegazione: 'R è vera, ed è proprio il motivo per cui A è falsa: un po\' di grasso nel pasto le aiuta a essere assorbite.' }
     ],
-    abbina: [
-      { sinistra: 'Catabolismo', destra: 'scompone molecole per ricavare energia' },
-      { sinistra: 'Anabolismo', destra: 'costruisce molecole nuove usando energia' },
-      { sinistra: 'Macroelemento', destra: 'serve in quantità maggiori, come il calcio' },
-      { sinistra: 'Oligoelemento', destra: 'ne bastano tracce, come lo iodio' }
+    errori: [
+      { titolo: 'Il calcolo di Giulia', frasi: [
+          'Il piatto contiene 70 g di carboidrati, 20 g di proteine e 12 g di lipidi.',
+          'Carboidrati: 70 × 4 = 280 kcal.',
+          'Proteine: 20 × 4 = 80 kcal.',
+          'Lipidi: 12 × 4 = 48 kcal.',
+          'Totale: 280 + 80 + 48 = 408 kcal.'
+        ], sbagliata: 3, correzione: 'Lipidi: 12 × 9 = 108 kcal (e il totale diventa 468 kcal).', alternative: ['Lipidi: 12 × 7 = 84 kcal.', 'Lipidi: 12 × 2 = 24 kcal.'],
+        spiegazione: 'I lipidi valgono 9 kcal per grammo, non 4: è l\'errore più comune, e sbaglia anche il totale.' },
+      { titolo: 'Il consiglio di Marco', frasi: [
+          'Per conservare la vitamina C delle verdure bisogna limitare l\'acqua e il tempo di cottura.',
+          'Per questo la cottura a vapore è una buona scelta.',
+          'La vitamina A, invece, si scioglie in acqua come la C.',
+          'Per assorbirla meglio conviene condire le carote con un filo d\'olio.'
+        ], sbagliata: 2, correzione: 'La vitamina A, invece, è liposolubile: si scioglie nei grassi.', alternative: ['La vitamina A non si scioglie né in acqua né nei grassi.', 'La vitamina A si rovina soltanto con il freddo.'],
+        spiegazione: 'La vitamina A è liposolubile: è proprio per questo che il filo d\'olio aiuta.' },
+      { titolo: 'Il ragionamento di Sara', frasi: [
+          'In una giornata normale un adulto perde circa 2-2,5 litri di acqua.',
+          'In cucina, con il caldo, si suda di più.',
+          'Quindi il fabbisogno di acqua aumenta.',
+          'Basta bere quando arriva la sete, perché la sete compare prima della disidratazione.'
+        ], sbagliata: 3, correzione: 'Bisogna bere spesso anche senza sete: la sete compare quando si è già un po\' disidratati.', alternative: ['Basta bere tutta l\'acqua insieme a fine turno.', 'Conviene sostituire l\'acqua con bibite zuccherate.'],
+        spiegazione: 'La sete è un segnale in ritardo: chi lavora al caldo deve bere a intervalli regolari.' }
     ],
-    flashcard: [
-      { fronte: 'Come si stimano le kcal di un piatto?', retro: 'Si moltiplicano i grammi di carboidrati e proteine per 4 e quelli dei lipidi per 9, poi si sommano.' },
-      { fronte: 'Che differenza c\'è tra macronutrienti e micronutrienti?', retro: 'I macro servono in grammi e danno energia; i micro servono in quantità minime e non danno energia.' },
-      { fronte: 'A che cosa serve il ferro?', retro: 'A trasportare l\'ossigeno nel sangue.' },
-      { fronte: 'Che cosa succede se il corpo perde più acqua di quella che beve?', retro: 'Si disidrata: calano attenzione e prestazioni.' }
+    aperte: [
+      { domanda: 'Un cliente ti chiede perché nel «menu leggero» c\'è il pesce al vapore e non la frittura di pesce, anche se il pesce è lo stesso. Spiegaglielo da professionista.',
+        modello: 'Il pesce è lo stesso, ma la cottura cambia molto il piatto. Nella frittura il pesce assorbe olio, cioè lipidi, e i lipidi danno circa 9 kcal per grammo, più del doppio di proteine e carboidrati: bastano pochi grammi d\'olio assorbito per aggiungere molte calorie.\n\nLa cottura al vapore non aggiunge grassi e conserva meglio anche alcune vitamine, perché il pesce non sta immerso nell\'acqua o nell\'olio bollente. Per questo è adatta a un menu leggero. Se le piace il gusto più deciso, possiamo aggiungere a crudo un filo d\'olio extravergine.',
+        criteri: [
+          { criterio: 'Dice che la frittura aggiunge grassi (lipidi) al piatto', parole: ['grassi', 'lipidi', 'olio'] },
+          { criterio: 'Usa i numeri: i lipidi danno 9 kcal per grammo, più del doppio degli altri', parole: ['9', 'kcal', 'calorie'] },
+          { criterio: 'Spiega che il vapore non aggiunge grassi e conserva i nutrienti', parole: ['vapore'] },
+          { criterio: 'Parla al cliente in modo chiaro e cortese, magari con una proposta', parole: [] }
+        ] },
+      { domanda: 'Confronta macronutrienti e micronutrienti: in che cosa sono diversi, e perché il corpo ha bisogno di entrambi?',
+        modello: 'I macronutrienti (carboidrati, proteine, lipidi) servono in grammi e danno energia; le proteine servono anche a costruire i tessuti. I micronutrienti (vitamine e sali minerali) servono in milligrammi o meno e non danno energia.\n\nIl corpo ha bisogno di entrambi perché i micronutrienti fanno funzionare le reazioni chimiche con cui si usano i macronutrienti. Una dieta può avere tutte le calorie necessarie e far ammalare lo stesso: senza vitamina C, per esempio, viene lo scorbuto.',
+        criteri: [
+          { criterio: 'Dice la differenza di quantità (grammi contro milligrammi)', parole: ['grammi', 'milligrammi', 'quantità'] },
+          { criterio: 'Dice che solo i macronutrienti danno energia', parole: ['energia', 'kcal', 'calorie'] },
+          { criterio: 'Spiega che i micronutrienti fanno funzionare il corpo e l\'uso dei macronutrienti', parole: ['funzionare', 'regolano', 'reazioni'] },
+          { criterio: 'Porta un esempio di carenza', parole: ['scorbuto', 'carenza'] }
+        ] }
+    ],
+    sfida: [
+      { domanda: 'Una porzione contiene 50 g di carboidrati, 10 g di proteine e 20 g di lipidi. Quante kcal fornisce, circa?', opzioni: ['420 kcal', '320 kcal', '720 kcal', '600 kcal'], corretta: 0, spiegazione: '50×4 + 10×4 + 20×9 = 200 + 40 + 180 = 420. Chi scrive 320 ha moltiplicato anche i lipidi per 4.' },
+      { domanda: 'Un piatto da 600 kcal contiene 30 g di lipidi. Circa quanta parte della sua energia viene dai lipidi?', opzioni: ['Circa il 45%', 'Circa il 5%', 'Circa il 20%', 'Circa il 90%'], corretta: 0, spiegazione: '30 × 9 = 270 kcal; 270 su 600 è il 45%. Chi risponde 5% ha confrontato i grammi con le kcal senza moltiplicare.' },
+      { domanda: 'Perché le carote crude condite con un filo d\'olio sono una buona scelta?', opzioni: ['L\'olio aiuta ad assorbire il betacarotene, da cui il corpo ricava la vitamina A, che è liposolubile', 'L\'olio aggiunge vitamina C alle carote', 'L\'olio impedisce alla vitamina A di sciogliersi in acqua', 'L\'olio toglie calorie alle carote'], corretta: 0, spiegazione: 'La vitamina A è liposolubile: un po\' di grasso nel pasto ne migliora l\'assorbimento.' },
+      { domanda: 'Durante un servizio estivo un cameriere ha mal di testa e fatica a concentrarsi. Dall\'inizio del turno ha bevuto solo un caffè. Qual è l\'ipotesi più probabile?', opzioni: ['Una lieve disidratazione', 'Una carenza di vitamina D', 'Troppe proteine a colazione', 'Il metabolismo basale troppo basso'], corretta: 0, spiegazione: 'Caldo e lavoro fanno perdere molta acqua: è la causa più semplice e più probabile, e la sete arriva in ritardo.' },
+      { domanda: 'Quale modo di cuocere i broccoli conserva più vitamina C?', opzioni: ['Al vapore per pochi minuti', 'Bolliti a lungo in molta acqua', 'Tagliati la sera prima e bolliti il giorno dopo', 'Bolliti con il coperchio per un\'ora'], corretta: 0, spiegazione: 'Meno acqua, meno tempo e meno attesa dopo il taglio: la vitamina C si scioglie in acqua e si rovina con calore e aria.' },
+      { domanda: 'Il metabolismo basale di una persona è 1600 kcal. Che cosa significa?', opzioni: ['A riposo, in 24 ore, consuma circa 1600 kcal solo per restare in vita', 'Deve mangiare esattamente 1600 kcal al giorno', 'Consuma 1600 kcal soltanto quando fa sport', 'Brucia 1600 kcal di grassi ogni giorno'], corretta: 0, spiegazione: 'È la spesa minima a riposo; il fabbisogno totale è più alto, perché si aggiungono lavoro e movimento.' },
+      { domanda: 'Dopo l\'allenamento i muscoli si riparano e crescono. Quale processo è, e che cosa gli serve?', opzioni: ['Anabolismo: gli servono energia e proteine', 'Catabolismo: gli servono solo vitamine', 'Anabolismo: libera energia senza bisogno di nutrienti', 'Catabolismo: costruisce molecole nuove'], corretta: 0, spiegazione: 'Costruire molecole nuove è anabolismo, e costruire costa energia; il materiale per i muscoli viene dalle proteine.' },
+      { domanda: 'Due porzioni pesano entrambe 100 g. La A è quasi tutta grasso, la B quasi tutta carboidrati. Che cosa puoi dire?', opzioni: ['La A dà più del doppio dell\'energia della B', 'Danno la stessa energia, perché pesano uguale', 'La B dà più energia, perché i carboidrati sono il carburante più rapido', 'Non si può dire nulla senza le vitamine'], corretta: 0, spiegazione: 'A parità di peso conta il tipo di nutriente: 9 kcal per grammo contro 4. «Più rapido» non vuol dire «di più».' }
     ],
     da_ricordare: [
-      'Macronutrienti (carboidrati, proteine, lipidi): in grammi, danno energia. Micronutrienti (vitamine, sali): in quantità minime, senza energia.',
-      'Kcal di un piatto: grammi di carboidrati e proteine per 4, grammi di lipidi per 9, poi si somma.',
-      'Metabolismo = catabolismo (scomporre per avere energia) + anabolismo (costruire usando energia).',
-      'Macroelementi in quantità maggiori (calcio), oligoelementi in tracce (ferro, iodio).',
-      'Si perdono circa 2-2,5 litri di acqua al giorno: con caldo e sforzo si beve di più.'
+      'Macronutrienti in grammi e con energia; micronutrienti in milligrammi, senza energia ma indispensabili.',
+      'Kcal di un piatto: carboidrati e proteine × 4, lipidi × 9, alcol × 7, poi si somma.',
+      'Metabolismo = catabolismo (scompone e libera energia) + anabolismo (costruisce usando energia); il basale è la spesa a riposo.',
+      'Vitamine idrosolubili: poca acqua e cotture brevi. Liposolubili: con un po\' di grasso.',
+      'La sete arriva in ritardo: al caldo e al lavoro si beve spesso, anche senza sete.'
     ]
   }
 };

@@ -61,7 +61,7 @@
     },
     {
       nome: 'Incolla e pubblica',
-      testo: 'Torna qui: tocca «Incolla», poi «Pubblica la lezione». Compaiono il QR e il link per i ragazzi.',
+      testo: 'Torna qui: tocca «Incolla». Poi chiedi all\'IA anche l\'Area di approfondimento (passo 4) e pubblica: compaiono il QR e il link per i ragazzi.',
       html:
         '<div class="gcr-win"><div class="gcr-h">3 · Incolla e pubblica</div>' +
         '<div class="gcr-l">La risposta dell\'IA</div><div class="gcr-ta"><code data-s="tac"></code></div>' +
@@ -90,7 +90,7 @@
   sec.innerHTML =
     '<p class="fm-etic">Prima volta? Guarda come si fa</p>' +
     '<h2 id="gcr-t">Una lezione in 3 mosse</h2>' +
-    '<p class="st-sot">Copiare, incollare, pubblicare: tre gesti, circa tre minuti. Non serve alcuna competenza informatica.</p>' +
+    '<p class="st-sot">Copiare, incollare, pubblicare: pochi gesti, circa cinque minuti con l\'Area di approfondimento. Non serve alcuna competenza informatica.</p>' +
     '<div class="gcr-stage" aria-hidden="true"><div class="gcr-scene" id="gcr-scena"></div>' +
       '<svg class="gcr-cur" id="gcr-cur" viewBox="0 0 24 24" width="34" height="34" focusable="false"><path d="M5 3l14 8-6 1.8L10.5 19z" fill="#2C3E2D" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>' +
       '<span class="gcr-onda" id="gcr-onda"></span></div>' +
@@ -185,26 +185,30 @@
   var PASSI = [
     { t: 'Copia le istruzioni', vai: '👉 Comincia: scrivi l\'argomento' },
     { t: 'Usa l\'assistente IA', vai: '👉 Ora apri l\'assistente IA' },
-    { t: 'Incolla la risposta e pubblica', vai: '👉 Incolla qui la risposta' }
+    { t: 'Incolla la lezione base', vai: '👉 Incolla qui la risposta' },
+    { t: 'Aggiungi l\'Area di approfondimento', vai: '👉 Copia la seconda richiesta' },
+    { t: 'Pubblica', vai: '👉 Pubblica la lezione' }
   ];
+  var FINE = PASSI.length + 1;
   var ol = $('gcr-dove'), vai = $('gcr-vai');
   PASSI.forEach(function (p, i) {
     var li = document.createElement('li'); li.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="tx">' + p.t + '</span><small></small>'; ol.appendChild(li);
   });
   function scheda(el) { return el ? el.closest('.st-card') : null; }
-  var SCH = [scheda($('dc-arg')), scheda(document.querySelector('.dc-guida')), scheda($('dc-json'))];
+  var SCH = [scheda($('dc-arg')), scheda(document.querySelector('.dc-guida')), scheda($('dc-json')), $('dc-area'), scheda($('dc-manuale'))];
   var copiato = false;
   try { copiato = sessionStorage.getItem('gcr-copiato') === '1'; } catch (e) {}
   var corrente = 0;
   function calcola() {
-    var esito = $('dc-esito'), letto = $('dc-letto');
-    if (esito && !esito.hidden) return 4;
-    if (letto && /^✅/.test(letto.textContent)) return 3;
+    var esito = $('dc-esito'), letto = $('dc-letto'), area = $('dc-app-letto');
+    if (esito && !esito.hidden) return FINE;
+    if (area && /^✅/.test(area.textContent)) return 5;
+    if (letto && /^✅/.test(letto.textContent)) return 4;
     return copiato ? 2 : 1;
   }
   function aggiorna() {
     corrente = calcola();
-    if (corrente === 4) { copiato = false; try { sessionStorage.removeItem('gcr-copiato'); } catch (e) {} }
+    if (corrente === FINE) { copiato = false; try { sessionStorage.removeItem('gcr-copiato'); } catch (e) {} }
     [].forEach.call(ol.children, function (li, i) {
       var n = i + 1, s = n < corrente ? 'fatto' : n === corrente ? 'qui' : 'poi';
       li.className = 'gcr-' + s;
@@ -212,10 +216,10 @@
       if (s === 'qui') li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
     });
     SCH.forEach(function (c, i) { if (c) c.classList.toggle('gcr-qui', i + 1 === corrente); });
-    vai.textContent = corrente === 4 ? '🎉 Fatto! Vai al QR della lezione' : PASSI[corrente - 1].vai;
+    vai.textContent = corrente === FINE ? '🎉 Fatto! Vai al QR della lezione' : PASSI[corrente - 1].vai;
   }
   vai.onclick = function () {
-    var dove = corrente === 4 ? $('dc-esito') : SCH[corrente - 1], campo = corrente === 1 ? $('dc-arg') : corrente === 3 ? $('dc-json') : null;
+    var dove = corrente === FINE ? $('dc-esito') : SCH[corrente - 1], campo = { 1: $('dc-arg'), 3: $('dc-json'), 4: $('dc-app-chiedi'), 5: $('dc-manuale') }[corrente] || null;
     if (dove) dove.scrollIntoView({ behavior: ridotto ? 'auto' : 'smooth', block: 'start' });
     if (campo) setTimeout(function () { try { campo.focus({ preventScroll: true }); } catch (e) { campo.focus(); } }, ridotto ? 0 : 350);
   };
@@ -224,6 +228,7 @@
   var mo = window.MutationObserver ? new MutationObserver(aggiorna) : null;
   if (mo) {
     if ($('dc-letto')) mo.observe($('dc-letto'), { childList: true, characterData: true, subtree: true });
+    if ($('dc-app-letto')) mo.observe($('dc-app-letto'), { childList: true, characterData: true, subtree: true });
     if ($('dc-esito')) mo.observe($('dc-esito'), { attributes: true, attributeFilter: ['hidden'] });
   }
   aggiorna();

@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#2C3E2D"/>
   <link rel="stylesheet" href="fonts.css"/>
   <link rel="stylesheet" href="style.min.css"/>
-  <link rel="stylesheet" href="aula/studio/studio.css"/>
+  <link rel="stylesheet" href="aula/studio/studio.css?v=20261218"/>
   <link rel="icon" href="favicon.ico" sizes="any"/>
   <script src="app.js" defer></script>
 </head>
@@ -84,14 +84,29 @@
       </div>
 
       <div class="st-card">
-        <div class="dc-passo"><b>3</b><h2>Incolla e pubblica</h2></div>
+        <div class="dc-passo"><b>3</b><h2>Incolla la lezione base</h2></div>
         <label for="dc-json">La risposta dell'IA</label>
         <textarea id="dc-json" style="min-height:120px;font-family:monospace;font-size:.82rem" placeholder='{"titolo": "...", ...}'></textarea>
         <div class="st-azioni" style="margin-top:.5rem"><button type="button" class="st-btn" id="dc-incolla">📋 Incolla</button><span class="st-nota" id="dc-letto"></span></div>
-        <div class="dc-app-box" id="dc-app-box" hidden>
-          <p class="st-nota" style="margin:.4rem 0"><b>La versione Approfondita non c'è</b> (l'IA l'ha saltata o si è interrotta). La lezione funziona lo stesso, come Ridotta. Se vuoi aggiungerla: copia la richiesta, incollala <b>nella stessa conversazione</b> con l'IA, poi incolla qui sopra la nuova risposta al posto di questa.</p>
-          <div class="st-azioni"><button type="button" class="st-btn oro" id="dc-app-chiedi">➕ Copia la richiesta dell'approfondimento</button></div>
-        </div>
+      </div>
+
+      <div class="st-card dc-area" id="dc-area">
+        <div class="dc-passo"><b>4</b><h2>🚀 L'Area di approfondimento</h2></div>
+        <p class="st-sot">Ogni lezione ha anche un'<b>Area di approfondimento</b> per chi vuole studiare di più: dossier, casi da risolvere, domande che fanno ragionare, risposte da scrivere e una sfida finale. Bastano <b>due gesti in più</b>, nella <b>stessa conversazione</b> con l'IA.</p>
+        <ol class="dc-guida dc-guida-area">
+          <li><b>Copia la seconda richiesta</b> con il pulsante qui sotto.
+            <div class="st-azioni" style="margin-top:.5rem"><button type="button" class="st-btn oro" id="dc-app-chiedi" disabled>📋 Copia la seconda richiesta</button></div>
+            <p class="st-nota" id="dc-app-prima" style="margin:.3rem 0 0">Si attiva quando hai incollato la lezione base al passo 3.</p></li>
+          <li>Torna all'assistente IA, <b>nella stessa conversazione</b> (non aprirne una nuova: deve ricordare le foto o l'argomento). <b>Incolla</b> e invia, poi <b>copia tutta la risposta</b>.</li>
+          <li><b>Incolla qui</b> la nuova risposta.
+            <textarea id="dc-app-json" style="min-height:90px;font-family:monospace;font-size:.82rem;margin-top:.4rem" placeholder='{"approfondita": {...}}' aria-label="La risposta dell'IA con l'Area di approfondimento"></textarea>
+            <div class="st-azioni" style="margin-top:.5rem"><button type="button" class="st-btn" id="dc-app-incolla">📋 Incolla</button><span class="st-nota" id="dc-app-letto" aria-live="polite"></span></div></li>
+        </ol>
+        <p class="st-nota">💡 Se la risposta si interrompe a metà, scrivi all'IA «continua» e incolla qui anche il seguito, subito sotto.</p>
+      </div>
+
+      <div class="st-card">
+        <div class="dc-passo"><b>5</b><h2>Pubblica</h2></div>
         <label for="dc-aut">Autore (come comparirà nell'Archivio)</label><input type="text" id="dc-aut" maxlength="80" autocomplete="name"/>
         <label class="dc-spunta" for="dc-cond"><input type="checkbox" id="dc-cond"/><span><b>🌐 Condividi nell'Archivio della Sala studio</b><small>Docenti ed educatori la troveranno nell'Archivio, per anno e materia, e potranno usarla con i loro ragazzi. Solo tu potrai modificarla o cancellarla. Puoi cambiare idea quando vuoi da "Modifica".</small></span></label>
         <div class="st-azioni"><button type="button" class="st-btn oro" id="dc-manuale">✨ Pubblica la lezione</button></div>
@@ -117,9 +132,9 @@
 <script src="aula/lingue/qrcode.js"></script>
 <script src="aula/lingue/pacchetto.js"></script>
 <script src="aula/lingue/finestra.js"></script>
-<script src="aula/studio/studio.js?v=20261215"></script>
-<script src="aula/studio/demo.js?v=20261215"></script>
-<script src="aula/studio/educatori.js?v=20261215"></script>
+<script src="aula/studio/studio.js?v=20261218"></script>
+<script src="aula/studio/demo.js?v=20261218"></script>
+<script src="aula/studio/educatori.js?v=20261218"></script>
 <script>
 (function () {
   'use strict';
@@ -163,6 +178,7 @@
       '<div class="st-azioni" style="margin-top:.4rem"><a class="st-btn pieno" href="' + esc(url) + '" target="_blank" rel="noopener">👀 Apri la lezione</a><button type="button" class="st-btn" id="dc-cp">📋 Copia</button>' +
       (navigator.share ? '<button type="button" class="st-btn" id="dc-sh">📤 Condividi</button>' : '') + '</div></div></div>' +
       (codice ? '<p class="st-nota" style="margin-top:1rem">🎲 <b>Già pronta in 11 modi</b>, senza fare altro: percorso guidato, escape room, costruisci la mappa, caccia all\'errore, intervista impossibile, il minuto, memory, il detective, quanto sei sicuro?, indovina la parola e sfida a squadre alla LIM. I ragazzi scelgono il modo nella pagina della lezione.</p>' : '') +
+      (STUDIO.haArea(L) ? '<p class="st-nota">🚀 <b>Con l\'Area di approfondimento</b>: chi vuole studiare di più la sceglie in cima alla lezione (dossier, casi, ragionamento, scrittura e sfida dell\'esperto, con medaglie di bronzo, argento e oro).</p>' : '') +
       '<div class="st-azioni"><button type="button" class="st-btn oro" id="dc-lim">🖥️ QR a tutto schermo</button>' +
       (codice ? '<a class="st-btn" href="' + esc(url) + '&m=squadre" target="_blank" rel="noopener">🏆 Sfida a squadre alla LIM</a>' : '') + '<button type="button" class="st-btn" id="dc-st">🖨️ Stampa il cartello</button>' +
       (codice ? '<a class="st-btn" href="aula/studio/modifica.html?c=' + esc(codice) + '">✏️ Modifica</a><a class="st-btn" href="aula/studio/verifica.html?c=' + esc(codice) + '">📝 Prepara una verifica</a>' : '') +
@@ -224,7 +240,7 @@
   caricaElenco();
 
   /* ───── bozza: tornando dall'app dell'IA il telefono a volte ricarica la pagina; quello che era scritto resta ───── */
-  var CAMPI = ['dc-arg', 'dc-mat', 'dc-mat-altra', 'dc-anno', 'dc-cla', 'dc-note', 'dc-json'];
+  var CAMPI = ['dc-arg', 'dc-mat', 'dc-mat-altra', 'dc-anno', 'dc-cla', 'dc-note', 'dc-json', 'dc-app-json'];
   function bozza(v) {
     try {
       if (v === null) return localStorage.removeItem('studio-bozza');
@@ -243,23 +259,38 @@
     var t = E.istruzioni({ argomento: $('dc-arg').value.trim(), materia: materia(), anno: $('dc-anno').value, classe: $('dc-cla').value.trim(), note: $('dc-note').value.trim() });
     E.copia(t, this, 'Istruzioni copiate: ora apri l\'assistente IA 📋');
   };
-  /* la lezione letta, con la versione Ridotta e (se c'è) l'Approfondita; se si incolla solo l'approfondita si unisce all'ultima lezione letta */
-  var base = null;
+  /* la lezione base (passo 3) e l'Area di approfondimento (passo 4), incollate in due riquadri e unite qui */
+  function senzaRecinti(t) { return String(t || '').replace(/\s*```[a-z]*\s*/gi, ''); } /* una risposta in due pezzi («continua») si incolla di seguito: i pezzi si riattaccano esatti */
+  function base() { var t = $('dc-json').value; return t.trim() ? E.leggi(t) : null; }
+  function areaDa(B) {
+    if (!B) return null;
+    if (STUDIO.haApprofondita(B)) return B.approfondita; /* l'IA l'ha già messa nella prima risposta */
+    var t = $('dc-app-json').value; if (!t.trim()) return null;
+    var N = E.leggi(senzaRecinti(t), B);
+    return N && STUDIO.haApprofondita(N) ? N.approfondita : null;
+  }
   function lezione() {
-    var t = $('dc-json').value;
-    if (!t.trim()) { base = null; return null; }
-    var L = E.leggi(t, base);
-    if (L) base = L;
-    return L;
+    var B = base(); if (!B) return null;
+    var A = areaDa(B); if (A) B.approfondita = A;
+    return B;
   }
   function controlla() {
-    var L = lezione(), app = !!L && STUDIO.haApprofondita(L);
-    $('dc-letto').textContent = !$('dc-json').value.trim() ? '' : L ? '✅ Lezione letta: «' + L.titolo + '»' + (app ? ' · Ridotta e Approfondita' : ' · solo Ridotta') : '⚠️ ' + E.perche($('dc-json').value);
-    $('dc-app-box').hidden = !L || app;
+    var B = base(), A = areaDa(B), ta = $('dc-app-json').value.trim();
+    $('dc-letto').textContent = !$('dc-json').value.trim() ? '' : B ? '✅ Lezione base letta: «' + B.titolo + '»' : '⚠️ ' + E.perche($('dc-json').value);
+    $('dc-app-chiedi').disabled = !B; $('dc-app-prima').hidden = !!B;
+    $('dc-area').classList.toggle('dc-area-tocca', !!B && !A);
+    $('dc-app-letto').textContent = !B ? '' : A ? (A.dossier ? '✅ Area di approfondimento letta: ' + A.dossier.length + ' sezioni del dossier, casi ed esercizi' : '✅ Versione approfondita letta') + (ta ? '' : ' (era già nella prima risposta)') :
+      !ta ? '' : '⚠️ Non trovo un\'Area completa in questa risposta. Copia tutta la risposta dell\'IA, dall\'inizio alla fine; se si è interrotta, scrivi «continua» e incolla qui anche il seguito.';
     bozza();
   }
-  $('dc-app-chiedi').onclick = function () { if (base) E.copia(E.richiestaApprofondita(base), this, 'Richiesta copiata: incollala nella stessa conversazione con l\'IA 📋'); };
+  $('dc-app-chiedi').onclick = function () { var B = base(); if (B) E.copia(E.richiestaApprofondita(B), this, 'Seconda richiesta copiata: incollala nella STESSA conversazione con l\'IA 📋'); };
   $('dc-json').addEventListener('input', controlla);
+  $('dc-app-json').addEventListener('input', controlla);
+  $('dc-app-incolla').onclick = function () {
+    if (!navigator.clipboard || !navigator.clipboard.readText) { $('dc-app-json').focus(); return STUDIO.toast('Tieni premuto nel riquadro e scegli Incolla'); }
+    navigator.clipboard.readText().then(function (t) { if (!t.trim()) return STUDIO.toast('Negli appunti non c\'è niente: copia prima la risposta dell\'IA'); var v = $('dc-app-json').value.trim(); $('dc-app-json').value = v && !areaDa(base()) ? v + '\n' + t : t; controlla(); })
+      .catch(function () { $('dc-app-json').focus(); STUDIO.toast('Tieni premuto nel riquadro e scegli Incolla'); });
+  };
   $('dc-incolla').onclick = function () {
     if (!navigator.clipboard || !navigator.clipboard.readText) { $('dc-json').focus(); return STUDIO.toast('Tieni premuto nel riquadro e scegli Incolla'); }
     navigator.clipboard.readText().then(function (t) { if (!t.trim()) return STUDIO.toast('Negli appunti non c\'è niente: copia prima la risposta dell\'IA'); $('dc-json').value = t; controlla(); })
@@ -271,6 +302,12 @@
     if (!L) { e2.textContent = E.perche($('dc-json').value); return; }
     if (nonEntrato(e2)) return;
     if (d.condivisa && (!d.materia || !d.anno)) { e2.textContent = 'Per condividerla nell\'Archivio scegli materia e anno di corso (passo 1).'; $('dc-mat').focus(); return; }
+    if (!STUDIO.haApprofondita(L) && !btn.hasAttribute('data-senza-area')) {
+      return FINESTRA.chiedi({ titolo: 'Pubblicare senza l\'Area di approfondimento?', testo: 'La lezione base funziona lo stesso. L\'Area si può aggiungere anche dopo, da «✏️ Modifica», senza cambiare codice e QR.', si: 'Pubblica lo stesso', no: 'Aggiungo l\'Area (passo 4)' }).then(function (ok) {
+        if (ok) { btn.setAttribute('data-senza-area', ''); btn.click(); btn.removeAttribute('data-senza-area'); }
+        else { $('dc-area').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      });
+    }
     d.lezione = L;
     btn.disabled = true; btn.textContent = '⏳ Pubblico…';
     E.chiama(d).then(function (r) {
@@ -279,13 +316,13 @@
         /* il server non conosce ancora l'approfondita? Si dice invece di perderla in silenzio, e si dà il link che le contiene entrambe */
         if (STUDIO.haApprofondita(L) && !(r.lezione && STUDIO.haApprofondita(r.lezione))) {
           return window.PACCHETTO.codifica(L).then(function (p) {
-            caricaElenco(); $('dc-json').value = ''; base = null; controlla(); $('dc-modulo').hidden = true;
+            caricaElenco(); $('dc-json').value = ''; $('dc-app-json').value = ''; controlla(); $('dc-modulo').hidden = true;
             esito(L, '', BASE + '#l=' + p);
-            $('dc-esito').insertAdjacentHTML('afterbegin', '<p class="dc-err" role="alert">⚠️ Il server non ha ancora l\'aggiornamento per la versione Approfondita: la lezione con il codice <b>' + esc(r.codice) + '</b> contiene solo la Ridotta. Per averle entrambe usa il link e il QR qui sotto.</p>');
+            $('dc-esito').insertAdjacentHTML('afterbegin', '<p class="dc-err" role="alert">⚠️ Il server non ha ancora l\'aggiornamento per l\'Area di approfondimento: la lezione con il codice <b>' + esc(r.codice) + '</b> contiene solo la Ridotta. Per averle entrambe usa il link e il QR qui sotto.</p>');
           });
         }
         caricaElenco();
-        $('dc-json').value = ''; $('dc-note').value = ''; $('dc-arg').value = ''; controlla(); bozza(null);
+        $('dc-json').value = ''; $('dc-app-json').value = ''; $('dc-note').value = ''; $('dc-arg').value = ''; controlla(); bozza(null);
         $('dc-modulo').hidden = true; esito(r.lezione, r.codice);
         return;
       }
@@ -297,6 +334,6 @@
   };
 })();
 </script>
-<script src="aula/studio/guida-crea.js"></script>
+<script src="aula/studio/guida-crea.js?v=20261218"></script>
 </body>
 </html>

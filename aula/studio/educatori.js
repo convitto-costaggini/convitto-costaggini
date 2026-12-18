@@ -10,7 +10,7 @@
    EDUCATORI.leggi(testo, base) → la lezione contenuta in una risposta dell'IA, o null; .perche(testo) spiega perché non lo è.
                                 Se la lezione ha anche la versione «approfondita» la tiene (pulita); se manca o è incompleta la lezione
                                 resta valida come «ridotta». Con "base", una risposta che contiene solo l'approfondita viene unita a base.
-   EDUCATORI.richiestaApprofondita(L)   testo da dare all'IA per aggiungere la versione approfondita a una lezione già fatta
+   EDUCATORI.richiestaApprofondita(L)   la seconda richiesta all'IA: l'Area di approfondimento di una lezione già fatta
    EDUCATORI.qr(testo, canvas, cella), .cartello(url, lezione, codice, stampa), .data(iso)
    Materie e anni seguono i quadri orari dell'istituto professionale
    "Enogastronomia e ospitalità alberghiera" (D.Lgs. 61/2017): biennio (1°-2°) e triennio (3°-5°).
@@ -210,7 +210,7 @@ window.EDUCATORI = (function () {
     if (o && typeof o === 'object') { var r = {}; Object.keys(o).forEach(function (k) { r[k] = scheletro(o[k]); }); return r; }
     return typeof o === 'string' ? '...' : typeof o === 'number' ? 0 : o; /* segnaposto: nessun contenuto della lezione d'esempio */
   }
-  var FORMA = JSON.stringify(scheletro(window.STUDIO_DEMO));
+  var FORMA = JSON.stringify(scheletro(senzaApprofondita(window.STUDIO_DEMO))); /* la prima richiesta: solo la lezione base */
   var REGOLE =
     'Sei un docente/educatore esperto di didattica inclusiva, attenta a chi legge con fatica, in un convitto di un istituto professionale alberghiero italiano (14-19 anni).\n' +
     'Prepari una lezione interattiva in italiano che i ragazzi faranno da computer o da altro dispositivo in sala studio.\n\n' +
@@ -238,20 +238,27 @@ window.EDUCATORI = (function () {
     '- flashcard: 8-12 carte domanda/risposta brevi.\n' +
     '- intervista: un\'«intervista impossibile» a un personaggio legato all\'argomento: un personaggio storico, uno scienziato, un autore, oppure un elemento dell\'argomento che parla in prima persona (per esempio «La signora Proteina», «Il fiume Nilo», «L\'articolo 3 della Costituzione»). personaggio = il nome; chi = una frase di presentazione simpatica; emoji = una sola emoji. domande: 5-6 domande del giornalista; risposta = quello che risponde il personaggio, in prima persona, nel suo stile, massimo 2 frasi, solo con contenuti della lezione; sbagliate = 2 risposte plausibili ma sbagliate.\n' +
     '- da_ricordare: le 5 frasi essenziali da sapere a memoria.\n\n';
-  /* la versione «Approfondita»: per chi è più preparato e motivato. Stessi campi della lezione, più impegnativi (non più lunghi, non più difficili da leggere) */
-  var REGOLE_APP =
-    'VERSIONE APPROFONDITA (campo "approfondita", l\'ultimo del JSON): è per i ragazzi più preparati e motivati, che vogliono andare oltre. Usa gli stessi campi e lo stesso formato della lezione, ma è più impegnativa nel RAGIONAMENTO, non nel linguaggio: le frasi restano brevi e i termini tecnici sempre spiegati. Non ripetere gancio, mnemonica, sequenza e intervista: restano quelli della lezione. Non ripetere le stesse domande della lezione.\n' +
-    '- Fonte: vai oltre solo con cause, conseguenze, confronti, calcoli e collegamenti che discendono da quello che la fonte contiene. Con le foto, non aggiungere fatti nuovi che non si possono verificare; senza foto, puoi aggiungere contenuti corretti e verificati del programma dell\'anno indicato.\n' +
+  /* l'AREA DI APPROFONDIMENTO: si chiede con una seconda richiesta, nella stessa conversazione (stessa fonte, risposta completa) */
+  var REGOLE_AREA =
+    'L\'AREA DI APPROFONDIMENTO è per i ragazzi più preparati e motivati, che vogliono studiare davvero a fondo. Non è una lezione base più lunga: ha contenuti ed esercizi diversi, che chiedono di capire i perché, applicare, giudicare e scrivere.\n\n' +
+    'LA FONTE: usa la stessa fonte della lezione base (le foto allegate prima, se c\'erano, oppure l\'argomento indicato).\n' +
+    '- Con le foto: approfondisci quello che contengono. Spiega i perché, i meccanismi, le cause e le conseguenze, i confronti, le eccezioni, i collegamenti fra le parti e con il lavoro in cucina, in sala e nell\'accoglienza. Non aggiungere fatti, dati, date o nomi che nelle foto non ci sono.\n' +
+    '- Senza foto: contenuti corretti e verificati del programma dell\'anno indicato, anche oltre la lezione base.\n' +
+    '- Ogni esercizio deve potersi risolvere con il dossier dell\'Area. Personaggi dei casi e degli esercizi: solo nomi inventati.\n\n' +
+    'STILE: italiano chiaro da buon manuale, con frasi complete (non telegrafiche) e tono diretto ("tu"). Usa i termini tecnici della materia e spiegali la prima volta. Niente doppie negazioni e niente "tutte le precedenti".\n\n' +
+    'CONTENUTI (campo "approfondita"):\n' +
+    '- versione: sempre 2.\n' +
     '- sottotitolo: una frase che promette dove si arriva.\n' +
-    '- concetti: da 5 a 7 idee, spiegazione max 5 frasi: perché le cose stanno così, cause e conseguenze, confronti, eccezioni, collegamento con altre parti della materia e con la professione. parola_chiave dentro la spiegazione; esempio = un caso professionale concreto (cucina, sala, albergo).\n' +
-    '- parole: 5-8 termini tecnici più avanzati, con definizione semplice.\n' +
-    '- quiz: 8 domande a 4 opzioni, tutte di ragionamento: casi da risolvere, piccoli calcoli se la materia li prevede, causa-effetto, confronti, «che cosa succede se…», trova l\'errore in un ragionamento. Nessuna domanda di pura memoria. Le opzioni sbagliate sono ragionamenti sbagliati ma plausibili; la spiegazione dice perché la risposta giusta lo è e perché l\'errore è tentante.\n' +
-    '- vero_falso: 6 affermazioni sottili: le false contengono un errore preciso (una generalizzazione, due concetti vicini confusi) e la spiegazione lo indica.\n' +
-    '- completa: 5 frasi con un termine tecnico mancante (___); 2 distrattori vicini al termine giusto.\n' +
-    '- abbina: 6 coppie più impegnative (causa-effetto, caso-regola, problema-soluzione).\n' +
-    '- flashcard: 8 carte che chiedono «perché», «come» o «confronta», non solo definizioni.\n' +
-    '- da_ricordare: le 5 frasi essenziali dell\'approfondimento.\n' +
-    'Se la fonte è troppo scarna per un vero approfondimento, scrivi "approfondita": null e non inventare.\n\n';
+    '- obiettivi: 3 frasi che completano «Alla fine saprai…» con verbi come spiegare, confrontare, calcolare, decidere, motivare.\n' +
+    '- dossier: da 3 a 5 sezioni, nell\'ordine logico dell\'argomento. Per ognuna: emoji (una sola); titolo; testo di 120-200 parole, in 2 o 3 paragrafi separati da una riga vuota (\\n\\n), che spiega a fondo; domanda = la domanda-guida a cui la sezione risponde; termini = 2-4 termini tecnici usati nella sezione, ognuno con una spiegazione di una frase.\n' +
+    '- trappole: 3-4 idee sbagliate ma molto diffuse sull\'argomento. idea = come la direbbe chi sbaglia, in modo convincente; verita = come stanno le cose; perche = perché è facile cascarci.\n' +
+    '- casi: 1 caso a bivi (2 se l\'argomento lo permette). titolo; emoji; scena = una situazione realistica di 3-5 frasi, con tutti i dati che servono per decidere; passi = 3 decisioni in sequenza, ognuna con domanda e 3 scelte, una sola con "giusta": true; per ogni scelta, conseguenza = che cosa succede e perché. esperto = come ragiona un professionista, in 2-3 frasi.\n' +
+    '- asserzioni: 5 coppie asserzione (A) / ragione (R). a e r dicono se sono vere; "nesso": true solo se A e R sono vere e R è proprio il motivo di A. Mescola i casi: almeno 2 con nesso, almeno 1 con A e R vere ma senza nesso, almeno 1 con una delle due falsa. spiegazione = una o due frasi.\n' +
+    '- errori: 3 ragionamenti, calcoli o procedure di un personaggio. titolo (es. «Il calcolo di Giulia»); frasi = 4-5 passaggi in ordine, uno solo sbagliato in modo tipico; sbagliata = l\'indice del passaggio sbagliato contando da 0; correzione = il passaggio riscritto giusto; alternative = 2 correzioni sbagliate ma plausibili; spiegazione.\n' +
+    '- aperte: 2 domande a risposta aperta che chiedono di spiegare, confrontare, motivare una scelta o rispondere a un cliente (non di dare una definizione). modello = la risposta di un esperto, 5-8 frasi; criteri = 3-4 elementi che una buona risposta deve contenere; per ogni criterio, parole = 1-3 parole chiave intere (es. «grassi», «calorie»; il sito riconosce anche le altre desinenze) che fanno capire che il criterio c\'è, oppure [] se non si può riconoscere da una parola.\n' +
+    '- sfida: 8 domande difficili a 4 opzioni, tutte di ragionamento: casi, piccoli calcoli se la materia li prevede, causa ed effetto, «che cosa succede se…», confronti. Nessuna domanda di pura memoria e nessuna già presente nella lezione base. Le opzioni sbagliate sono ragionamenti sbagliati ma tentanti; "corretta" è l\'indice della risposta giusta contando da 0 (mettila in posizioni diverse); spiegazione = perché è giusta e perché l\'errore tenta.\n' +
+    '- da_ricordare: le 5 frasi essenziali dell\'Area, da esperto.\n' +
+    'Se la fonte è davvero troppo scarna per un approfondimento, rispondi soltanto {"approfondita": null} e non inventare.\n\n';
   var FORMATO = 'FORMATO DELLA RISPOSTA: rispondi con UN SOLO blocco di codice json, senza testo prima o dopo e senza creare artefatti, canvas o documenti a parte. Il JSON deve avere esattamente questa struttura (gli elenchi qui hanno un solo elemento di esempio: tu mettine quanti indicato sopra):\n' + FORMA;
   function istruzioni(d) {
     var extra = [
@@ -261,7 +268,7 @@ window.EDUCATORI = (function () {
       d.classe && 'Classe: ' + d.classe + '.',
       d.note && 'Indicazioni del docente/educatore: ' + d.note
     ].filter(Boolean).join('\n');
-    return REGOLE + REGOLE_APP + FORMATO + (extra ? '\n\n' + extra : '') +
+    return REGOLE + FORMATO + (extra ? '\n\n' + extra : '') +
       '\n\nOra crea la lezione: sulle foto allegate se ci sono, altrimenti ' + (d.argomento ? 'sull\'argomento indicato.' : 'sull\'argomento che ti scrivo qui sotto. Se non ci sono né foto né argomento, non creare niente: chiedimi soltanto, con una frase breve, di allegare le foto o di scrivere l\'argomento.');
   }
   function correzione(L, richiesta) {
@@ -274,18 +281,19 @@ window.EDUCATORI = (function () {
   }
   /* la versione approfondita non si manda nelle correzioni (la richiesta resterebbe enorme): chi corregge la ridotta non la perde, resta com'è */
   function senzaApprofondita(L) { var R = {}; Object.keys(L).forEach(function (k) { if (k !== 'approfondita') R[k] = L[k]; }); return R; }
+  /* la seconda richiesta: l'Area di approfondimento della lezione appena fatta (o di una già pubblicata) */
   function richiestaApprofondita(L) {
     var base = {
       titolo: L.titolo, sottotitolo: L.sottotitolo || '', materia: L.materia || '',
-      concetti: (L.concetti || []).map(function (c) { return { titolo: c.titolo, spiegazione: c.spiegazione, esempio: c.esempio || '' }; }),
-      parole: L.parole || []
+      concetti: (L.concetti || []).map(function (c) { return { titolo: c.titolo, spiegazione: c.spiegazione }; })
     };
     var gia = (L.quiz || []).map(function (q) { return q.domanda; });
     var forma = JSON.stringify({ approfondita: scheletro(window.STUDIO_DEMO.approfondita) });
-    return 'Qui sotto c\'è una lezione interattiva ad alta leggibilità per i ragazzi di un istituto professionale alberghiero (14-19 anni), in formato JSON.\n' +
-      'Aggiungi la versione approfondita: per i ragazzi più preparati e motivati, che vogliono andare oltre.\n\n' + REGOLE_APP.replace(/^VERSIONE APPROFONDITA \(campo "approfondita", l'ultimo del JSON\): /, 'LA VERSIONE APPROFONDITA: ') +
-      'Rispondi con UN SOLO blocco di codice json, senza testo prima o dopo e senza artefatti, canvas o documenti a parte, che contenga SOLO il campo "approfondita", con questa struttura (gli elenchi qui hanno un solo elemento di esempio: tu mettine quanti indicato sopra):\n' + forma + '\n\n' +
-      'Domande già presenti nella lezione, da non ripetere:\n' + JSON.stringify(gia) + '\n\nLa lezione:\n```json\n' + JSON.stringify(base, null, 1) + '\n```';
+    return 'SECONDA RICHIESTA: L\'AREA DI APPROFONDIMENTO della lezione «' + L.titolo + '».\n' +
+      'Qui sotto c\'è la lezione base, già pronta, per i ragazzi di un istituto professionale alberghiero (14-19 anni). Ora prepara la sua Area di approfondimento.\n\n' +
+      REGOLE_AREA +
+      'FORMATO DELLA RISPOSTA: rispondi con UN SOLO blocco di codice json, senza testo prima o dopo e senza artefatti, canvas o documenti a parte, che contenga SOLO il campo "approfondita", con questa struttura (gli elenchi qui hanno un solo elemento di esempio: tu mettine quanti indicato sopra):\n' + forma + '\n\n' +
+      'Domande già presenti nella lezione base, da non ripetere:\n' + JSON.stringify(gia) + '\n\nLa lezione base:\n```json\n' + JSON.stringify(base, null, 1) + '\n```';
   }
   /* una risposta troncata nell'approfondita (l'ultimo campo): si salva la parte che c'è, cioè la lezione ridotta */
   function ripara(t) {
@@ -300,7 +308,7 @@ window.EDUCATORI = (function () {
     if (!base || a < 0 || b < a) return null;
     t = t.slice(a, b + 1);
     try { o = JSON.parse(t); } catch (e) { try { o = JSON.parse(t.replace(/,(\s*[}\]])/g, '$1')); } catch (e2) { return null; } }
-    var A = window.STUDIO.pulisciApprofondita(o && (o.approfondita || (o.concetti && !o.titolo ? o : null)));
+    var A = window.STUDIO.pulisciApprofondita(o && (o.approfondita || ((o.dossier || o.concetti) && !o.titolo ? o : null)));
     if (!A) return null;
     var R = JSON.parse(JSON.stringify(base)); R.approfondita = A; return R;
   }
@@ -327,7 +335,7 @@ window.EDUCATORI = (function () {
   function perche(t) {
     t = String(t || '');
     if (!t.trim()) return 'Incolla prima la risposta dell\'IA.';
-    if (t.indexOf('Correggila così:') >= 0 || t.indexOf('Aggiungi la versione approfondita') >= 0) return 'Questa è la richiesta per l\'IA, non la sua risposta. Incollala in Claude, ChatGPT o Gemini; poi copia qui quello che l\'IA ti risponde.';
+    if (t.indexOf('Correggila così:') >= 0 || t.indexOf('Aggiungi la versione approfondita') >= 0 || t.indexOf('SECONDA RICHIESTA: L\'AREA DI APPROFONDIMENTO') >= 0) return 'Questa è la richiesta per l\'IA, non la sua risposta. Incollala in Claude, ChatGPT o Gemini; poi copia qui quello che l\'IA ti risponde.';
     if (t.indexOf('Sei un docente/educatore esperto') >= 0 || t.indexOf('Sei un educatore esperto') >= 0 || t.indexOf('"titolo":"..."') >= 0 || /"titolo":\s*"\.\.\."/.test(t))
       return 'Questo è il testo delle istruzioni, non la risposta dell\'IA. Incollalo in Claude, ChatGPT o Gemini (passo 2); poi copia qui quello che l\'IA ti risponde.';
     return 'Il testo incollato non è una lezione completa: copia tutta la risposta dell\'IA, dall\'inizio alla fine. Se la risposta si è interrotta, scrivi all\'IA «continua» oppure rifai la richiesta.';

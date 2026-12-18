@@ -61,20 +61,24 @@ window.STUDIO = (function () {
 
   /* ───── avvio ───── */
   /* ═══ I DUE LIVELLI ═══
-     «Ridotta» è la lezione così com'è. «Approfondita» è facoltativa: L.approfondita contiene gli stessi campi (idee, glossario,
-     quiz, vero/falso, completa, abbina, flashcard, da ricordare) ma più impegnativi; il resto (gancio, mnemonica, sequenza,
-     intervista) si riusa. Qualunque cosa nell'approfondita sia incompleta viene scartata: la lezione non si rompe mai. */
+     «Ridotta» è la lezione così com'è. «Approfondita» è facoltativa e può avere due forme:
+     - l'AREA DI APPROFONDIMENTO (versione 2, dal 18/12/2026): contenuti ed esercizi suoi (dossier, trappole, casi a bivi,
+       asserzione e ragione, trova l'errore, risposte aperte con criteri, sfida dell'esperto), con un percorso suo
+       (aula/studio/approfondimento.js);
+     - la prima forma (15/12/2026): gli stessi campi della Ridotta, più impegnativi, giocati negli stessi 11 modi.
+     Qualunque cosa incompleta viene scartata: la lezione non si rompe mai. */
   function testoVero(v) { return typeof v === 'string' && /[A-Za-zÀ-ÿ0-9]/.test(v); }
   function soloTesti(a) { return arr(a).filter(testoVero); }
-  function pulisciApprofondita(a) {
-    if (!a || typeof a !== 'object' || Array.isArray(a)) return null;
+  function quizValido(q) { return q && testoVero(q.domanda) && Array.isArray(q.opzioni) && q.opzioni.length >= 2 && q.opzioni.every(testoVero) && Number.isInteger(q.corretta) && q.corretta >= 0 && q.corretta < q.opzioni.length; }
+  function pulisciV1(a) {
+    if (!a || typeof a !== 'object' || Array.isArray(a) || Array.isArray(a.dossier)) return null;
     var o = {}, n = 0;
     var C = arr(a.concetti).filter(function (c) { return c && testoVero(c.titolo) && testoVero(c.spiegazione); });
     if (C.length < 3) return null;
     o.concetti = C;
     if (testoVero(a.sottotitolo)) o.sottotitolo = a.sottotitolo;
     var P = arr(a.parole).filter(function (p) { return p && testoVero(p.termine) && testoVero(p.definizione); }); if (P.length) o.parole = P;
-    var Q = arr(a.quiz).filter(function (q) { return q && testoVero(q.domanda) && Array.isArray(q.opzioni) && q.opzioni.length >= 2 && q.opzioni.every(testoVero) && Number.isInteger(q.corretta) && q.corretta >= 0 && q.corretta < q.opzioni.length; });
+    var Q = arr(a.quiz).filter(quizValido);
     if (Q.length) { o.quiz = Q; n += Q.length; }
     var V = arr(a.vero_falso).filter(function (v) { return v && testoVero(v.affermazione) && typeof v.vero === 'boolean'; });
     if (V.length) { o.vero_falso = V; n += V.length; }
@@ -87,12 +91,76 @@ window.STUDIO = (function () {
     var R = soloTesti(a.da_ricordare); if (R.length) o.da_ricordare = R;
     return n >= 4 ? o : null; /* troppo poco per essere una versione a sé: meglio non mostrarla */
   }
+  /* l'Area di approfondimento: si tiene se ha almeno 2 sezioni del dossier e 3 gruppi di esercizi completi */
+  function pulisciArea(a) {
+    if (!a || typeof a !== 'object' || Array.isArray(a) || !Array.isArray(a.dossier)) return null;
+    var o = { versione: 2 }, gruppi = 0;
+    var D = a.dossier.filter(function (s) { return s && testoVero(s.titolo) && testoVero(s.testo); }).map(function (s) {
+      return { emoji: testoVero(s.emoji) ? s.emoji : '📖', titolo: s.titolo, testo: s.testo, domanda: testoVero(s.domanda) ? s.domanda : '',
+        termini: arr(s.termini).filter(function (t) { return t && testoVero(t.termine) && testoVero(t.spiegazione); }).map(function (t) { return { termine: t.termine, spiegazione: t.spiegazione }; }) };
+    });
+    if (D.length < 2) return null;
+    o.dossier = D;
+    if (testoVero(a.sottotitolo)) o.sottotitolo = a.sottotitolo;
+    var OB = soloTesti(a.obiettivi); if (OB.length) o.obiettivi = OB;
+    var T = arr(a.trappole).filter(function (t) { return t && testoVero(t.idea) && testoVero(t.verita); }).map(function (t) { return { idea: t.idea, verita: t.verita, perche: testoVero(t.perche) ? t.perche : '' }; });
+    if (T.length >= 2) { o.trappole = T; gruppi++; }
+    var C = arr(a.casi).map(function (c) {
+      if (!c || !testoVero(c.scena)) return null;
+      var P = arr(c.passi).map(function (p) {
+        if (!p || !testoVero(p.domanda)) return null;
+        var S = arr(p.scelte).filter(function (x) { return x && testoVero(x.testo) && typeof x.giusta === 'boolean'; }).map(function (x) { return { testo: x.testo, giusta: x.giusta, conseguenza: testoVero(x.conseguenza) ? x.conseguenza : '' }; });
+        return S.length >= 2 && S.some(function (x) { return x.giusta; }) ? { domanda: p.domanda, scelte: S } : null;
+      }).filter(Boolean);
+      return P.length >= 2 ? { titolo: testoVero(c.titolo) ? c.titolo : 'Il caso', emoji: testoVero(c.emoji) ? c.emoji : '🧭', scena: c.scena, passi: P, esperto: testoVero(c.esperto) ? c.esperto : '' } : null;
+    }).filter(Boolean);
+    if (C.length) { o.casi = C; gruppi++; }
+    var AR = arr(a.asserzioni).filter(function (x) { return x && testoVero(x.asserzione) && testoVero(x.ragione) && typeof x.a === 'boolean' && typeof x.r === 'boolean'; })
+      .map(function (x) { return { asserzione: x.asserzione, ragione: x.ragione, a: x.a, r: x.r, nesso: !!(x.a && x.r && x.nesso === true), spiegazione: testoVero(x.spiegazione) ? x.spiegazione : '' }; });
+    if (AR.length >= 3) { o.asserzioni = AR; gruppi++; }
+    var E = arr(a.errori).map(function (x) {
+      if (!x) return null;
+      var F = soloTesti(x.frasi);
+      if (F.length < 2 || !Number.isInteger(x.sbagliata) || x.sbagliata < 0 || x.sbagliata >= F.length || !testoVero(x.correzione)) return null;
+      return { titolo: testoVero(x.titolo) ? x.titolo : 'Trova l\'errore', frasi: F, sbagliata: x.sbagliata, correzione: x.correzione, alternative: soloTesti(x.alternative), spiegazione: testoVero(x.spiegazione) ? x.spiegazione : '' };
+    }).filter(Boolean);
+    if (E.length >= 2) { o.errori = E; gruppi++; }
+    var AP = arr(a.aperte).map(function (x) {
+      if (!x || !testoVero(x.domanda) || !testoVero(x.modello)) return null;
+      var K = arr(x.criteri).filter(function (c) { return c && testoVero(c.criterio); }).map(function (c) { return { criterio: c.criterio, parole: soloTesti(c.parole) }; });
+      return K.length >= 2 ? { domanda: x.domanda, modello: x.modello, criteri: K } : null;
+    }).filter(Boolean);
+    if (AP.length) { o.aperte = AP; gruppi++; }
+    var S = arr(a.sfida).filter(quizValido);
+    if (S.length >= 4) { o.sfida = S; gruppi++; }
+    var R = soloTesti(a.da_ricordare); if (R.length) o.da_ricordare = R;
+    return gruppi >= 3 ? o : null;
+  }
+  function pulisciApprofondita(a) { return pulisciArea(a) || pulisciV1(a); }
   function haApprofondita(L) { return !!(L && pulisciApprofondita(L.approfondita)); }
+  function haArea(L) { return !!(L && pulisciArea(L.approfondita)); }
+  function area(L) { return L ? pulisciArea(L.approfondita) : null; }
+  function primoParagrafo(t) { return String(t).split(/\n\s*\n/)[0].trim(); }
+  /* la lezione vista «da approfondita»: per l'Area si ricavano dai suoi contenuti i campi che usano la verifica e gli altri modi */
   function livello(L, nome) {
-    var A = nome === 'approfondita' && L ? pulisciApprofondita(L.approfondita) : null;
-    if (!A) return L;
+    if (nome !== 'approfondita' || !L) return L;
+    var A = pulisciArea(L.approfondita), V = A ? null : pulisciV1(L.approfondita);
+    if (!A && !V) return L;
     var R = {}; Object.keys(L).forEach(function (k) { if (k !== 'approfondita') R[k] = L[k]; });
-    Object.keys(A).forEach(function (k) { R[k] = A[k]; });
+    if (V) Object.keys(V).forEach(function (k) { R[k] = V[k]; });
+    else {
+      if (A.sottotitolo) R.sottotitolo = A.sottotitolo;
+      R.concetti = A.dossier.map(function (s) { return { emoji: s.emoji, titolo: s.titolo, spiegazione: primoParagrafo(s.testo), parola_chiave: '', esempio: '' }; });
+      var P = []; A.dossier.forEach(function (s) { s.termini.forEach(function (t) { P.push({ termine: t.termine, definizione: t.spiegazione }); }); });
+      R.parole = P.length ? P : arr(L.parole);
+      R.quiz = arr(A.sfida);
+      R.vero_falso = arr(A.trappole).map(function (t) { return { affermazione: t.idea, vero: false, spiegazione: t.verita }; })
+        .concat(arr(A.asserzioni).map(function (x) { return { affermazione: x.asserzione, vero: x.a, spiegazione: x.spiegazione }; }));
+      R.flashcard = arr(A.aperte).map(function (x) { return { fronte: x.domanda, retro: x.modello }; });
+      R.completa = []; R.abbina = [];
+      if (A.da_ricordare) R.da_ricordare = A.da_ricordare;
+      R.area = A;
+    }
     R.livello = 'approfondita';
     return R;
   }
@@ -570,5 +638,5 @@ window.STUDIO = (function () {
   }
 
   /* anche per i formati (aula/studio/formati.js): escape room, mappa, sfida a squadre e gli altri modi */
-  return { avvia: avvia, esc: esc, toast: toast, mescola: mescola, pesca: pesca, coriandoli: coriandoli, leggi: leggi, zitto: zitto, tastoVoce: tastoVoce, BRAVO: BRAVO, minutiTotali: minutiTotali, livello: livello, haApprofondita: haApprofondita, pulisciApprofondita: pulisciApprofondita };
+  return { avvia: avvia, esc: esc, toast: toast, mescola: mescola, pesca: pesca, coriandoli: coriandoli, leggi: leggi, zitto: zitto, tastoVoce: tastoVoce, BRAVO: BRAVO, minutiTotali: minutiTotali, livello: livello, haApprofondita: haApprofondita, pulisciApprofondita: pulisciApprofondita, haArea: haArea, area: area, testoVero: testoVero };
 })();

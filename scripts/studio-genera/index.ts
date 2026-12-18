@@ -113,32 +113,82 @@ function mailValida(email: string) { return /^[^\s@]{1,64}@[^\s@]{1,190}$/.test(
 function nomeDaMail(email: string) { return email.split("@")[0].split(/[._-]+/).filter(Boolean).map((p) => p[0].toUpperCase() + p.slice(1)).join(" ").slice(0, 80); }
 function codiceSeiCifre() { const v = new Uint32Array(1); crypto.getRandomValues(v); return String(v[0] % 1000000).padStart(6, "0"); }
 
-// la versione «approfondita» (facoltativa, dentro la lezione): stessi campi della lezione ma più impegnativi.
-// Si tiene solo se è una versione vera (almeno 3 idee e 4 esercizi validi); altrimenti si scarta e la lezione resta «ridotta».
-function pulisciApprofondita(a: any) {
-  const arr = (x: unknown) => (Array.isArray(x) ? x : []);
-  const t = (v: unknown) => typeof v === "string" && /[\p{L}\p{N}]/u.test(v);
-  if (!a || typeof a !== "object" || Array.isArray(a)) return null;
+// la versione «approfondita» (facoltativa, dentro la lezione), in due forme:
+// - l'AREA DI APPROFONDIMENTO (versione 2, dal 18/12/2026): dossier, trappole, casi a bivi, asserzioni, errori, risposte aperte, sfida;
+//   si tiene con almeno 2 sezioni del dossier e 3 gruppi di esercizi completi (stesse regole di STUDIO.pulisciApprofondita in aula/studio/studio.js);
+// - la prima forma (15/12/2026): gli stessi campi della lezione, più impegnativi (almeno 3 idee e 4 esercizi validi).
+// Se non è completa si scarta e la lezione resta «ridotta».
+const arr = (x: unknown): any[] => (Array.isArray(x) ? x : []);
+const tv = (v: unknown): v is string => typeof v === "string" && /[\p{L}\p{N}]/u.test(v);
+const quizValido = (q: any) => q && tv(q.domanda) && Array.isArray(q.opzioni) && q.opzioni.length >= 2 && q.opzioni.every(tv) && Number.isInteger(q.corretta) && q.corretta >= 0 && q.corretta < q.opzioni.length;
+function pulisciV1(a: any) {
+  if (!a || typeof a !== "object" || Array.isArray(a) || Array.isArray(a.dossier)) return null;
   const o: any = {};
-  const concetti = arr(a.concetti).filter((c: any) => c && t(c.titolo) && t(c.spiegazione));
+  const concetti = arr(a.concetti).filter((c: any) => c && tv(c.titolo) && tv(c.spiegazione));
   if (concetti.length < 3) return null;
   o.concetti = concetti;
-  if (t(a.sottotitolo)) o.sottotitolo = a.sottotitolo;
-  const parole = arr(a.parole).filter((p: any) => p && t(p.termine) && t(p.definizione)); if (parole.length) o.parole = parole;
+  if (tv(a.sottotitolo)) o.sottotitolo = a.sottotitolo;
+  const parole = arr(a.parole).filter((p: any) => p && tv(p.termine) && tv(p.definizione)); if (parole.length) o.parole = parole;
   let n = 0;
-  const quiz = arr(a.quiz).filter((q: any) => q && t(q.domanda) && Array.isArray(q.opzioni) && q.opzioni.length >= 2 && q.opzioni.every(t) && Number.isInteger(q.corretta) && q.corretta >= 0 && q.corretta < q.opzioni.length);
+  const quiz = arr(a.quiz).filter(quizValido);
   if (quiz.length) { o.quiz = quiz; n += quiz.length; }
-  const vf = arr(a.vero_falso).filter((v: any) => v && t(v.affermazione) && typeof v.vero === "boolean");
+  const vf = arr(a.vero_falso).filter((v: any) => v && tv(v.affermazione) && typeof v.vero === "boolean");
   if (vf.length) { o.vero_falso = vf; n += vf.length; }
-  const completa = arr(a.completa).filter((c: any) => c && t(c.frase) && c.frase.includes("___") && t(c.risposta)).map((c: any) => ({ frase: c.frase, risposta: c.risposta, distrattori: arr(c.distrattori).filter(t) }));
+  const completa = arr(a.completa).filter((c: any) => c && tv(c.frase) && c.frase.includes("___") && tv(c.risposta)).map((c: any) => ({ frase: c.frase, risposta: c.risposta, distrattori: arr(c.distrattori).filter(tv) }));
   if (completa.length) { o.completa = completa; n += completa.length; }
-  const abbina = arr(a.abbina).filter((c: any) => c && t(c.sinistra) && t(c.destra));
+  const abbina = arr(a.abbina).filter((c: any) => c && tv(c.sinistra) && tv(c.destra));
   if (abbina.length >= 3) { o.abbina = abbina; n += abbina.length; }
-  const flash = arr(a.flashcard).filter((c: any) => c && t(c.fronte) && t(c.retro));
+  const flash = arr(a.flashcard).filter((c: any) => c && tv(c.fronte) && tv(c.retro));
   if (flash.length) { o.flashcard = flash; n += flash.length; }
-  const ricorda = arr(a.da_ricordare).filter(t); if (ricorda.length) o.da_ricordare = ricorda;
+  const ricorda = arr(a.da_ricordare).filter(tv); if (ricorda.length) o.da_ricordare = ricorda;
   return n >= 4 ? o : null;
 }
+export function pulisciArea(a: any) {
+  if (!a || typeof a !== "object" || Array.isArray(a) || !Array.isArray(a.dossier)) return null;
+  const o: any = { versione: 2 };
+  let gruppi = 0;
+  const dossier = a.dossier.filter((s: any) => s && tv(s.titolo) && tv(s.testo)).map((s: any) => ({
+    emoji: tv(s.emoji) ? s.emoji : "📖", titolo: s.titolo, testo: s.testo, domanda: tv(s.domanda) ? s.domanda : "",
+    termini: arr(s.termini).filter((t: any) => t && tv(t.termine) && tv(t.spiegazione)).map((t: any) => ({ termine: t.termine, spiegazione: t.spiegazione })),
+  }));
+  if (dossier.length < 2) return null;
+  o.dossier = dossier;
+  if (tv(a.sottotitolo)) o.sottotitolo = a.sottotitolo;
+  const obiettivi = arr(a.obiettivi).filter(tv); if (obiettivi.length) o.obiettivi = obiettivi;
+  const trappole = arr(a.trappole).filter((t: any) => t && tv(t.idea) && tv(t.verita)).map((t: any) => ({ idea: t.idea, verita: t.verita, perche: tv(t.perche) ? t.perche : "" }));
+  if (trappole.length >= 2) { o.trappole = trappole; gruppi++; }
+  const casi = arr(a.casi).map((c: any) => {
+    if (!c || !tv(c.scena)) return null;
+    const passi = arr(c.passi).map((p: any) => {
+      if (!p || !tv(p.domanda)) return null;
+      const scelte = arr(p.scelte).filter((x: any) => x && tv(x.testo) && typeof x.giusta === "boolean").map((x: any) => ({ testo: x.testo, giusta: x.giusta, conseguenza: tv(x.conseguenza) ? x.conseguenza : "" }));
+      return scelte.length >= 2 && scelte.some((x: any) => x.giusta) ? { domanda: p.domanda, scelte } : null;
+    }).filter(Boolean);
+    return passi.length >= 2 ? { titolo: tv(c.titolo) ? c.titolo : "Il caso", emoji: tv(c.emoji) ? c.emoji : "🧭", scena: c.scena, passi, esperto: tv(c.esperto) ? c.esperto : "" } : null;
+  }).filter(Boolean);
+  if (casi.length) { o.casi = casi; gruppi++; }
+  const asserzioni = arr(a.asserzioni).filter((x: any) => x && tv(x.asserzione) && tv(x.ragione) && typeof x.a === "boolean" && typeof x.r === "boolean")
+    .map((x: any) => ({ asserzione: x.asserzione, ragione: x.ragione, a: x.a, r: x.r, nesso: !!(x.a && x.r && x.nesso === true), spiegazione: tv(x.spiegazione) ? x.spiegazione : "" }));
+  if (asserzioni.length >= 3) { o.asserzioni = asserzioni; gruppi++; }
+  const errori = arr(a.errori).map((x: any) => {
+    if (!x) return null;
+    const frasi = arr(x.frasi).filter(tv);
+    if (frasi.length < 2 || !Number.isInteger(x.sbagliata) || x.sbagliata < 0 || x.sbagliata >= frasi.length || !tv(x.correzione)) return null;
+    return { titolo: tv(x.titolo) ? x.titolo : "Trova l'errore", frasi, sbagliata: x.sbagliata, correzione: x.correzione, alternative: arr(x.alternative).filter(tv), spiegazione: tv(x.spiegazione) ? x.spiegazione : "" };
+  }).filter(Boolean);
+  if (errori.length >= 2) { o.errori = errori; gruppi++; }
+  const aperte = arr(a.aperte).map((x: any) => {
+    if (!x || !tv(x.domanda) || !tv(x.modello)) return null;
+    const criteri = arr(x.criteri).filter((c: any) => c && tv(c.criterio)).map((c: any) => ({ criterio: c.criterio, parole: arr(c.parole).filter(tv) }));
+    return criteri.length >= 2 ? { domanda: x.domanda, modello: x.modello, criteri } : null;
+  }).filter(Boolean);
+  if (aperte.length) { o.aperte = aperte; gruppi++; }
+  const sfida = arr(a.sfida).filter(quizValido);
+  if (sfida.length >= 4) { o.sfida = sfida; gruppi++; }
+  const ricorda = arr(a.da_ricordare).filter(tv); if (ricorda.length) o.da_ricordare = ricorda;
+  return gruppi >= 3 ? o : null;
+}
+export function pulisciApprofondita(a: any) { return pulisciArea(a) || pulisciV1(a); }
 
 // una lezione incollata o corretta: solo i campi previsti, e almeno titolo e concetti
 function pulisci(l: any) {

@@ -15,7 +15,7 @@
   <meta name="theme-color" content="#2C3E2D"/>
   <link rel="stylesheet" href="fonts.css"/>
   <link rel="stylesheet" href="style.min.css"/>
-  <link rel="stylesheet" href="aula/studio/studio.css?v=20261215"/>
+  <link rel="stylesheet" href="aula/studio/studio.css?v=20261218"/>
   <link rel="icon" href="favicon.ico" sizes="any"/>
   <script src="app.js" defer></script>
 </head>
@@ -41,9 +41,10 @@
 <script src="supabase.js"></script>
 <script src="aula/lingue/pacchetto.js"></script>
 <script src="aula/lingue/finestra.js"></script>
-<script src="aula/studio/studio.js?v=20261215"></script>
+<script src="aula/studio/studio.js?v=20261218"></script>
+<script src="aula/studio/approfondimento.js?v=20261218"></script>
 <script src="aula/studio/formati.js?v=20261215"></script>
-<script src="aula/studio/demo.js?v=20261215"></script>
+<script src="aula/studio/demo.js?v=20261218"></script>
 <script src="aula/studio/ripasso.js"></script>
 <script>
 (function () {
@@ -85,7 +86,11 @@
     var L = STUDIO.livello(Lbase, liv);
     if (!MODI.some(function (x) { return x[0] === m; })) m = 'percorso';
     /* la scelta si vede tutta all'inizio; dopo, resta una riga sola con «Cambia modo» */
+    /* l'Area di approfondimento ha un percorso suo: la scelta dei modi non serve */
+    function inArea() { return liv === 'approfondita' && STUDIO.haArea(Lbase) && window.APPROFONDIMENTO; }
     function barra() {
+      $('st-modi').hidden = !!inArea();
+      if (inArea()) return;
       var x = MODI.filter(function (y) { return y[0] === m; })[0];
       $('st-modi').innerHTML = '<nav class="fm-modi st" aria-label="Come vuoi studiare?">' + (aperto
         ? '<p class="fm-modi-t">Come vuoi studiare?</p><div class="fm-modi-r">' + MODI.map(function (y) {
@@ -97,7 +102,8 @@
       STUDIO.zitto();
       /* un contenitore nuovo a ogni cambio: nessun resto del modo di prima */
       var vecchio = $('st-app'), nuovo = document.createElement('div'); nuovo.id = 'st-app'; vecchio.parentNode.replaceChild(nuovo, vecchio);
-      if (m === 'percorso') STUDIO.avvia(L, nuovo, { id: liv === 'approfondita' ? id + '-app' : id });
+      if (inArea()) APPROFONDIMENTO.avvia(Lbase, nuovo, { id: id });
+      else if (m === 'percorso') STUDIO.avvia(L, nuovo, { id: liv === 'approfondita' ? id + '-app' : id });
       else if (window.FORMATI && typeof FORMATI[m] === 'function') { try { sessionStorage.removeItem('studio-ricarica'); } catch (e) {} nuovo.classList.add('st'); FORMATI[m](L, nuovo); }
       else {
         /* il browser ha tenuto in memoria i giochi di una versione precedente: si ricarica una volta da capo */
@@ -125,7 +131,7 @@
         var u = new URL(location.href);
         if (liv === 'approfondita') u.searchParams.set('v', 'app'); else u.searchParams.delete('v');
         history.replaceState(null, '', u);
-        apri();
+        barra(); apri();
       }
     };
   }
@@ -133,19 +139,20 @@
   function livelli(L, M) {
     var box = $('st-livello');
     if (!STUDIO.haApprofondita(L)) { box.innerHTML = ''; return; }
-    var mR = STUDIO.minutiTotali(L), mA = STUDIO.minutiTotali(STUDIO.livello(L, 'approfondita'));
+    var area = STUDIO.haArea(L) && window.APPROFONDIMENTO;
+    var mR = STUDIO.minutiTotali(L), mA = area ? APPROFONDIMENTO.minuti(L) : STUDIO.minutiTotali(STUDIO.livello(L, 'approfondita'));
     function disegna() {
       var a = M.livello() === 'approfondita';
       box.innerHTML = '<section class="fm-liv st" aria-labelledby="fm-liv-t"><p class="fm-modi-t" id="fm-liv-t">Quale versione vuoi studiare?</p><div class="fm-liv-r" role="group" aria-labelledby="fm-liv-t">' +
         '<button type="button" data-liv="ridotta" aria-pressed="' + !a + '"><span class="ic" aria-hidden="true">📘</span><b>Ridotta</b><small>L\'essenziale, ben spiegato · circa ' + mR + ' minuti</small></button>' +
-        '<button type="button" data-liv="approfondita" aria-pressed="' + a + '"><span class="ic" aria-hidden="true">🚀</span><b>Approfondita</b><small>Più a fondo, con casi e domande che fanno ragionare · circa ' + mA + ' minuti</small></button>' +
+        '<button type="button" data-liv="approfondita" aria-pressed="' + a + '"><span class="ic" aria-hidden="true">🚀</span><b>' + (area ? 'Area di approfondimento' : 'Approfondita') + '</b><small>' + (area ? 'Dossier, casi, ragionamento, scrittura e sfida dell\'esperto' : 'Più a fondo, con casi e domande che fanno ragionare') + ' · circa ' + mA + ' minuti</small></button>' +
         '</div></section>';
     }
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-liv]'); if (!b) return;
       M.cambia(b.getAttribute('data-liv')); disegna();
       var n = box.querySelector('[aria-pressed="true"]'); if (n) n.focus();
-      STUDIO.toast(M.livello() === 'approfondita' ? 'Versione approfondita 🚀' : 'Versione ridotta 📘');
+      STUDIO.toast(M.livello() === 'approfondita' ? (area ? 'Area di approfondimento 🚀' : 'Versione approfondita 🚀') : 'Versione ridotta 📘');
     });
     disegna();
   }

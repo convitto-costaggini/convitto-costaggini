@@ -586,3 +586,67 @@ button.fm-tessera.no{border-color:var(--st-no);animation:st-scuoti .4s}
 .fm-liv-r button[aria-pressed="true"]{border-color:var(--bosco);background:var(--bosco);color:#fff}
 .fm-liv-r button[aria-pressed="true"] small{color:rgba(255,255,255,.88)}
 .fm-liv-r button:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+
+/* ── Area di approfondimento (aula/studio/approfondimento.js) ── */
+.ap-medaglie{max-width:860px;margin:1rem auto 0;padding:0 .8rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;scroll-margin-top:150px}
+.ap-med{display:grid;grid-template-columns:auto 1fr;column-gap:.5rem;align-items:center;background:#fff;border:2px dashed var(--av3);border-radius:14px;padding:.5rem .7rem;color:var(--txt2)}
+.ap-med span{grid-row:1 / 3;font-size:1.7rem;line-height:1;filter:grayscale(1);opacity:.55}
+.ap-med b{font:800 .9rem var(--fu);color:var(--bosco)}
+.ap-med small{font-size:.74rem;line-height:1.25}
+.ap-med.vinta{border-style:solid;border-color:var(--oro);background:#fdf8ea}
+.ap-med.vinta span{filter:none;opacity:1}
+@media (max-width:520px){.ap-med{grid-template-columns:1fr;text-align:center}.ap-med span{grid-row:auto}}
+.ap .st-tappa.ap-t-bronzo .tondo{box-shadow:inset 0 0 0 3px #c98a4b}
+.ap .st-tappa.ap-t-argento .tondo{box-shadow:inset 0 0 0 3px #9aa3ad}
+.ap .st-tappa.ap-t-oro .tondo{box-shadow:inset 0 0 0 3px var(--oro)}
+.ap-obiettivi h3,.ap-sezione h3,.ap-scena h3{font:800 1.12rem var(--fu);letter-spacing:0;text-transform:none;color:var(--bosco);margin:.2rem 2.6rem .6rem 0}
+.ap-obiettivi ul,.ap-regole{margin:.2rem 0 .8rem;padding-left:1.2rem;line-height:1.6}
+.ap-regole{list-style:none;padding-left:0}
+.ap-sezione p{line-height:1.75;margin:0 0 .85rem;max-width:68ch}
+.ap-guida{background:#fdf8ea;border-left:4px solid var(--oro);border-radius:10px;padding:.6rem .8rem;font-size:.95em}
+.ap-termini{border-top:1px dashed var(--av3);margin-top:1rem;padding-top:.6rem;display:flex;flex-wrap:wrap;gap:.4rem}
+.ap-termini .st-cont{flex:1 0 100%;margin:0}
+.ap-termini details{background:var(--av);border-radius:10px;padding:.35rem .7rem;max-width:100%}
+.ap-termini summary{cursor:pointer;font-weight:800;color:var(--bosco)}
+.ap-termini details p{margin:.35rem 0 .15rem;font-size:.92em;line-height:1.55}
+.ap-autocontrollo{margin:0;padding-left:1.3rem;display:grid;gap:.7rem}
+.ap-autocontrollo li{line-height:1.5}
+.ap-ac-b{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.35rem}
+.ap-ac-b .st-btn{min-height:40px;padding:.45rem .8rem}
+.ap-ok{color:var(--st-ok);font-weight:800}
+.ap-rivedi{background:var(--av);border-radius:12px;padding:.5rem .8rem;margin:0 0 .8rem}
+.ap-rivedi summary{cursor:pointer;font-weight:800;color:var(--bosco)}
+.ap-rivedi p,.ap-rivedi ul{margin:.4rem 0 .2rem;line-height:1.55}
+.ap-esperto{border-color:var(--oro);background:#fdf8ea}
+.ap-ar{display:grid;gap:.3rem;margin:0 2.4rem 1rem 0}
+.ap-ar p{margin:0;line-height:1.5;display:flex;gap:.6rem;align-items:flex-start;font-size:1.06em;font-weight:600;color:var(--bosco)}
+.ap-ar-l{flex:0 0 auto;display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--bosco);color:#fff;font:800 .95rem var(--fu)}
+.ap-ar-perche{font:italic 700 .9rem var(--fd);color:var(--oro-txt,#8a6a17);padding-left:2.6rem}
+.ap-frasi{margin:0;padding-left:1.6rem;display:grid;gap:.45rem}
+.ap-frasi .st-scelta{width:100%}
+.st-scelta.ap-giusta{border-color:var(--st-ok);border-style:dashed;opacity:.75}
+.ap-modello{background:var(--st-ok2);border-radius:12px;padding:.7rem .9rem;color:#1d5236}
+.ap-modello p{margin:0 0 .5rem;line-height:1.6}
+.ap-criteri{list-style:none;padding:0;margin:.4rem 0 0;display:grid;gap:.4rem}
+.ap-criteri label{display:flex;gap:.6rem;align-items:flex-start;background:var(--av);border-radius:10px;padding:.55rem .7rem;cursor:pointer;line-height:1.45}
+.ap-criteri input{width:1.25rem;height:1.25rem;flex:0 0 auto;margin-top:.1rem;accent-color:var(--bosco)}
+.ap-criteri small{display:block;color:var(--txt2);font-size:.82em;margin-top:.15rem}
+.ap-tempo{display:flex;gap:.5rem;align-items:center;margin-top:.6rem;font-weight:700;cursor:pointer}
+.ap-tempo input{width:1.2rem;height:1.2rem;accent-color:var(--bosco)}
+.ap-sf-testa{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin-bottom:.5rem}
+.ap-sf-testa .st-cont{margin:0}
+.ap-sf-punti{font:800 .9rem var(--fu);color:var(--bosco)}
+.ap-sf-t{margin-left:auto;font:800 .95rem var(--fu);color:var(--bosco);background:var(--av);border-radius:99px;padding:.2rem .7rem}
+.ap-sf-t.poco{background:#fbe9e4;color:#8f2f1d}
+.st-scelta.ap-sel{border-color:var(--bosco);background:#eef3ee;box-shadow:inset 0 0 0 1px var(--bosco)}
+.ap-puntate{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.ap-puntate .st-btn{justify-content:center;flex-direction:column;text-align:center;gap:.1rem;min-height:64px}
+.ap-puntate .st-btn span{font-size:1.4rem}
+@media (max-width:520px){.ap-puntate{grid-template-columns:1fr}.ap-puntate .st-btn{flex-direction:row}}
+.ap-calibra{background:#fff;border-radius:12px;padding:.6rem .8rem;margin:.6rem auto 0;max-width:34rem;line-height:1.5}
+
+/* «Crea una lezione»: il passo 4, l'Area di approfondimento */
+.dc-area{border-left:4px solid var(--oro)}
+.dc-area-tocca{border:2px solid var(--oro);box-shadow:0 0 0 4px rgba(184,146,42,.18)}
+.dc-guida-area li{margin-bottom:.7rem}
+.dc-guida-area textarea{width:100%}

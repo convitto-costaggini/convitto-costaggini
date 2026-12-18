@@ -154,7 +154,7 @@
   var h = location.hash.match(/[#&]l=([A-Za-z0-9_-]+)/);
   if (c === 'DEMO') return mostra(window.STUDIO_DEMO, 'DEMO');
   if (h) return window.PACCHETTO.decodifica(h[1]).then(function (L) { if (!L || !L.titolo || !Array.isArray(L.concetti)) throw 0; mostra(L, 'link-' + h[1].slice(-12)); })
-    .catch(function () { errore('Lezione non trovata', 'Il link è incompleto: forse è stato copiato solo in parte. Chiedi all\'educatore di mandarlo di nuovo.'); });
+    .catch(function () { errore('Lezione non trovata', 'Il link è incompleto: forse è stato copiato solo in parte. Chiedi al docente/educatore di mandarlo di nuovo.'); });
   if (!/^[A-Z2-9]{6}$/.test(c)) return errore('Quale lezione?', 'Inquadra il codice QR che trovi in sala studio, oppure scrivi il codice di 6 lettere nella pagina della Sala studio.');
   fetch(SUPABASE_URL + '/rest/v1/rpc/studio_lezione', {
     method: 'POST', headers: { 'apikey': SUPABASE_PUB, 'Authorization': 'Bearer ' + SUPABASE_PUB, 'Content-Type': 'application/json' },

@@ -64,7 +64,7 @@ window.EDUCATORI = (function () {
     lezione: 'La lezione non è completa: servono almeno il titolo e un\'idea chiave.',
     foto: 'Aggiungete almeno una foto oppure scrivete l\'argomento (passo 1). Se le foto ci sono, riprovate con foto più piccole o in JPEG.',
     troppe: 'Sono state create molte lezioni nell\'ultima ora: riprova tra un po\'.',
-    'non-trovata': 'Lezione non trovata: forse è stata cancellata, oppure è di un altro educatore e non è condivisa.',
+    'non-trovata': 'Lezione non trovata: forse è stata cancellata, oppure è di un altro docente/educatore e non è condivisa.',
     ia: 'L\'intelligenza artificiale non ha risposto bene. Riprova tra un minuto.', server: 'Errore del server: riprova tra un minuto.',
     rete: 'Connessione assente o servizio non raggiungibile: riprova.'
   };
@@ -212,7 +212,7 @@ window.EDUCATORI = (function () {
   }
   var FORMA = JSON.stringify(scheletro(window.STUDIO_DEMO));
   var REGOLE =
-    'Sei un educatore esperto di didattica inclusiva, attenta a chi legge con fatica, in un convitto di un istituto professionale alberghiero italiano (14-19 anni).\n' +
+    'Sei un docente/educatore esperto di didattica inclusiva, attenta a chi legge con fatica, in un convitto di un istituto professionale alberghiero italiano (14-19 anni).\n' +
     'Prepari una lezione interattiva in italiano che i ragazzi faranno da computer o da altro dispositivo in sala studio.\n\n' +
     'LA FONTE:\n' +
     '- Se ti allego delle foto (pagine di un libro, appunti, schede, oppure una MAPPA CONCETTUALE), usa SOLO i concetti, i fatti, le date, i nomi e le definizioni che contengono. Non aggiungere argomenti che non ci sono. Se una pagina è tagliata, lavora su quello che si legge.\n' +
@@ -259,7 +259,7 @@ window.EDUCATORI = (function () {
       d.materia && 'Materia: ' + d.materia + '.',
       d.anno && 'Anno di corso: ' + d.anno + '° (istituto professionale alberghiero).',
       d.classe && 'Classe: ' + d.classe + '.',
-      d.note && 'Indicazioni dell\'educatore: ' + d.note
+      d.note && 'Indicazioni del docente/educatore: ' + d.note
     ].filter(Boolean).join('\n');
     return REGOLE + REGOLE_APP + FORMATO + (extra ? '\n\n' + extra : '') +
       '\n\nOra crea la lezione: sulle foto allegate se ci sono, altrimenti ' + (d.argomento ? 'sull\'argomento indicato.' : 'sull\'argomento che ti scrivo qui sotto. Se non ci sono né foto né argomento, non creare niente: chiedimi soltanto, con una frase breve, di allegare le foto o di scrivere l\'argomento.');
@@ -328,7 +328,7 @@ window.EDUCATORI = (function () {
     t = String(t || '');
     if (!t.trim()) return 'Incolla prima la risposta dell\'IA.';
     if (t.indexOf('Correggila così:') >= 0 || t.indexOf('Aggiungi la versione approfondita') >= 0) return 'Questa è la richiesta per l\'IA, non la sua risposta. Incollala in Claude, ChatGPT o Gemini; poi copia qui quello che l\'IA ti risponde.';
-    if (t.indexOf('Sei un educatore esperto') >= 0 || t.indexOf('"titolo":"..."') >= 0 || /"titolo":\s*"\.\.\."/.test(t))
+    if (t.indexOf('Sei un docente/educatore esperto') >= 0 || t.indexOf('Sei un educatore esperto') >= 0 || t.indexOf('"titolo":"..."') >= 0 || /"titolo":\s*"\.\.\."/.test(t))
       return 'Questo è il testo delle istruzioni, non la risposta dell\'IA. Incollalo in Claude, ChatGPT o Gemini (passo 2); poi copia qui quello che l\'IA ti risponde.';
     return 'Il testo incollato non è una lezione completa: copia tutta la risposta dell\'IA, dall\'inizio alla fine. Se la risposta si è interrotta, scrivi all\'IA «continua» oppure rifai la richiesta.';
   }

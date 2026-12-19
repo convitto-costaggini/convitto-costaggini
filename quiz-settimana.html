@@ -37,7 +37,8 @@
     <div class="sw-catalog" id="sw-catalog"></div>
 
     <p style="font-family:var(--fu);font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,240,232,.65);margin-bottom:.75rem">2 — La tua settimana:</p>
-    <p style="font-family:var(--fu);font-size:.62rem;color:rgba(245,240,232,.65);margin-bottom:1rem">Il venerdì mattina i convittori vanno a scuola e all'uscita rientrano direttamente a casa per il fine settimana.</p>
+    <p style="font-family:var(--fu);font-size:.62rem;color:rgba(245,240,232,.65);margin-bottom:.4rem">Il venerdì mattina i convittori vanno a scuola e all'uscita rientrano direttamente a casa per il fine settimana.</p>
+    <p id="sw-nota-lab" style="font-family:var(--fu);font-size:.62rem;color:rgba(245,240,232,.65);margin-bottom:1rem">Alcuni laboratori (cucina, lingue e altri) si possono svolgere anche durante l'orario dello studio guidato.</p>
 
     <div class="sw-legend" id="sw-legend"></div>
     <div class="sw-grid"><table class="sw-table" id="sw-table"></table></div>
@@ -65,8 +66,8 @@ const ATTIVITA = [
   { id:'musica',   nome:'Lab Musicale',     icona:'🎵', colore:'#7c3aed', tempo:'Gio 17-19' },
   { id:'sport',    nome:'Sport & Palestra',  icona:'⚽', colore:'#0891b2', tempo:'Lun/Mer 17-18' },
   { id:'cinema',   nome:'Cinema & Serate',   icona:'🎬', colore:'#be123c', tempo:'Gio sera' },
-  { id:'cucina',   nome:'Lab di Cucina',     icona:'🍳', colore:'#b45309', tempo:'Mar 16-18' },
-  { id:'natura',   nome:'Escursioni',        icona:'🏔️', colore:'#166534', tempo:'Sab mattina' },
+  { id:'cucina',   nome:'Lab di Cucina',     icona:'🍳', colore:'#b45309', tempo:'Mar 16-18', lab:true },
+  { id:'lingue',   nome:'Lab di Lingue',     icona:'🗣️', colore:'#166534', tempo:'Su programma', lab:true },
   { id:'giochi',   nome:'Giochi e tornei',   icona:'🎮', colore:'#1d4ed8', tempo:'Mer sera' },
   { id:'lettura',  nome:'Biblioteca',        icona:'📚', colore:'#64748b', tempo:'Ogni sera' },
   { id:'teatro',   nome:'Teatro e recitaz.', icona:'🎭', colore:'#9d174d', tempo:'Mar sera' },
@@ -74,18 +75,18 @@ const ATTIVITA = [
 
 const GIORNI = ['Lun','Mar','Mer','Gio','Ven'];
 const FASCE = [
-  { label:'07:00–08:00', tipo:'fisso', nome:'🌅 Colazione e sveglia' },
-  { label:'08:00–13:30', tipo:'fisso', nome:'📚 Scuola' },
-  { label:'13:30–15:00', tipo:'fisso', nome:'🍽️ Pranzo' },
-  { label:'15:00–17:15', tipo:'fisso', nome:'📖 Studio guidato' },
-  { label:'17:15–19:00', tipo:'libero' },
-  { label:'19:00–20:00', tipo:'fisso', nome:'🍽️ Cena' },
-  { label:'20:00–22:00', tipo:'libero' },
-  { label:'22:00–22:30', tipo:'fisso', nome:'🌙 Luci spente' },
+  { label:'06:30–08:00', tipo:'fisso', nome:'🌅 Sveglia e colazione' },
+  { label:'08:00–14:00', tipo:'fisso', nome:'📚 Scuola' },
+  { label:'14:00–15:30', tipo:'fisso', nome:'🍽️ Pranzo e pausa' },
+  { label:'15:30–17:15', tipo:'fisso', nome:'📖 Studio guidato', laboratori:true },
+  { label:'17:15–19:15', tipo:'libero' },
+  { label:'19:15–20:30', tipo:'fisso', nome:'🍽️ Cena' },
+  { label:'20:30–22:00', tipo:'libero' },
+  { label:'22:00–22:30', tipo:'fisso', nome:'🌙 Riposo alle 22:30' },
 ];
 
 const VEN_INDEX = 4;
-const VEN_CHIUSO_DA_FASCIA = 2; // FASCE[2] = 13:30–15:00
+const VEN_CHIUSO_DA_FASCIA = 2; // FASCE[2] = 14:00–15:30
 
 let settimana = {}; // key: "giorno-fascia" -> attivita id
 let sel = null; // attività selezionata
@@ -106,6 +107,7 @@ function init() {
     {colore:'rgba(44,62,45,.5)',nome:'Fisso (scuola, pasti, studio)'},
     {colore:'rgba(255,255,255,.06)',nome:'Slot libero — clicca per aggiungere'},
     {colore:'transparent',nome:'Venerdì pomeriggio: Convitto chiuso'},
+    {colore:'rgba(44,62,45,.5)',nome:'Studio guidato: puoi aggiungere i laboratori (cucina, lingue)'},
   ].map(l => `<div class="sw-legend-item"><div class="sw-legend-dot" style="background:${l.colore};border:1px dashed rgba(245,240,232,.15)"></div>${l.nome}</div>`).join('');
 
   renderTable();
@@ -121,8 +123,12 @@ function renderTable() {
       const chiusoVenerdi = (gi === VEN_INDEX && fi >= VEN_CHIUSO_DA_FASCIA);
       if (chiusoVenerdi) {
         html += `<td><div class="sw-cell chiuso" title="Convitto chiuso: i convittori sono già a casa">—</div></td>`;
-      } else if (f.tipo === 'fisso') {
-        html += `<td><div class="sw-cell scuola fixed">${f.nome||''}</div></td>`;
+      } else if (f.tipo === 'fisso' && !(f.laboratori && settimana[key])) {
+        if (f.laboratori) {
+          html += `<td><div class="sw-cell scuola fixed" style="cursor:pointer" onclick="addAtt('${key}')" title="Puoi aggiungere un laboratorio" aria-label="${f.nome} — aggiungi un laboratorio" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">${f.nome||''}</div></td>`;
+        } else {
+          html += `<td><div class="sw-cell scuola fixed">${f.nome||''}</div></td>`;
+        }
       } else {
         const att = settimana[key] ? ATTIVITA.find(a=>a.id===settimana[key]) : null;
         if (att) {
@@ -154,9 +160,15 @@ function addAtt(key) {
     document.getElementById('sw-status').textContent = 'Scegli prima un\'attività dal catalogo qui sopra.';
     return;
   }
-  settimana[key] = sel;
   const a = ATTIVITA.find(a=>a.id===sel);
   const [gi,fi] = key.split('-').map(Number);
+  if (FASCE[fi].laboratori && !a.lab) {
+    document.getElementById('sw-status').textContent = 'Durante lo studio guidato si possono aggiungere solo i laboratori, come cucina e lingue.';
+    const nota = document.getElementById('sw-nota-lab');
+    if (nota) { nota.style.color = 'var(--oro2)'; setTimeout(() => nota.style.color = '', 1500); }
+    return;
+  }
+  settimana[key] = sel;
   document.getElementById('sw-status').textContent = `${a.nome} aggiunto: ${GIORNI[gi]} ${FASCE[fi].label}.`;
   renderTable();
 }

@@ -69,7 +69,7 @@ const KB=[
    r:'La retta è deliberata ogni anno dal Consiglio d\'Istituto, con un importo fisso uguale per tutte le famiglie (non è prevista una riduzione legata all\'ISEE). La retta intera confermata per l\'A.S. 2026/27 è di <strong>1.600€ annui</strong>, comprensiva di vitto completo, alloggio, studio guidato, attività e trasporto Convitto-scuola.<br><br>💶 <a href="ammissione.html#tariffe">Tariffe complete →</a><br>✉️ Per un preventivo: <a href="contatti.html">Contattaci →</a>'},
   {k:['sveglia','giornata tipo','cosa si fa','routine','programma della giornata',
       'alzarsi','luci spente','luce','orari'],
-   r:'<strong>La giornata tipo al Convitto:</strong><br>🌅 06:30 Sveglia · 07:00 Colazione (prodotti km zero)<br>🚌 07:40 Trasporto alla scuola<br>📚 08:00–14:00 Lezioni IPSSEOA<br>🍝 14:00 Pranzo<br>🏃 15:00–15:30 Tempo libero<br>📖 15:30–17:15 Studio guidato<br>⚽ 17:15–19:15 Tempo libero / sport / Lab Musicale<br>🍽️ 19:15 Cena<br>🌙 22:30 Luci spente<br><br>📅 <a href="giornata-tipo.html">Leggi la giornata completa →</a>'},
+   r:'<strong>La giornata tipo al Convitto:</strong><br>🌅 06:30 Sveglia · 07:00 Colazione (prodotti km zero)<br>🚌 07:40 Trasporto alla scuola<br>📚 08:00–14:00 Lezioni IPSSEOA<br>🍝 14:00 Pranzo<br>🏃 15:00–15:30 Tempo libero<br>📖 15:30–17:15 Studio guidato<br>🍪 17:15 Merenda<br>⚽ 17:30–19:15 Libera uscita / sport / Lab Musicale<br>🍽️ 19:15 Cena<br>🎲 20:30–22:00 Tempo libero serale<br>🌙 22:30 Luci spente<br><br>📅 <a href="giornata-tipo.html">Leggi la giornata completa →</a>'},
   // ── PASTI E MENSA ──
   {k:['pranzo','cena','colazione','pasti','mensa','si mangia','cosa si mangia','mangi oggi',
       'menù della settimana','menu della settimana','cucina','cosa mangi','piatti',
@@ -126,7 +126,7 @@ const KB=[
   // ── SPORT E ATTIVITÀ POMERIDIANE ──
   {k:['sport','palestra','calcio','basket','ping pong','calciobalilla','attività pomeridiane',
       'tempo libero','17:15','svago','hobby','cosa si fa nel pomeriggio'],
-   r:'Nel <strong>tempo libero (17:15–19:15)</strong> si può fare sport, partecipare al Lab Musicale, uscire autonomamente con autorizzazione o semplicemente rilassarsi. La sala ricreativa ha calciobalilla, ping pong e divani.<br><br>📅 <a href="giornata-tipo.html">Giornata tipo →</a>'},
+   r:'Nel <strong>tempo libero (17:30–19:15)</strong> si può fare sport, partecipare al Lab Musicale, uscire autonomamente con autorizzazione o semplicemente rilassarsi. La sala ricreativa ha calciobalilla, ping pong e divani.<br><br>📅 <a href="giornata-tipo.html">Giornata tipo →</a>'},
   // ── SEMICONVITTO ──
   {k:['semiconvitto','semi convitto','solo pranzo','non alloggia','giornaliero','senza dormire',
       'non dormo','mezza pensione'],

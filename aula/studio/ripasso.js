@@ -8,7 +8,7 @@
    RIPASSO.di(id) / .ultima(id)     la voce di una lezione / l'ultima finita, diversa da id
    RIPASSO.gioca(voce, el, {n, titolo, sot, conta, fine})   le domande, una alla volta
    RIPASSO.invito(el, id)           nella pagina della lezione: ripasso se è il giorno, se no riscaldamento
-   RIPASSO.elenco(el)               nella home della Sala studio: «Oggi ripassa…»
+   RIPASSO.elenco(el[, prefisso])   nella home della Sala studio: «Oggi ripassa…» (con prefisso, es. 'mate-', solo quelle lezioni)
    ════════════════════════════════════════════════════════ */
 window.RIPASSO = (function () {
   'use strict';
@@ -113,10 +113,11 @@ window.RIPASSO = (function () {
   }
 
   /* ───── nella home della Sala studio ───── */
-  function elenco(el) {
+  function elenco(el, prefisso) {
     stile();
     if (!el) return;
     var S = scaduti();
+    if (prefisso) S = S.filter(function (v) { return String(v.id).indexOf(prefisso) === 0; });
     if (!S.length) { el.innerHTML = ''; return; }
     el.innerHTML = '<div class="rp-card rp-oggi rp-entra"><div class="rp-cont">🔁 Oggi ripassa</div><p class="rp-sot" style="margin:0 0 .6rem">Pochi minuti adesso valgono un\'ora prima della verifica.</p>' +
       S.map(function (v) {
@@ -125,7 +126,7 @@ window.RIPASSO = (function () {
     el.querySelectorAll('[data-rp-id]').forEach(function (b) {
       b.onclick = function () {
         var v = di(b.getAttribute('data-rp-id')); if (!v) return;
-        gioca(v, el, { n: 5, conta: true, titolo: v.titolo, chiudi: 'Fatto', fine: function () { elenco(el); } });
+        gioca(v, el, { n: 5, conta: true, titolo: v.titolo, chiudi: 'Fatto', fine: function () { elenco(el, prefisso); } });
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       };
     });

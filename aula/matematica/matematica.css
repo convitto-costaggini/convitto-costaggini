@@ -595,3 +595,39 @@ html:not(.cr-chiuso) .cr-porta{display:none}
 .cm-usa{min-height:36px;min-width:44px;padding:0 .7rem;border-radius:10px;border:2px solid #2C3E2D;background:#fff;color:#2C3E2D;font-weight:800;cursor:pointer}
 @media (max-width:559px){#cm-box{right:.5rem;left:.5rem;width:auto;bottom:.5rem;max-height:70vh;max-height:70dvh}.cm-t{min-height:46px}}
 @media print{#cm-apri,#cm-box{display:none!important}}
+
+/* ── Home della Matematica: hero con la lavagna (statica, senza animazioni) ── */
+.mh-hero{background:linear-gradient(rgba(237,217,138,.06) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,rgba(237,217,138,.06) 1px,transparent 1px) 0 0/26px 26px,radial-gradient(ellipse 80% 120% at 80% 40%,#3a5a40,transparent 70%),linear-gradient(160deg,#1f3023,var(--bosco,#2C3E2D) 55%,#3D5C3E)}
+.mh-griglia{display:grid;gap:1.6rem;align-items:center}
+@media (min-width:900px){.mh-griglia{grid-template-columns:1.05fr .95fr;gap:2.5rem}}
+.mh-testo .au-sub{max-width:31rem}
+.mh-azioni{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.3rem 0 0}
+.mh-btn{display:inline-flex;align-items:center;gap:.45rem;min-height:48px;padding:0 1.25rem;border-radius:40px;font:800 .9rem var(--fu,sans-serif);text-decoration:none;background:linear-gradient(135deg,var(--oro2,#D4AA4A),var(--oro3,#EDD98A));color:var(--bosco,#2C3E2D);box-shadow:0 4px 18px rgba(184,146,42,.35)}
+.mh-btn.sec{background:rgba(12,20,13,.35);color:#fff;border:1.5px solid rgba(255,255,255,.45);box-shadow:none}
+.mh-btn:hover{filter:brightness(1.06)}
+.mh-btn.sec:hover{border-color:#fff;background:rgba(255,255,255,.1)}
+.mh-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.mh-strada{margin:1rem 0 0;max-width:24rem}
+.mh-strada p{margin:0 0 .35rem;font:700 .85rem var(--fu,sans-serif);color:var(--oro3,#EDD98A)}
+.mh-barra{height:8px;border-radius:8px;background:rgba(255,255,255,.15);overflow:hidden}
+.mh-barra span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--oro2,#D4AA4A),var(--oro3,#EDD98A));border-radius:8px}
+.mh-dati{display:flex;flex-wrap:wrap;gap:.45rem;list-style:none;padding:0;margin:1.2rem 0 0}
+.mh-dati li{font:600 .78rem var(--fu,sans-serif);letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.82);background:rgba(255,255,255,.07);border:1px solid rgba(237,217,138,.25);border-radius:40px;padding:.35rem .8rem}
+.mh-dati b{font:800 1rem var(--fu,sans-serif);color:var(--oro3,#EDD98A);margin-right:.2rem;letter-spacing:0}
+.mh-lavagna{position:relative;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.07),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(255,255,255,.05),transparent 55%),#18261c;border:9px solid #7a5a26;border-radius:10px;box-shadow:inset 0 0 0 2px #5e4419,0 14px 34px rgba(0,0,0,.4);padding:1.1rem 1.2rem 1rem;transform:rotate(-1.2deg);color:#f3efe2;max-width:32rem}
+.mh-gessi{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.85rem 1.2rem;padding-right:4.6rem}
+.mh-gessi li{font-feature-settings:'lnum';font:italic 500 clamp(1.05rem,3.9vw,1.4rem)/1.2 var(--fd,serif);text-shadow:0 0 6px rgba(255,255,255,.25);white-space:nowrap}
+.mh-gessi li:nth-child(2n){color:var(--oro3,#EDD98A)}
+.mh-gessi small{display:block;font:700 .62rem var(--fu,sans-serif);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:rgba(243,239,226,.55);margin-bottom:.1rem;text-shadow:none}
+.mh-gessi .mh-largo{grid-column:1/-1;color:#fff}
+.mh-per{text-decoration:overline}
+.mh-pizza{position:absolute;top:.9rem;right:.9rem;width:4.4rem;height:4.4rem}
+.mh-p-bordo{fill:none;stroke:#e9d9a8;stroke-width:2.5;opacity:.85}
+.mh-p-fetta{fill:var(--oro2,#D4AA4A);opacity:.85}
+.mh-p-tagli line{stroke:#f3efe2;stroke-width:1.4;opacity:.7}
+.mh-firma{margin:.9rem 0 0;text-align:right;font:italic .95rem var(--fd,serif);color:rgba(243,239,226,.7)}
+.mh-firma b{color:var(--oro3,#EDD98A);font-style:normal}
+@media (max-width:899px){.mh-lavagna{transform:rotate(-.8deg);margin:0 .2rem}}
+@media (max-width:420px){.mh-gessi{padding-right:0;gap:.7rem .9rem}.mh-pizza{top:auto;bottom:1rem;left:1.1rem;right:auto;width:2.6rem;height:2.6rem}.mh-gessi li:nth-child(5){display:none}.mh-firma{min-height:2.6rem;display:flex;align-items:center;justify-content:flex-end;gap:.3rem}}
+.mt-form{margin-top:1.4rem}
+.mt-ripasso:not(:empty){margin-top:1.2rem}

@@ -22,18 +22,62 @@
 <script src="nav-header.min.js"></script>
 <nav class="nav-riserva" aria-label="Collegamenti essenziali"><a href="./">Home</a> · <a href="ammissione.html">Come iscriversi</a> · <a href="genitori.html">Per i Genitori</a> · <a href="in-2-minuti.html">Domande frequenti</a> · <a href="contatti.html">Contatti</a></nav>
 <main id="main">
-  <section class="au-hero fz-hero">
+  <section class="au-hero fz-hero mh-hero">
+    <div class="w mh-griglia">
+      <div class="mh-testo">
+        <p class="lbl">Aula · Matematica</p>
+        <h1>La matematica <em>del primo anno</em></h1>
+        <p class="au-sub">Undici tappe, dai numeri primi ai prodotti notevoli. In ognuna si scopre giocando, si impara il metodo passo passo e ci si allena con la correzione. Non serve registrarsi.</p>
+        <div class="mh-azioni">
+          <a class="mh-btn" id="mh-via" href="aula/matematica/mcd-mcm.html">Inizia dalla tappa 1 <span aria-hidden="true">→</span></a>
+          <a class="mh-btn sec" href="aula/matematica/formulario.html"><span aria-hidden="true">📘</span> Il formulario</a>
+        </div>
+        <div class="mh-strada" id="mh-strada" hidden>
+          <p id="mh-strada-txt"></p>
+          <div class="mh-barra" aria-hidden="true"><span id="mh-barra"></span></div>
+        </div>
+        <ul class="mh-dati">
+          <li><b>11</b> tappe</li>
+          <li><b>3</b> blocchi</li>
+          <li><b>0</b> registrazioni</li>
+        </ul>
+        <p class="fz-vai"><a href="aula/">← Torna all'Aula</a></p>
+      </div>
+      <div class="mh-lavagna" aria-hidden="true">
+        <svg class="mh-pizza" viewBox="-50 -50 100 100" focusable="false">
+          <circle r="44" class="mh-p-bordo"/>
+          <path class="mh-p-fetta" d="M0 0 L0 -40 A40 40 0 0 1 28.28 -28.28 Z"/>
+          <path class="mh-p-fetta" d="M0 0 L28.28 -28.28 A40 40 0 0 1 40 0 Z"/>
+          <path class="mh-p-fetta" d="M0 0 L40 0 A40 40 0 0 1 28.28 28.28 Z"/>
+          <g class="mh-p-tagli"><line x1="0" y1="-40" x2="0" y2="40"/><line x1="-40" y1="0" x2="40" y2="0"/><line x1="-28.28" y1="-28.28" x2="28.28" y2="28.28"/><line x1="-28.28" y1="28.28" x2="28.28" y2="-28.28"/></g>
+        </svg>
+        <ul class="mh-gessi">
+          <li><small>MCD e mcm</small>MCD(12, 18) = 6</li>
+          <li><small>frazioni</small>½ + ⅓ = ⅚</li>
+          <li><small>periodici</small>0,<span class="mh-per">3</span> = ⅓</li>
+          <li><small>ordine</small>2 + 3 · 4 = 14</li>
+          <li><small>monomi</small>3a + 2a = 5a</li>
+          <li class="mh-largo"><small>prodotti notevoli</small>(a + b)² = a² + 2ab + b²</li>
+        </ul>
+        <p class="mh-firma">… e la pizza? <b>3/8</b></p>
+      </div>
+    </div>
+  </section>
+
+
+
+  <section class="au-sez au-doc" aria-labelledby="t-tappe">
     <div class="w">
-      <p class="lbl">Aula · Matematica</p>
-      <h1>La matematica <em>del primo anno</em></h1>
-      <p class="au-sub">Un percorso a tappe: dai numeri primi alle frazioni, dai decimali alle espressioni, fino a monomi e polinomi. In ogni tappa si scopre giocando, si impara il metodo passo passo e ci si allena con la correzione. Non serve registrarsi.</p>
-      <p class="fz-vai"><a href="aula/">← Torna all'Aula</a></p>
+      <h2 class="au-tit" id="t-tappe">Le tappe</h2>
+      <p class="au-nota">Le tappe si possono fare in ordine o saltando dove serve. Il segno ✓ resta solo su questo dispositivo: il sito non sa chi sei e non salva niente altrove. Se ti serve la calcolatrice, la accendi dal pulsante «Aa Leggi a modo tuo».</p>
+      <div id="mt-mappa" class="mt-mappa"></div>
+      <a class="au-card mt-form" href="aula/matematica/formulario.html"><span class="au-ico" aria-hidden="true">📘</span><h3>Il formulario</h3><p>Tutte le regole del percorso con un esempio, la tavola pitagorica e le tabelle. Si ascolta, anche le formule, e si stampa il proprio.</p><span class="au-vai">Apri il formulario</span></a>
+      <div id="mt-ripasso" class="mt-ripasso"></div>
     </div>
   </section>
 
   <section class="au-sez" aria-labelledby="t-come">
     <div class="w">
-      <div id="mt-ripasso"></div>
       <h2 class="au-tit" id="t-come">Come è fatta ogni tappa</h2>
       <ol class="mt-come">
         <li><b>⚡ Domanda lampo</b><span>Una domanda per partire: prova a rispondere d'istinto.</span></li>
@@ -43,15 +87,6 @@
         <li><b>🎯 Missione</b><span>Problemi veri, di cucina e di sala. Alla fine la tappa è fatta.</span></li>
         <li><b>🔊 Ascolta</b><span>Accanto a esercizi, passaggi e regole: la voce legge anche le espressioni e colora le parole mentre legge.</span></li>
       </ol>
-    </div>
-  </section>
-
-  <section class="au-sez au-doc" aria-labelledby="t-tappe">
-    <div class="w">
-      <h2 class="au-tit" id="t-tappe">Le tappe</h2>
-      <p class="au-nota">Le tappe si possono fare in ordine o saltando dove serve. Il segno ✓ resta solo su questo dispositivo: il sito non sa chi sei e non salva niente altrove. Se ti serve la calcolatrice, la accendi dal pulsante «Aa Leggi a modo tuo».</p>
-      <a class="au-card mt-form" href="aula/matematica/formulario.html"><span class="au-ico" aria-hidden="true">📘</span><h3>Il formulario</h3><p>Tutte le regole del percorso con un esempio, la tavola pitagorica e le tabelle. Si ascolta, anche le formule, e si stampa il proprio.</p><span class="au-vai">Apri il formulario</span></a>
-      <div id="mt-mappa" class="mt-mappa"></div>
     </div>
   </section>
 
@@ -68,7 +103,19 @@
 <script src="aula/matematica/percorso.js"></script>
 <script>
   PERCORSO.mappa(document.getElementById('mt-mappa'));
-  if (window.RIPASSO) RIPASSO.elenco(document.getElementById('mt-ripasso'));
+  (function () {
+    // Nel riquadro in alto: «Inizia» diventa «Continua» con la prima tappa non ancora fatta su questo dispositivo
+    var pronte = PERCORSO.TAPPE.filter(function (t) { return t.url; });
+    var fatte = pronte.filter(function (t) { return PERCORSO.fatta(t.id); });
+    if (!fatte.length) return;
+    var via = document.getElementById('mh-via'), dopo = pronte.filter(function (t) { return !PERCORSO.fatta(t.id); })[0];
+    if (dopo) { via.href = dopo.url; via.firstChild.nodeValue = 'Continua: ' + dopo.t + ' '; }
+    else { via.href = 'aula/matematica/#t-tappe'; via.firstChild.nodeValue = 'Tutte fatte: ripassa una tappa '; }
+    document.getElementById('mh-strada-txt').textContent = 'Su questo dispositivo hai fatto ' + fatte.length + (fatte.length === 1 ? ' tappa' : ' tappe') + ' su ' + PERCORSO.TAPPE.length + '.';
+    document.getElementById('mh-barra').style.width = Math.round(100 * fatte.length / PERCORSO.TAPPE.length) + '%';
+    document.getElementById('mh-strada').hidden = false;
+  })();
+  if (window.RIPASSO) RIPASSO.elenco(document.getElementById('mt-ripasso'), 'mate-');
 </script>
 </body>
 </html>

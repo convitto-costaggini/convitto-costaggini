@@ -64,9 +64,9 @@ const KB=[
    r:'Tutta la modulistica per l\'accoglienza convittori e convittrici è raccolta in un\'unica pagina: autorizzazioni del genitore/tutore, Patto di Corresponsabilità, scheda informativa del convittore/trice, scheda informativa sanitaria e richiesta di rientro domenicale. Alcuni moduli si compilano e inviano online, altri si compilano e stampano per la firma.<br><br>📋 <a href="accoglienza.html">Accoglienza & Modulistica →</a>'},
   // ── RETTE E COSTI ──
   {k:['retta','costo','quanto costa','quanto si paga','quanto paga','tariffa','prezzo','euro','pagamento',
-      'isee','agevolazion','riduzion','sconto','esonero','borsa di studio','rata','rate','rate da pagare',
+      'isee','agevolazion','riduzion','sconto','sconti','reddito','esonero','borsa di studio','rata','rate','rate da pagare',
       'quante rate','importi delle rate','quota iscrizione'],
-   r:'La retta è deliberata ogni anno dal Consiglio d\'Istituto, con un importo fisso uguale per tutte le famiglie (non è prevista una riduzione legata all\'ISEE). La retta intera confermata per l\'A.S. 2026/27 è di <strong>1.600€ annui</strong>, comprensiva di vitto completo, alloggio, studio guidato, attività e trasporto Convitto-scuola.<br><br>💶 <a href="ammissione.html#tariffe">Tariffe complete →</a><br>✉️ Per un preventivo: <a href="contatti.html">Contattaci →</a>'},
+   r:'La retta è deliberata ogni anno dal Consiglio d\'Istituto, con un importo fisso uguale per tutte le famiglie: non è prevista alcuna riduzione o sconto legato al reddito o all\'ISEE. La retta intera confermata per l\'A.S. 2026/27 è di <strong>1.600€ annui</strong>, comprensiva di vitto completo, alloggio, studio guidato, attività e trasporto Convitto-scuola.<br><br>💶 <a href="ammissione.html#tariffe">Tariffe complete →</a><br>✉️ Per un preventivo: <a href="contatti.html">Contattaci →</a>'},
   {k:['sveglia','giornata tipo','cosa si fa','routine','programma della giornata',
       'alzarsi','luci spente','luce','orari'],
    r:'<strong>La giornata tipo al Convitto:</strong><br>🌅 06:30 Sveglia · 07:00 Colazione (prodotti km zero)<br>🚌 07:40 Trasporto alla scuola<br>📚 08:00–14:00 Lezioni IPSSEOA<br>🍝 14:00 Pranzo<br>🏃 15:00–15:30 Tempo libero<br>📖 15:30–17:15 Studio guidato<br>🍪 17:15 Merenda<br>⚽ 17:30–19:15 Libera uscita / sport / Lab Musicale<br>🍽️ 19:15 Cena<br>🎲 20:30–22:00 Tempo libero serale<br>🌙 22:30 Luci spente<br><br>📅 <a href="giornata-tipo.html">Leggi la giornata completa →</a>'},
@@ -80,7 +80,7 @@ const KB=[
       'senza glutine','senza lattosio','arachidi','diabete','religiosa','etica','halal'],
    r:'Il Convitto gestisce allergie, intolleranze e diete particolari — anche per esigenze culturali o religiose — con <strong>menù dedicati</strong>, senza che il ragazzo debba chiedere due volte. Va segnalato al momento dell\'iscrizione.<br><br>📋 <a href="ammissione.html#moduli">Modulo allergie →</a>'},
   // ── CAMERE E STRUTTURA ──
-  {k:['camera','camere','stanza','letto','bagno','dormitor','alloggio','posto letto','struttura',
+  {k:['camera','camere','stanza','stanze','letto','bagno','dormitor','alloggio','posto letto','struttura',
       'dove si dorme','dormono','tripla','doppia','doppie','singole','piano','arredat'],
    r:'Camere principalmente <strong>triple con bagno privato</strong>, su 5 piani (3 maschili, 2 femminili). Ogni stanza ha letti, armadi e scrivanie personali. I ragazzi riordinano la camera ogni mattina prima di andare a scuola.<br><br>🔭 <a href="tour-virtuale.html">Visita gli spazi a 360° →</a>'},
   // ── WIFI E SMARTPHONE ──
@@ -88,12 +88,12 @@ const KB=[
       'computer','navigar','essere online','streaming','social'],
    r:'<strong>Wi-Fi</strong> disponibile in tutte le aree comuni. Lo smartphone è libero nelle ore di tempo libero (17:15–22:30). Durante lo studio guidato e le ore notturne si applicano le regole del Regolamento.'},
   // ── EDUCATORI ──
-  {k:['educatori','educator','chi sono','personale','staff','chi segue','adulti',
+  {k:['educatori','educator','chi sono','personale','staff','chi segue','chi si occupa','adulti',
       'chi controlla','chi vigila','chi lavora','contratto','ccnl','profilo professionale',
       'sono qualificati','figure educative','h24'],
    r:'Gli educatori del Convitto sono <strong>personale educativo di ruolo</strong>, selezionati per concorso pubblico MIUR e tutelati dal CCNL Istruzione e Ricerca (artt. 127–129). Non sono sorveglianti — hanno competenze psicopedagogiche e lavorano in coordinamento con i docenti. Presenti <strong>H24</strong>, inclusa la notte.<br><br>👥 <a href="educatori.html">Conosci il team →</a>'},
   // ── DIRIGENTE SCOLASTICO ──
-  {k:['dirigente','dirigente scolastico','preside','chi dirige','chi è il dirigente',
+  {k:['dirigente','dirigente scolastico','preside','chi dirige il convitto','chi è il dirigente',
       'chi è il preside','chi comanda','chi guida il convitto','maddalena cioci','cioci',
       'avvocato','reggenza','in reggenza','responsabile legale'],
    r:'La Dirigente Scolastica è l\'<strong>Avv. Maddalena Cioci</strong>, Dirigente titolare dell\'Istituto Comprensivo "IC Sora 2" di Sora, che guida l\'IPSSEOA "Costaggini" e il Convitto <strong>in reggenza</strong>.<br><br>🏛️ <a href="organizzazione.html">Organizzazione e organigramma →</a><br>📞 <a href="contatti.html">Contatti →</a>'},
@@ -114,7 +114,7 @@ const KB=[
       'mediazione','se litigano','convivenza'],
    r:'L\'educatore interviene subito per mediare. Se il problema persiste, il Collaboratore del Dirigente valuta uno <strong>spostamento di camera</strong>. La convivenza è parte del percorso educativo: imparare a gestire i conflitti è uno degli obiettivi espliciti del Convitto.'},
   // ── BULLISMO ──
-  {k:['bullismo','cyberbullismo','cyber bullismo','prevaricazione','viene preso in giro',
+  {k:['bullismo','cyberbullismo','cyber bullismo','prevaricazione','prepotenza','prepotenze','viene preso in giro',
       'viene bullizzato','bullizzata','molestie','insulti','minacce online','prendono in giro',
       'esclusione','violenza','sopraffazion','sicurezza','ambiente sicuro','protezione',
       'segnalare bullismo','cosa fate contro il bullismo'],
@@ -180,7 +180,7 @@ const KB=[
   // ── CONTATTI ──
   {k:['telefono','email','contatto','contatti','scrivere','segreteria','risponde',
       'numero','chiamare','mail','pec','indirizzo email','come contatto','parlare con qualcuno',
-      'orari segreteria','orario segreteria','apertura segreteria','quando apre la segreteria'],
+      'apertura','orari segreteria','orario segreteria','apertura segreteria','quando apre la segreteria'],
    r:'Puoi contattarci tramite:<br>📧 <a href="mailto:convitto@alberghierorieti.it">convitto@alberghierorieti.it</a><br>📋 <a href="contatti.html">Modulo di contatto →</a><br><br>La segreteria risponde entro 24-48 ore nei giorni scolastici. Per gli orari esatti dello sportello: <a href="contatti.html#orari">Orari dello sportello →</a><br><br>Gli uffici amministrativi dell\'Istituto (Didattica, Personale, Protocollo, Contabilità) ricevono presso la Sede Centrale, Via dei Salici 62: <a href="contatti.html#segreteria">Orari della segreteria dell\'Istituto →</a>'},
   // ── CORREDO ──
   {k:['corredo','cosa portare','cosa devo portare','lista','valigia','biancheria',
@@ -240,7 +240,7 @@ const KB=[
    r:'Il Convitto "Costaggini" è una struttura <strong>pubblica statale</strong> (MIUR), non un collegio privato. Le rette hanno un importo fisso, deliberato ogni anno dal Consiglio d\'Istituto. Offre lo stesso livello di cura educativa dei collegi privati — ma con una vocazione pubblica e inclusiva.'},
   // ── TRASPORTO ──
   {k:['trasporto','pullman','bus','navetta','come vanno a scuola','accompagnati',
-      'mezzi','ci accompagnano','7:40','come raggiungono la scuola'],
+      'mezzi','con un mezzo','che mezzo','ci accompagnano','7:40','come raggiungono la scuola'],
    r:'Il Convitto dispone di <strong>mezzi propri</strong> che accompagnano i ragazzi all\'IPSSEOA ogni mattina (ore 7:40). Un educatore è sempre presente sul mezzo.'},
   // ── AUTONOMIA DEL RAGAZZO ──
   {k:['autonomia','diventerà autonomo','impara ad arrangiarsi','crescerà',
@@ -408,9 +408,10 @@ function caricaPagineIndexChat(){
 function escHtmlChat(s){
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+const STOPWORDS_PAGINE={"il":1,"lo":1,"la":1,"i":1,"gli":1,"le":1,"un":1,"uno":1,"una":1,"di":1,"da":1,"in":1,"con":1,"su":1,"per":1,"tra":1,"fra":1,"a":1,"e":1,"ed":1,"o":1,"ma":1,"se":1,"che":1,"chi":1,"cosa":1,"cos":1,"come":1,"quando":1,"quale":1,"quali":1,"quanto":1,"quanti":1,"quanta":1,"quante":1,"sono":1,"sia":1,"mi":1,"ti":1,"si":1,"ci":1,"vi":1,"non":1,"ha":1,"ho":1,"hai":1,"hanno":1,"del":1,"dello":1,"della":1,"dei":1,"degli":1,"delle":1,"al":1,"allo":1,"alla":1,"ai":1,"agli":1,"alle":1,"nel":1,"nello":1,"nella":1,"negli":1,"nelle":1,"dal":1,"dallo":1,"dalla":1,"dagli":1,"dalle":1,"sul":1,"sullo":1,"sulla":1,"sugli":1,"sulle":1,"col":1,"coi":1,"va":1,"fa":1,"fai":1,"faccio":1,"posso":1,"puoi":1,"puo":1,"vorrei":1,"voglio":1,"devo":1,"deve":1,"dove":1,"convitto":1};
 function cercaPaginaFallback(q){
   if(!PAGINE_INDEX_CHAT||!PAGINE_INDEX_CHAT.length) return null;
-  const tokens=normalize(q).split(' ').filter(t=>t.length>2);
+  const tokens=normalize(q).split(' ').filter(t=>t.length>2&&!STOPWORDS_PAGINE[t]);
   if(!tokens.length) return null;
   let best=null,bestScore=0;
   for(const pag of PAGINE_INDEX_CHAT){

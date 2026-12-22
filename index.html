@@ -66,6 +66,7 @@
     <div class="hbd w">
       <p class="hchip" aria-hidden="true">Eccellenza &amp; Tradizione · Rieti</p>
       <a href="openday.html#date-openday" data-openday-chip class="odp-chip"><span class="odp-chip-ico" aria-hidden="true">📅</span><span><span class="odp-chip-lbl">Open Day · iscrizioni 2027/28</span><span class="odp-chip-txt">Primo appuntamento: sabato 28 novembre, ore 9–13</span></span><span class="odp-chip-vai">Tutte le date →</span></a>
+      <button type="button" id="natale-apri" class="natale-link" aria-haspopup="dialog" aria-controls="natale-overlay"><span aria-hidden="true">✦</span> Gli auguri di Natale della Dirigente</button>
       <h1 id="h1">Dove la vita di collegio diventa <em>arte dell'ospitalità</em></h1>
       <p class="hdesc">Il Convitto "Costaggini" di Rieti: un ambiente residenziale sicuro, stimolante e integrato con la didattica professionale dell'Istituto Alberghiero.</p>
       <div class="hbtns">
@@ -695,6 +696,75 @@ caricaNotizieHome();
 })();
 </script>
 <!-- ══════════ END-MODALE-DS ══════════ -->
+
+<!-- ══════════ AUGURI DI NATALE DELLA DIRIGENTE (a.s. 2026/27) ══════════
+     Si apre solo al clic. Il collegamento nell'hero si nasconde da solo dal 7 gennaio 2027.
+     Per rimuovere: cancellare il pulsante #natale-apri e questo blocco fino a END-AUGURI-NATALE. -->
+<div id="natale-overlay" role="dialog" aria-modal="true" aria-labelledby="natale-titolo">
+  <div class="nt-box">
+    <div class="nt-testa">
+      <button type="button" id="natale-x" aria-label="Chiudi la lettera">✕</button>
+      <p class="nt-fregio" aria-hidden="true">✦ ✦ ✦</p>
+      <h2 id="natale-titolo">Buon Natale e sereno Anno Nuovo</h2>
+      <p class="nt-sotto">La lettera di auguri della Dirigente Scolastica · IPSSEOA “Costaggini” di Rieti</p>
+    </div>
+    <div class="nt-corpo" tabindex="0">
+      <p class="nt-dest">Alle studentesse e agli studenti,<br>alle famiglie,<br>al personale docente, educativo e ATA,<br>al DSGA</p>
+      <p>in occasione dell’imminente pausa natalizia, desidero rivolgere a tutta la comunità scolastica e convittuale dell’Istituto “Costaggini” il mio più sincero e affettuoso augurio di serene festività.</p>
+      <p>Questo primo tratto dell’anno scolastico ci ha visti impegnati con passione in aula, nei laboratori e nelle numerose attività che caratterizzano l'identità del nostro Istituto, confermando il valore dell’accoglienza, della professionalità e dello spirito di squadra.</p>
+      <p>Ringrazio sentitamente i docenti, gli educatori, il personale amministrativo e tecnico per la competenza e la disponibilità quotidiana, le famiglie per la costante fiducia e tutti voi, ragazze e ragazzi, che siete il cuore pulsante della nostra scuola.</p>
+      <p>Il Natale, d’altronde, ci invita a rallentare il passo e a custodire ciò che davvero conta: la luce che si accende negli sguardi quando ci si sente accolti, il calore di una tavola condivisa, la bellezza del dono gratuito che trasforma la fatica quotidiana in futuro. In una scuola che educa all’arte dell’ospitalità e della cura dell’altro, questo tempo di festa diventa il riflesso più autentico della nostra missione: imparare a far sentire ogni persona a casa.</p>
+      <p>In questo spirito di condivisione, desidero riportare le parole rivolte alle scuole dal Ministro dell'Istruzione e del Merito, Prof. Giuseppe Valditara, in occasione delle festività natalizie (Nota prot. n. 6293 del 7 dicembre 2026 e lettera di auguri prot. n. 303092 del 16 dicembre 2026):</p>
+      <blockquote>
+      <p>“Si avvicina il Natale, una festa che in Italia ha un significato profondo, connaturato alla nostra storia, alla nostra civiltà e alla nostra cultura. Il Natale è da sempre collegato all'idea di speranza, rinascita, pace, amore, bontà, dono e rispetto.</p>
+      <p>È importante, dunque, approfondire e comprendere il significato originario e autentico di questa ricorrenza, cosa rappresenta e i motivi per cui si celebra. La festività costituisce anche l'occasione per conoscere il senso delle tradizioni natalizie, dal presepe all'albero: quando nascono, cosa significano e quali valori esprimono.</p>
+      <p>La conoscenza del significato profondo del Natale e delle tradizioni che lo accompagnano rappresenta un'opportunità di autentica integrazione per i tanti studenti che provengono da diversi contesti culturali. È con questo invito, rivolto a tutta la comunità scolastica, che porgo i miei più sentiti auguri di serene festività natalizie.”</p>
+      </blockquote>
+      <p>Si ricorda che le attività didattiche saranno sospese da mercoledì 23 dicembre 2026 a mercoledì 6 gennaio 2027 compresi, e riprenderanno regolarmente giovedì 7 gennaio 2027.</p>
+      <p>Con l’augurio che questi giorni di festa portino pace, gioia e meritato riposo nelle vostre case, rinnovo a ciascuno di voi e ai vostri cari i migliori voti augurali di Buon Natale e di un sereno e proficuo Anno Nuovo.</p>
+      <p>Cordiali saluti,</p>
+      <p class="nt-firma">Il Dirigente Scolastico<br><strong>Avv. Maddalena Cioci</strong></p>
+      <button type="button" class="nt-chiudi" id="natale-chiudi">Chiudi la lettera</button>
+    </div>
+  </div>
+</div>
+<style>.natale-link{display:inline-flex;align-items:center;gap:.5rem;margin:-.6rem 0 1.1rem;min-height:40px;padding:.4rem 1rem;border-radius:40px;border:1px solid var(--oro2);background:rgba(12,20,13,.62);color:var(--oro3);font-family:var(--fu);font-size:.8rem;font-weight:700;letter-spacing:.03em;cursor:pointer}.natale-link:hover{background:rgba(12,20,13,.85)}.natale-link[hidden]{display:none}
+#natale-overlay{display:none;position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;padding:1rem;background:rgba(12,20,13,.78);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.nt-box{position:relative;width:100%;max-width:660px;max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem);overflow-y:auto;overscroll-behavior:contain;background:#fffdf8;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.45);animation:ntIn .25s ease both}
+.nt-testa{background:linear-gradient(135deg,var(--bosco),#1a3a1b);padding:2rem 1.75rem 1.4rem;text-align:center;border-bottom:3px solid var(--oro2)}
+.nt-testa .nt-fregio{color:var(--oro3);letter-spacing:.6em;font-size:.9rem;margin:0 0 .5rem}
+.nt-testa h2{font-family:var(--fd);font-weight:300;font-size:clamp(1.6rem,5vw,2.1rem);color:#fff;margin:0 0 .35rem;line-height:1.2}
+.nt-testa .nt-sotto{font-family:var(--fu);font-size:.76rem;color:rgba(245,240,232,.85);margin:0}
+#natale-x{position:absolute;top:.6rem;right:.6rem;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.55);color:#fff;font-size:1.2rem;line-height:1;cursor:pointer}
+.nt-corpo{padding:1.75rem 1.85rem 1.75rem}
+.nt-corpo p{font-family:var(--fu);font-size:.9rem;color:#374151;line-height:1.75;margin:0 0 1rem}
+.nt-corpo .nt-dest{font-family:var(--fd);font-style:italic;font-size:1.08rem;line-height:1.5;color:var(--bosco)}
+.nt-corpo blockquote{margin:0 0 1rem;padding:1rem 1.1rem .1rem;border-left:3px solid var(--oro2);background:var(--av);border-radius:0 10px 10px 0}
+.nt-corpo .nt-firma{font-family:var(--fd);font-size:1.02rem;text-align:right;color:var(--bosco);line-height:1.5}
+.nt-chiudi{display:block;margin:1.5rem auto 0;min-height:44px;padding:.7rem 2rem;border:0;border-radius:40px;background:linear-gradient(135deg,var(--oro2),var(--oro3));color:var(--bosco);font-family:var(--fu);font-size:.78rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;cursor:pointer}
+@media (max-width:480px){.nt-corpo{padding:1.4rem 1.25rem}}
+@keyframes ntIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.nt-box{animation:none}}</style>
+<script>
+(function(){
+  var apri=document.getElementById('natale-apri'), o=document.getElementById('natale-overlay');
+  if(!apri||!o) return;
+  if(new Date() >= new Date(2027,0,7)){ apri.hidden=true; return; }
+  document.body.appendChild(o);
+  var x=document.getElementById('natale-x'), fine=document.getElementById('natale-chiudi');
+  function chiudi(){ o.style.display='none'; document.body.style.overflow=''; apri.focus(); }
+  apri.addEventListener('click',function(){ o.style.display='flex'; document.body.style.overflow='hidden'; o.firstElementChild.scrollTop=0; x.focus(); });
+  x.addEventListener('click',chiudi); fine.addEventListener('click',chiudi);
+  o.addEventListener('click',function(e){ if(e.target===o) chiudi(); });
+  o.addEventListener('keydown',function(e){
+    if(e.key==='Escape') chiudi();
+    if(e.key==='Tab'){
+      if(e.shiftKey && document.activeElement===x){ e.preventDefault(); fine.focus(); }
+      else if(!e.shiftKey && document.activeElement===fine){ e.preventDefault(); x.focus(); }
+    }
+  });
+})();
+</script>
+<!-- ══════════ END-AUGURI-NATALE ══════════ -->
 
 </body>
 </html>

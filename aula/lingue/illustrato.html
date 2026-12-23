@@ -104,10 +104,12 @@
   function disegnaControlli() {
     document.getElementById('il-scene').innerHTML = S.map(function (x) { return '<button type="button" class="lg-chip" data-sc="' + x.id + '" aria-pressed="' + (x.id === scena) + '">' + ICONE[x.id] + ' ' + esc(x.titolo) + '</button>'; }).join('');
   }
+  /* le scritte dentro il disegno entrano nel nome dell'oggetto (accessibilità: il nome contiene il testo visibile) */
+  function scritte(o) { var t = (o.svg.match(/<text[^>]*>[^<]*/g) || []).map(function (x) { return x.replace(/<text[^>]*>/, ''); }).join(' '); return t ? ': ' + esc(t) : ''; }
   function disegnaScena() {
     var s = sc();
-    box.innerHTML = '<svg viewBox="0 0 800 500" role="img" aria-label="' + esc(s.titolo + ': ' + s.sot) + '"><g aria-hidden="true">' + s.sfondo + '</g>' +
-      s.oggetti.map(function (o) { return '<g class="og" data-k="' + esc(o.k) + '" tabindex="0" role="button" aria-label="' + esc(o.k) + '">' + o.svg + '</g>'; }).join('') + '<g id="il-et"></g></svg>';
+    box.innerHTML = '<svg viewBox="0 0 800 500" role="group" aria-label="' + esc(s.titolo + ': ' + s.sot) + '"><g aria-hidden="true">' + s.sfondo + '</g>' +
+      s.oggetti.map(function (o) { return '<g class="og" data-k="' + esc(o.k) + '" tabindex="0" role="button" aria-label="' + esc(o.k) + scritte(o) + '">' + o.svg + '</g>'; }).join('') + '<g id="il-et"></g></svg>';
     etichette();
   }
   /* etichette: una per oggetto, nel punto centrale, nella lingua scelta */

@@ -32,7 +32,7 @@
   .dl-r.cam .dl-av{background:var(--bosco);border-color:var(--bosco)}
   .dl-b{max-width:82%;background:#fff;border:1px solid var(--av3);border-radius:16px 16px 16px 4px;padding:.7rem .9rem;box-shadow:var(--sh-sm);transition:box-shadow .2s,transform .2s}
   .dl-r.cam .dl-b{background:#eef3ee;border-color:#cfdccf;border-radius:16px 16px 4px 16px}
-  .dl-chi{font:800 .56rem var(--fu);letter-spacing:.12em;text-transform:uppercase;color:var(--oro);margin-bottom:.2rem}
+  .dl-chi{font:800 .56rem var(--fu);letter-spacing:.12em;text-transform:uppercase;color:var(--oro-txt,#745807);margin-bottom:.2rem}
   .dl-t{display:flex;gap:.5rem;align-items:flex-start}
   .dl-t span{flex:1;font-size:.96rem;line-height:1.45;color:var(--txt)}
   .dl-t .lg-play{width:32px;height:32px;font-size:.8rem}
@@ -102,7 +102,7 @@
       var staff = r[0] === 'S', ruolo = staff ? s.staff : s.altro, t = r[2][lingua], nasc = staff && modo === 'staff';
       return '<div class="dl-r' + (staff ? ' cam' : '') + '"><span class="dl-av" aria-hidden="true">' + ruolo.icona + '</span><div class="dl-b' + (nasc ? ' dl-nasc' : '') + '" data-i="' + i + '"' + (window.REVISIONE ? REVISIONE.attr('dl|' + s.id + '|' + i, lingua, t) : '') + '>' +
         '<div class="dl-chi">' + L.esc(ruolo.nome) + '</div><div class="dl-t"><span lang="' + lingua + '">' + L.esc(t) + '</span>' + L.play(t, lingua) + '</div>' +
-        '<div class="dl-it">' + (nasc ? '<b style="display:block;font:800 .58rem var(--fu);letter-spacing:.1em;text-transform:uppercase;color:var(--oro)">Di&#39; in ' + L.lingua(lingua).nome.toLowerCase() + ':</b>' : '') + L.esc(r[1]) + '</div>' +
+        '<div class="dl-it">' + (nasc ? '<b style="display:block;font:800 .58rem var(--fu);letter-spacing:.1em;text-transform:uppercase;color:var(--oro-txt,#745807)">Di&#39; in ' + L.lingua(lingua).nome.toLowerCase() + ':</b>' : '') + L.esc(r[1]) + '</div>' +
         '<button type="button" class="dl-svela" data-svela="' + i + '">Dillo ad alta voce, poi tocca per controllare</button></div></div>';
     }).join('');
   }

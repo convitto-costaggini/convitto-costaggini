@@ -128,7 +128,7 @@ window.LINGUE_SITO = (function () {
   function impostaLingua(c) {
     if (!lingua(c)) return;
     salva('lingua', c);
-    var b = document.getElementById('lg-lin-btn'); if (b) b.innerHTML = '<span aria-hidden="true">🌍</span><b>' + c.toUpperCase() + '</b>';
+    var b = document.getElementById('lg-lin-btn'); if (b) { b.innerHTML = '<span aria-hidden="true">🌍</span><b>' + c.toUpperCase() + '</b>'; b.setAttribute('aria-label', 'Lingua: ' + c.toUpperCase()); }
     document.querySelectorAll('[data-lgl]').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.lgl === c); });
     document.dispatchEvent(new CustomEvent('lingua', { detail: c }));
   }
@@ -156,7 +156,7 @@ window.LINGUE_SITO = (function () {
     '.lg-menu a>span:last-child,.lg-menu button>span:last-child{min-width:0;flex:1;overflow-wrap:anywhere}' +
     '.lg-menu b{display:block;font-size:.88rem;color:var(--bosco)}' +
     '.lg-menu small{display:block;font-size:.74rem;color:var(--txt2);line-height:1.4;margin-top:.1rem}' +
-    '.lg-menu-tit{max-width:900px;margin:0 auto .4rem;font:800 .6rem var(--fu);letter-spacing:.12em;text-transform:uppercase;color:var(--oro)}' +
+    '.lg-menu-tit{max-width:900px;margin:0 auto .4rem;font:800 .6rem var(--fu);letter-spacing:.12em;text-transform:uppercase;color:var(--oro-txt,#745807)}' +
     '@media (max-width:420px){.lg-nav .lg-gb{min-width:0;padding:.4rem .4rem;font-size:.64rem}.lg-nav-in{padding:.45rem .5rem}}' +
     /* sul telefono i pulsanti tondi fissi del sito stanno sul bordo destro: il testo dei menu non ci finisce sotto */
     '@media (max-width:760px){.lg-menu{padding-right:68px}}';
@@ -175,7 +175,7 @@ window.LINGUE_SITO = (function () {
         h += '<button type="button" class="lg-gb" data-gruppo="' + g.id + '" aria-expanded="false" aria-controls="lg-m-' + g.id + '"' + (mio ? ' aria-current="true"' : '') + '><span aria-hidden="true">' + g.ic + '</span>' + g.nome + ' ▾</button>';
       }
     });
-    h += '<button type="button" class="lg-gb lg-lin" id="lg-lin-btn" data-gruppo="lingua" aria-expanded="false" aria-controls="lg-m-lingua" aria-label="Lingua"><span aria-hidden="true">🌍</span><b>' + lin.toUpperCase() + '</b></button></div>';
+    h += '<button type="button" class="lg-gb lg-lin" id="lg-lin-btn" data-gruppo="lingua" aria-expanded="false" aria-controls="lg-m-lingua" aria-label="Lingua: ' + lin.toUpperCase() + '"><span aria-hidden="true">🌍</span><b>' + lin.toUpperCase() + '</b></button></div>';
     GRUPPI.forEach(function (g) {
       if (g.pagine.length < 2) return;
       h += '<div class="lg-menu" id="lg-m-' + g.id + '"><p class="lg-menu-tit">' + g.ic + ' ' + g.nome + '</p><div class="lg-menu-in">' + g.pagine.map(function (p) {

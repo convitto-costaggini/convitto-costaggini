@@ -26,4 +26,24 @@
     if (/(^| )sup-(car|sp|z[123])( |$)/.test(doc.className)) c.checked = true;
   }
   if (document.readyState === 'complete') spunta(); else window.addEventListener('load', function () { setTimeout(spunta, 0); });
+
+  /* i riquadri con formule larghe scorrono di lato: solo quando serve diventano raggiungibili da tastiera */
+  var attesa = 0;
+  function scorrevoli() {
+    attesa = 0;
+    document.querySelectorAll('main *').forEach(function (e) {
+      if (e.scrollWidth <= e.clientWidth && !e.dataset.scorre) return;
+      var o = getComputedStyle(e).overflowX, si = (o === 'auto' || o === 'scroll') && e.scrollWidth > e.clientWidth;
+      if (si && !e.hasAttribute('tabindex')) { e.tabIndex = 0; e.dataset.scorre = '1'; }
+      else if (!si && e.dataset.scorre) { e.removeAttribute('tabindex'); delete e.dataset.scorre; }
+    });
+  }
+  function programma() { clearTimeout(attesa); attesa = setTimeout(scorrevoli, 150); }
+  function osserva() {
+    var m = document.querySelector('main'); if (!m) return;
+    new MutationObserver(programma).observe(m, { childList: true, subtree: true });
+    if (window.ResizeObserver) new ResizeObserver(programma).observe(m); /* cambia larghezza, testo o carattere */
+    programma();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', osserva); else osserva();
 })();

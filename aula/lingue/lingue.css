@@ -26,7 +26,7 @@
 .lg-sez .w{max-width:900px}
 .lg-sez.chiara{background:var(--bco)}
 .lg-h2{font-family:var(--fd);font-weight:400;font-size:clamp(1.4rem,4.5vw,1.9rem);color:var(--bosco);margin:0 0 .3rem;line-height:1.2}
-.lg-h2 em{color:var(--oro)}
+.lg-h2 em{color:var(--oro-txt,#745807)}
 .lg-sot{font-size:.88rem;color:var(--txt2);margin:0 0 1.25rem;line-height:1.65;max-width:680px}
 
 .lg-chips{display:flex;flex-wrap:wrap;gap:.45rem}
@@ -63,7 +63,7 @@
 .ex-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--oro),var(--oro2));transition:width .3s}
 .ex-num{font:800 .66rem var(--fu);letter-spacing:.08em;color:var(--bosco2);white-space:nowrap}
 .ex-card{background:#fff;border:1px solid var(--av3);border-radius:16px;box-shadow:var(--sh-sm);padding:1.4rem 1.2rem}
-.ex-dom{font:800 .62rem var(--fu);letter-spacing:.14em;text-transform:uppercase;color:var(--oro);margin:0 0 .4rem;text-align:center}
+.ex-dom{font:800 .62rem var(--fu);letter-spacing:.14em;text-transform:uppercase;color:var(--oro-txt,#745807);margin:0 0 .4rem;text-align:center}
 .ex-it{font-family:var(--fd);font-size:clamp(1.35rem,5vw,1.7rem);color:var(--bosco);text-align:center;margin:0 0 1.1rem;line-height:1.25}
 .ex-opz{display:grid;gap:.55rem}
 .ex-opz button{font:600 .95rem var(--fu);text-align:left;padding:.85rem 1rem;border-radius:12px;border:1.5px solid var(--av3);background:var(--bco);color:var(--txt);cursor:pointer;min-height:48px}

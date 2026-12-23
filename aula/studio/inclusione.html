@@ -76,12 +76,30 @@
           <option value="studio">La Sala studio (pagina iniziale)</option>
           <option value="lingue">Le lingue: lezioni</option>
           <option value="lingue-home">Le lingue: pagina iniziale</option>
+          <option value="mat">Matematica: il percorso (pagina iniziale)</option>
+          <option value="mat-tappa">Matematica: una tappa</option>
           <option value="demo">La lezione di prova (per vedere l'effetto)</option>
         </select>
         <div id="in-lez-box">
           <label for="in-lez">Link o codice della lezione</label>
           <input type="text" id="in-lez" maxlength="200000" placeholder="Il link della lezione oppure il codice di 6 lettere" autocomplete="off" spellcheck="false"/>
           <p class="st-nota" style="margin:.3rem 0 0">Il link e il codice li trovate in <a href="aula/studio/docente.html#mie">Le mie lezioni</a>.</p>
+        </div>
+        <div id="in-tappa-box" hidden>
+          <label for="in-tappa">Tappa di Matematica</label>
+          <select id="in-tappa">
+            <option value="mcd-mcm">1 · Numeri primi, MCD e mcm</option>
+            <option value="frazioni-cosa">2 · Che cos'è una frazione</option>
+            <option value="frazioni">3 · Operazioni con le frazioni</option>
+            <option value="decimali">4 · I numeri decimali</option>
+            <option value="periodici">5 · Dal decimale alla frazione</option>
+            <option value="ordine">6 · L'ordine delle operazioni</option>
+            <option value="espressioni-frazioni">7 · Espressioni con le frazioni</option>
+            <option value="monomi">8 · Dalle lettere ai monomi</option>
+            <option value="monomi-operazioni">9 · Operazioni con i monomi</option>
+            <option value="polinomi">10 · I polinomi</option>
+            <option value="prodotti-notevoli">11 · I prodotti notevoli</option>
+          </select>
         </div>
       </div>
 
@@ -91,7 +109,13 @@
         <div class="in-prof" id="in-prof" role="radiogroup" aria-label="Livello di supporto"></div>
         <details style="margin-top:.6rem" id="in-pers"><summary>Personalizza i singoli supporti</summary>
           <div id="in-ctrl"></div>
+          <p class="st-nota" style="margin:.6rem 0 0">Testi facili, simboli e calcolatrice per ora ci sono nelle pagine di Matematica; altrove la scelta resta pronta e non cambia nulla.</p>
         </details>
+        <div id="in-cs-box" hidden style="margin-top:.8rem">
+          <label for="in-cs">Simboli scelti con lo studente (facoltativo)</label>
+          <input type="text" id="in-cs" maxlength="300" placeholder="Il link copiato da «I miei simboli»" autocomplete="off" spellcheck="false"/>
+          <p class="st-nota" style="margin:.3rem 0 0">La scelta dei simboli è personale: fatela insieme allo studente in <a href="aula/matematica/simboli.html" target="_blank" rel="noopener">I miei simboli</a> e incollate qui il link. Senza, ogni parola mostra il primo simbolo proposto. Vale solo per le pagine di Matematica.</p>
+        </div>
       </div>
 
       <div class="st-card">
@@ -106,6 +130,7 @@
               <a class="st-btn pieno" id="in-prova" href="#" target="_blank" rel="noopener">👁️ Provalo</a>
             </div>
             <p class="st-nota" id="in-nota" aria-live="polite" style="margin:.6rem 0 0"></p>
+            <p class="st-nota" style="margin:.4rem 0 0">Nel messaggio che accompagna il link non scrivete il motivo né altre informazioni sullo studente: basta il link.</p>
           </div>
         </div>
         <details style="margin-top:1rem"><summary>Computer condiviso? Il link per rimettere tutto come prima</summary>
@@ -118,9 +143,11 @@
         <h2>Le misure e dove trovarle</h2>
         <p class="st-sot">Le misure sono quelle stabilite dalla scuola insieme alla famiglia: l'Aula offre gli strumenti per applicarle senza mettere nessuno in evidenza.</p>
         <ul class="in-misure">
-          <li><b>Sintesi vocale</b><span>Il pulsante 🔊 su ogni scheda; «Voce più lenta» nel pannello; «Leggi quello che ho selezionato» per qualsiasi testo.</span></li>
+          <li><b>Sintesi vocale</b><span>Il pulsante 🔊 su ogni scheda, in Sala studio, Lingue e Matematica, con «Pausa» e «Ferma»; «Voce più lenta» nel pannello; «Tocca un testo e ascoltalo»; «Leggi quello che ho selezionato» per qualsiasi testo. In Matematica la voce legge anche le espressioni.</span></li>
+          <li><b>Testi facili e simboli</b><span>In Matematica, con «Testi facili» le spiegazioni diventano più corte: frasi brevi, un'idea per volta. Con «Simboli accanto alle parole» compare un pittogramma sopra le parole importanti, scelto con lo studente in <a href="aula/matematica/simboli.html">I miei simboli</a>.</span></li>
+          <li><b>Calcolatrice</b><span>In Matematica, con «Calcolatrice in Matematica» compare il pulsante 🧮: lo studente la apre quando gli serve e vede il conto scritto e il risultato, anche con il resto.</span></li>
           <li><b>Carattere e impaginazione</b><span>Carattere ad alta leggibilità, testo più grande, più spazio fra lettere e righe, pagina colorata (crema, azzurro, menta, rosa).</span></li>
-          <li><b>Mappe concettuali</b><span>«Costruisci la mappa» nello studio; la mappa si stampa dalla pagina <a href="aula/studio/archivio.html">Verifica</a>.</span></li>
+          <li><b>Mappe concettuali</b><span>«Costruisci la mappa» nello studio; la mappa si stampa dalla pagina <a href="aula/studio/archivio.html">Verifica</a>. In Matematica ogni tappa ha «La mappa» già pronta, da ascoltare e da stampare.</span></li>
           <li><b>Tempi più lunghi</b><span>«Più tempo» nelle sfide con il cronometro; nella prova stampata si concede il tempo previsto.</span></li>
           <li><b>Verifica adattata</b><span>La versione con più aiuti: meno domande, due sole risposte, parole da inserire già elencate. Sul foglio non c'è nessuna scritta che la distingua.</span></li>
           <li><b>Valutazione</b><span>Le domande sono a risposta chiusa o con parole già date: l'ortografia e la velocità di lettura pesano meno del contenuto.</span></li>
@@ -135,7 +162,7 @@
 <script src="supabase.js"></script>
 <script src="aula/lingue/qrcode.js"></script>
 <script src="aula/lingue/finestra.js"></script>
-<script src="aula/studio/studio.js?v=20261218"></script>
+<script src="aula/studio/studio.js?v=20261223"></script>
 <script src="aula/studio/demo.js?v=20261218"></script>
 <script src="aula/studio/educatori.js?v=20261219"></script>
 <script>
@@ -149,7 +176,7 @@
     '0': 'La pagina si apre come per tutti.',
     '1': 'Carattere ad alta leggibilità, testo un po\' più grande, più spazio, pagina color crema.',
     '2': 'Come il Supporto 1, con testo più grande, meno animazioni, meno distrazioni e più tempo nelle sfide con il cronometro.',
-    '3': 'Come il Supporto 2, con il testo molto grande e la voce più lenta.'
+    '3': 'Come il Supporto 2, con il testo molto grande, i testi facili dove ci sono, «Tocca un testo e ascoltalo» e la voce più lenta.'
   };
   var profilo = '1', stato = S.leggiLista(S.PROFILI['1']);
 
@@ -193,6 +220,8 @@
     if (d === 'lingue') return { u: new URL('/aula/lingue/lezioni.html', ORIGINE) };
     if (d === 'lingue-home') return { u: new URL('/aula/lingue/', ORIGINE) };
     if (d === 'demo') return { u: new URL('/aula/studio/lezione.html?c=DEMO', ORIGINE) };
+    if (d === 'mat') return { u: new URL('/aula/matematica/', ORIGINE), mat: true };
+    if (d === 'mat-tappa') return { u: new URL('/aula/matematica/' + $('in-tappa').value + '.html', ORIGINE), mat: true };
     if (!v) return { errore: 'Incolla il link della lezione o scrivi il suo codice di 6 lettere.' };
     var codice = v.toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (/^[A-Z2-9]{6}$/.test(codice)) return { u: new URL('/aula/studio/lezione.html?c=' + codice, ORIGINE) };
@@ -205,7 +234,7 @@
 
   /* il supporto sta nel frammento (#): non arriva mai al server. Un eventuale #l=... della lezione resta. */
   function conFrammento(u, frag) {
-    var x = new URL(u.href), resto = x.hash.replace(/^#/, '').split('&').filter(function (k) { return k && !/^(p|s)=/.test(k); });
+    var x = new URL(u.href), resto = x.hash.replace(/^#/, '').split('&').filter(function (k) { return k && !/^(p|s|cs)=/.test(k); });
     x.hash = resto.concat(frag).join('&');
     return x.href;
   }
@@ -213,17 +242,24 @@
   function aggiorna() {
     var d = destinazione(), quale = profilo;
     $('in-lez-box').hidden = $('in-dest').value !== 'lezione';
+    $('in-tappa-box').hidden = $('in-dest').value !== 'mat-tappa';
+    $('in-cs-box').hidden = !stato.cs;
     var link = $('in-link'), nota = $('in-nota'), cv = $('in-qr'), prova = $('in-prova');
     if (d.errore) { link.value = ''; nota.textContent = d.errore; cv.style.visibility = 'hidden'; prova.removeAttribute('href'); $('in-ripr').value = ''; return; }
     var lista = S.comporta(stato), frag;
     if (!lista) frag = 'p=0';
     else if (S.PROFILI[profilo] && S.comporta(S.leggiLista(S.PROFILI[profilo])) === lista) frag = 'p=' + profilo;
     else frag = 's=' + lista;
+    /* i simboli scelti con lo studente: solo il codice di cifre, letto da Matematica */
+    var cs = codiceSimboli(), csErr = stato.cs && $('in-cs').value.trim() && !cs;
+    if (cs && stato.cs && d.mat) frag += '&cs=' + cs;
     var url = conFrammento(d.u, frag);
     link.value = url; prova.href = url;
     $('in-ripr').value = conFrammento(d.u, 'p=0');
     if (url.length <= 2200) { cv.style.visibility = ''; E.qr(url, cv, 5); nota.textContent = 'Lo studente apre il link (o inquadra il QR) e trova la pagina già impostata. Nessuna etichetta, nessun dato.'; }
     else { cv.style.visibility = 'hidden'; nota.textContent = 'Questo link contiene tutta la lezione ed è troppo lungo per un QR: mandatelo con un messaggio o dal registro.'; }
+    if (csErr) nota.textContent = 'Il link dei simboli non è valido: copiatelo di nuovo da «I miei simboli». ' + nota.textContent;
+    else if (cs && stato.cs && !d.mat) nota.textContent += ' I simboli scelti si aggiungono solo scegliendo una pagina di Matematica.';
   }
 
   $('in-prof').addEventListener('change', function (e) {
@@ -240,6 +276,9 @@
   });
   $('in-dest').addEventListener('change', aggiorna);
   $('in-lez').addEventListener('input', aggiorna);
+  $('in-tappa').addEventListener('change', aggiorna);
+  $('in-cs').addEventListener('input', aggiorna);
+  function codiceSimboli() { var m = /(?:^|[#&])cs=([0-9]{1,60})(?:&|$)/.exec($('in-cs').value.trim()) || /^([0-9]{10,60})$/.exec($('in-cs').value.trim()); return m ? m[1] : ''; }
   $('in-copia').addEventListener('click', function () {
     var url = $('in-link').value; if (!url) return STUDIO.toast('Prima scegli la pagina');
     (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).catch(function () { $('in-link').select(); document.execCommand('copy'); });

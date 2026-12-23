@@ -7,7 +7,7 @@
    - con il supporto «Tocca un testo e ascoltalo» (sup-vo) legge il paragrafo toccato.
    Usa SOLO le voci installate sul dispositivo (localService): mai le voci «in rete», che manderebbero
    il testo a un servizio esterno. Se manca una voce locale, lo dice e non legge. Il sito non invia e non salva niente.
-   window.VOCE: leggi(el), leggiSelezione(), ferma(), parla(el) → testo parlato (per le prove)
+   window.VOCE: leggi(el), dici(testo, {lang, btn, el, rate, fine}), leggiSelezione(), ferma(), parla(el) → testo parlato (per le prove)
    ════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -270,7 +270,10 @@
     var stessa = vv.filter(function (v) { return (v.lang || '').toLowerCase().replace('_', '-').slice(0, 2) === base; });
     if (!stessa.length) return null;
     var esatta = function (v) { return base === 'it' ? /it-it/i.test(v.lang.replace('_', '-')) : true; };
-    return stessa.filter(function (v) { return v.localService && esatta(v); })[0] || stessa.filter(function (v) { return v.localService; })[0] || null;
+    var locali = stessa.filter(function (v) { return v.localService && esatta(v); });
+    if (!locali.length) locali = stessa.filter(function (v) { return v.localService; });
+    /* tra le voci del dispositivo, quelle che suonano più naturali */
+    return locali.filter(function (v) { return /natural|neural|elsa|alice|federica|hazel|libby|denise|helena/i.test(v.name); })[0] || locali[0] || null;
   }
   function velocita() { return window.AULA_SUPPORTI && AULA_SUPPORTI.velocita ? AULA_SUPPORTI.velocita() : 0.92; }
   var L = null, giro = 0, barra = null;
@@ -280,20 +283,21 @@
     spegni();
     if (L && L.root) L.root.classList.remove('vo-letto');
     if (L && L.btn) etichetta(L.btn, false);
+    if (L && L.va) L.va.classList.remove('va'); /* i pulsanti 🔊 di Lingue e Sala studio */
     L = null; mostraBarra(false);
   }
   function avanti(mio) {
     if (mio !== giro || !L) return;
-    if (L.i >= L.C.length) { ferma(); return; }
+    if (L.i >= L.C.length) { var fine = L.fine; ferma(); if (fine) fine(); return; }
     var c = L.C[L.i], u = new SpeechSynthesisUtterance(c.testo.replace(/\s+/g, ' ').trim());
     u.lang = L.lang === 'it' || /^it/.test(L.lang) ? 'it-IT' : L.lang;
     var v = scegliVoce(L.lang); if (!v) { manca(L.lang); ferma(); return; }
     u.voice = v;
-    u.rate = velocita();
+    u.rate = L.rate || velocita();
     u.onstart = function () { if (mio === giro) frase(c); };
     u.onboundary = function (ev) { if (mio === giro && (!ev.name || ev.name === 'word')) parola(c, ev.charIndex); };
     u.onend = function () { if (mio !== giro || !L || L.pausa) return; L.i++; avanti(mio); };
-    u.onerror = function (ev) { if (mio !== giro || !L || L.pausa) return; if (ev.error === 'interrupted' || ev.error === 'canceled') return; L.i++; avanti(mio); };
+    u.onerror = function (ev) { if (mio !== giro || !L || L.pausa) return; if (ev.error === 'interrupted' || ev.error === 'canceled') { ferma(); return; } /* fermata da fuori (un'altra pagina o un altro script): si chiude anche la barretta */ L.i++; avanti(mio); };
     /* frase evidenziata subito: alcuni dispositivi non mandano onstart */
     frase(c);
     S.speak(u);
@@ -305,8 +309,9 @@
     try { S.addEventListener('voiceschanged', via, { once: true }); } catch (e) {}
     setTimeout(via, 1000);
   }
+  var NOMI = { it: 'italiana', en: 'inglese', fr: 'francese', es: 'spagnola', de: 'tedesca', tr: 'turca', zh: 'cinese', pt: 'portoghese', ar: 'araba', ro: 'romena' };
   function manca(l) {
-    avviso('Su questo dispositivo manca una voce ' + (/^it/.test(l) ? 'italiana' : 'per questa lingua') + ' installata. Si aggiunge dalle impostazioni: Windows › Ora e lingua › Voce; Android › Sintesi vocale. Le voci «in rete» non si usano, per riservatezza.');
+    avviso('Su questo dispositivo manca una voce ' + (NOMI[l.slice(0, 2)] || 'per questa lingua') + ' installata. Si aggiunge dalle impostazioni: Windows › Ora e lingua › Voce; Android › Sintesi vocale. Le voci «in rete» non si usano, per riservatezza.');
   }
   function leggiPezzi(C, root, btn) {
     if (!S) { avviso('Questo dispositivo non sa leggere ad alta voce.'); return; }
@@ -318,14 +323,31 @@
       parti(C, root, btn, lang);
     });
   }
-  function parti(C, root, btn, lang) {
+  function parti(C, root, btn, lang, piu) {
     L = { C: C, i: 0, root: root, btn: btn, lang: lang, pausa: false };
+    if (piu) for (var k in piu) L[k] = piu[k];
+    if (L.va) L.va.classList.add('va');
     if (root && root.classList) root.classList.add('vo-letto');
     if (btn) etichetta(btn, true);
     mostraBarra(true);
     avanti(giro);
   }
   function leggi(el, btn) { if (!el) return; leggiPezzi(raccogli(el), el, btn); }
+  /* un testo già pronto, in qualsiasi lingua (i pulsanti 🔊 di Lingue e Sala studio):
+     o = { lang: 'en-GB', btn: pulsante (prende la classe «va» mentre legge), el: blocco da segnare, rate, fine: dopo l'ultima frase } */
+  function dici(testo, o) {
+    o = o || {};
+    if (!S) { avviso('Questo dispositivo non sa leggere ad alta voce.'); return; }
+    ferma();
+    var lang = String(o.lang || 'it').toLowerCase().replace('_', '-'), it = /^it/.test(lang);
+    var C = String(testo || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?;])\s+/).filter(function (x) { return x.trim(); })
+      .map(function (x) { return { testo: it ? testoSemplice(x) : x, pezzi: [] }; });
+    if (!C.length) return;
+    conVoci(function () {
+      if (!scegliVoce(lang)) { manca(lang); return; }
+      parti(C, o.el || null, null, lang, { rate: o.rate || 0, fine: o.fine || null, va: o.btn || null });
+    });
+  }
   function leggiSelezione() {
     var sel = window.getSelection && getSelection();
     if (!sel || !String(sel).trim() || !sel.rangeCount) { avviso('Prima seleziona un testo: tienilo premuto e trascina.'); return; }
@@ -399,5 +421,5 @@
   if (S && S.addEventListener) S.addEventListener('voiceschanged', function () {});
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', osserva); else osserva();
 
-  window.VOCE = { leggi: leggi, leggiSelezione: leggiSelezione, ferma: ferma, parla: parla, testo: testoSemplice, math: mathParla, attiva: function () { return !!L; } };
+  window.VOCE = { leggi: leggi, dici: dici, leggiSelezione: leggiSelezione, ferma: ferma, parla: parla, testo: testoSemplice, math: mathParla, attiva: function () { return !!L; } };
 })();

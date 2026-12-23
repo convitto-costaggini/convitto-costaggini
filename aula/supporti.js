@@ -20,6 +20,8 @@
   /* gli interruttori: sigla, titolo, spiegazione breve, gruppo */
   var ELENCO = [
     { k: 'car', g: 'Testo', t: 'Carattere ad alta leggibilità', d: 'Lettere ben distinte, più facili da riconoscere.' },
+    { k: 'tf', g: 'Testo', t: 'Testi facili', d: 'Dove c\'è, una versione più corta delle spiegazioni: frasi brevi, un\'idea per volta.' },
+    { k: 'cs', g: 'Testo', t: 'Simboli accanto alle parole', d: 'Nei testi facili di matematica, un simbolo sopra le parole importanti. <a href="/aula/matematica/simboli.html">Scegli i tuoi simboli</a>.' },
     { k: 'sp', g: 'Testo', t: 'Più spazio fra lettere e righe', d: 'Il testo respira: meno righe che si confondono.' },
     { k: 'ri', g: 'Lettura', t: 'Riga guida', d: 'Appena muovi il dito o il mouse, una fascia chiara ti segue e oscura il resto.' },
     { k: 'vo', g: 'Lettura', t: 'Tocca un testo e ascoltalo', d: 'Tocchi un paragrafo e la voce lo legge, evidenziando le parole. Legge anche le espressioni.' },
@@ -36,10 +38,10 @@
   var PROFILI = {
     '1': ['car', 'z1', 'sp', 'cr'],
     '2': ['car', 'z2', 'sp', 'cr', 'ca', 'fo', 'te'],
-    '3': ['car', 'z3', 'sp', 'cr', 'ca', 'fo', 'te', 'vo', 'vl']
+    '3': ['car', 'z3', 'tf', 'sp', 'cr', 'ca', 'fo', 'te', 'vo', 'vl']
   };
 
-  function vuoto() { return { car: 0, sp: 0, ri: 0, vo: 0, vl: 0, ca: 0, fo: 0, te: 0, cm: 0, z: 0, tema: '' }; }
+  function vuoto() { return { car: 0, tf: 0, cs: 0, sp: 0, ri: 0, vo: 0, vl: 0, ca: 0, fo: 0, te: 0, cm: 0, z: 0, tema: '' }; }
   function leggiLista(lista) {
     var s = vuoto();
     (lista || []).forEach(function (x) {
@@ -77,7 +79,7 @@
   })();
 
   function applica() {
-    ['car', 'sp', 'ri', 'vo', 'vl', 'ca', 'fo', 'te', 'cm'].forEach(function (k) { doc.classList.toggle('sup-' + k, !!stato[k]); });
+    ['car', 'tf', 'cs', 'sp', 'ri', 'vo', 'vl', 'ca', 'fo', 'te', 'cm'].forEach(function (k) { doc.classList.toggle('sup-' + k, !!stato[k]); });
     [1, 2, 3].forEach(function (n) { doc.classList.toggle('sup-z' + n, stato.z === n); });
     Object.keys(TEMI).forEach(function (t) { if (t) doc.classList.toggle('sup-' + t, stato.tema === t); });
     riga();
@@ -130,7 +132,7 @@
       '<div class="sup-testa"><h2 id="sup-tit">Rendi la pagina comoda per te</h2><button type="button" class="sup-x" data-chiudi aria-label="Chiudi">✕</button></div>' +
       '<h3>Scelta rapida</h3><div class="sup-scelte" role="group" aria-label="Scelta rapida">' +
         ['1', '2', '3'].map(function (n) { var on = comporta(stato) === comporta(leggiLista(PROFILI[n])); return '<button type="button" data-p="' + n + '" aria-pressed="' + (on ? 'true' : 'false') + '">Lettura ' + n + '</button>'; }).join('') + '</div>' +
-      '<p class="sup-nota" style="margin-top:4px">1: più chiara · 2: anche più calma e con più tempo · 3: anche testo più grande, più spazio e la voce che legge quello che tocchi. Poi puoi aggiustare qui sotto.</p>' +
+      '<p class="sup-nota" style="margin-top:4px">1: più chiara · 2: anche più calma e con più tempo · 3: anche testi facili, testo più grande, più spazio e la voce che legge quello che tocchi. Poi puoi aggiustare qui sotto.</p>' +
       gruppo('Testo') +
       '<h3>Grandezza del testo</h3><div class="sup-scelte" role="group" aria-label="Grandezza del testo">' +
         ZETE.map(function (t, i) { return '<button type="button" data-z="' + i + '" aria-pressed="' + (stato.z === i ? 'true' : 'false') + '" style="font-size:' + (14 + i * 2) + 'px" aria-label="' + t + ': testo ' + (i ? 'più grande, livello ' + i : 'normale') + '">' + t + '</button>'; }).join('') + '</div>' +
@@ -152,6 +154,7 @@
     if (document.getElementById('sup-btn')) return;
     var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/aula/supporti.css'; document.head.appendChild(css);
     if (/\/aula\/matematica\//.test(location.pathname) && !window.CALCOLATRICE) { var cs = document.createElement('script'); cs.src = '/aula/matematica/calcolatrice.js'; document.head.appendChild(cs); }
+    if (/\/aula\/matematica\//.test(location.pathname) && !window.SIMBOLI) { var si = document.createElement('script'); si.src = '/aula/matematica/simboli.js'; document.head.appendChild(si); }
     if (!window.VOCE && !document.querySelector('script[src="/aula/voce.js"]')) { var vs = document.createElement('script'); vs.src = '/aula/voce.js'; document.head.appendChild(vs); }
     var tinta = document.createElement('div'); tinta.id = 'sup-tinta'; tinta.setAttribute('aria-hidden', 'true'); document.body.appendChild(tinta);
     btn = document.createElement('button'); btn.type = 'button'; btn.id = 'sup-btn'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'sup-pann');
@@ -182,6 +185,7 @@
 
   window.AULA_SUPPORTI = {
     ha: function (k) { return !!stato[k]; },
+    accendi: function (k) { if (k in vuoto() && !stato[k]) { stato[k] = 1; salva(); applica(); } }, /* per i link di simboli.js (#cs=) */
     velocita: velocita, ELENCO: ELENCO, TEMI: TEMI, PROFILI: PROFILI, ZETE: ZETE,
     comporta: comporta, leggiLista: leggiLista, apri: function () { if (pann) apri(true); }
   };

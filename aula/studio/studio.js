@@ -25,11 +25,13 @@ window.STUDIO = (function () {
   }
   if (window.speechSynthesis) { scegliVoce(); speechSynthesis.onvoiceschanged = scegliVoce; }
   var bottoneVoce = null;
-  function zitto() { if (window.speechSynthesis) speechSynthesis.cancel(); if (bottoneVoce) bottoneVoce.classList.remove('va'); bottoneVoce = null; }
+  function zitto() { if (window.VOCE) VOCE.ferma(); else if (window.speechSynthesis) speechSynthesis.cancel(); if (bottoneVoce) bottoneVoce.classList.remove('va'); bottoneVoce = null; }
   function leggi(testo, bottone) {
     if (!window.speechSynthesis) return toast('Questo dispositivo non sa leggere ad alta voce 😕');
-    var stessa = bottone && bottone === bottoneVoce;
+    var stessa = bottone && bottone === bottoneVoce && bottone.classList.contains('va');
     zitto(); if (stessa) return;
+    /* la voce dell'Aula (voce.js): barretta Pausa/Ferma, Esc, blocco evidenziato, «voce più lenta» */
+    if (window.VOCE && VOCE.dici) { bottoneVoce = bottone || null; VOCE.dici(testo, { lang: 'it', btn: bottone, el: bottone && bottone.closest('.fm-quesito, .fm-riga, li, tr, p') }); return; }
     if (!voce) scegliVoce();
     if (!voce) return toast('Su questo dispositivo manca una voce italiana installata (Windows › Ora e lingua › Voce; Android › Sintesi vocale) 🔇');
     var u = new SpeechSynthesisUtterance(testo); u.lang = 'it-IT'; u.rate = (window.AULA_SUPPORTI ? AULA_SUPPORTI.velocita() : 0.92); u.voice = voce;

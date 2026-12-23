@@ -37,6 +37,21 @@ html.sup-car .st{--st-f:'Atkinson Hyperlegible',Arial,sans-serif!important}
 html.sup-car body>*:not(#sup-pann):not(#sup-btn):not(#sup-toast):not(#sup-riga):not(#sup-tinta),
 html.sup-car body>*:not(#sup-pann):not(#sup-btn):not(#sup-toast):not(#sup-riga):not(#sup-tinta) *:not(code):not(pre):not(kbd){font-family:'Atkinson Hyperlegible',Arial,sans-serif!important}
 
+/* ───── testi facili: accanto al testo (.tf-std) c'è la sua versione facile (.tf-fac) ───── */
+.tf-fac{display:none!important}
+html.sup-tf .tf-fac,html.sup-cs .tf-fac{display:block!important}
+html.sup-tf .tf-std,html.sup-cs .tf-std{display:none!important}
+html.sup-tf .tf-fac,html.sup-cs .tf-fac{border-left:4px solid #9fb0a0;padding-left:.8rem}
+/* simboli accanto alle parole (simboli.js): il pittogramma sopra la parola */
+.cs-w{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;margin:0 .1em;line-height:1.2}
+.cs-i{width:2.6em;height:2.6em;object-fit:contain;background:#fff;border-radius:6px;margin-bottom:2px}
+html:not(.sup-cs) .cs-i{display:none}
+.cs-fonte{font-size:13px;color:#55554f;max-width:900px;margin:1.5rem auto;padding:0 1rem}
+html:not(.sup-cs) .cs-fonte{display:none}
+@media print{.cs-i{width:1.8em;height:1.8em}}
+.tf-fac ul,.tf-fac ol{margin:.2rem 0 .4rem;padding-left:1.3rem}
+.tf-fac li{margin:.25rem 0}
+
 /* ───── grandezza del testo: tutto ciò che è in rem cresce insieme ───── */
 html.sup-z1{font-size:112.5%}
 html.sup-z2{font-size:125%}

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8"/>
+  <script src="/aula/attesa.js"></script>
+  <script src="/aula/riservato.js"></script>
+  <script src="/aula/supporti.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <base href="/"/>
+  <meta name="robots" content="noindex"/>
+  <title>I miei simboli – Matematica | Convitto "Costaggini" - Rieti</title>
+  <meta name="description" content="Scegli i simboli che compaiono sopra le parole dei testi facili di matematica, oppure nessun simbolo. La scelta resta sul tuo dispositivo."/>
+  <meta name="theme-color" content="#2C3E2D"/>
+  <link rel="stylesheet" href="fonts.css"/>
+  <link rel="stylesheet" href="style.min.css"/>
+  <link rel="stylesheet" href="aula/aula.css"/>
+  <link rel="stylesheet" href="aula/matematica/matematica.css"/>
+  <link rel="icon" href="favicon.ico" sizes="any"/>
+  <script src="app.js" defer></script>
+</head>
+<body data-page="aula">
+<script src="nav-header.min.js"></script>
+<nav class="nav-riserva" aria-label="Collegamenti essenziali"><a href="./">Home</a> · <a href="ammissione.html">Come iscriversi</a> · <a href="genitori.html">Per i Genitori</a> · <a href="in-2-minuti.html">Domande frequenti</a> · <a href="contatti.html">Contatti</a></nav>
+<main id="main">
+  <section class="au-hero fz-hero">
+    <div class="w">
+      <p class="lbl">Aula · Matematica</p>
+      <h1>I miei <em>simboli</em></h1>
+      <p class="au-sub">Nei testi facili di matematica può comparire un simbolo sopra le parole importanti. Qui scegli quale simbolo vuoi per ogni parola, oppure nessuno.</p>
+      <p class="fz-vai"><a href="aula/matematica/">← Il percorso di matematica</a></p>
+    </div>
+  </section>
+
+  <section class="au-sez" aria-labelledby="t-come">
+    <div class="w">
+      <h2 class="au-tit" id="t-come">Come funziona</h2>
+      <ul class="cs-come">
+        <li>I simboli si accendono dal pulsante «Aa Leggi a modo tuo», alla voce «Simboli accanto alle parole».</li>
+        <li>Per ogni parola scegli il simbolo che capisci meglio. Se un simbolo ti confonde, scegli «nessun simbolo».</li>
+        <li>Puoi scegliere insieme a chi ti segue a scuola o a casa.</li>
+        <li>Le scelte restano solo su questo dispositivo: il sito non le vede e non le conserva.</li>
+      </ul>
+      <div class="fz-azioni">
+        <button type="button" class="fz-btn sec" id="cs-tutti1">Il primo simbolo per tutte le parole</button>
+        <button type="button" class="fz-btn sec" id="cs-nessuno">Nessun simbolo per tutte le parole</button>
+      </div>
+      <p class="fz-fb" id="cs-fb" role="status"></p>
+    </div>
+  </section>
+
+  <section class="au-sez au-doc" aria-labelledby="t-parole">
+    <div class="w">
+      <h2 class="au-tit" id="t-parole">Le parole e i loro simboli</h2>
+      <div class="cs-elenco" id="cs-elenco"></div>
+    </div>
+  </section>
+
+  <section class="au-sez" aria-labelledby="t-link">
+    <div class="w">
+      <h2 class="au-tit" id="t-link">Per chi insegna: le stesse scelte su un altro dispositivo</h2>
+      <p class="au-nota">Il collegamento qui sotto accende i simboli con le scelte fatte in questa pagina, senza cambiare gli altri aiuti già scelti. Si apre sul dispositivo dello studente. Le scelte sono scritte dopo il segno #, che non arriva mai al server.</p>
+      <div class="fz-form">
+        <label for="cs-link">Collegamento con queste scelte</label>
+        <input id="cs-link" type="text" readonly="readonly" class="cs-link"/>
+        <div class="fz-azioni"><button type="button" class="fz-btn" id="cs-copia">Copia il collegamento</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="au-sez" aria-labelledby="t-fonte">
+    <div class="w">
+      <h2 class="au-tit" id="t-fonte">Da dove vengono i simboli</h2>
+      <p class="cs-fonte-fissa" id="cs-fonte-fissa"></p>
+    </div>
+  </section>
+</main>
+<script src="nav.min.js"></script>
+<script src="aula/matematica/simboli.js"></script>
+<script src="aula/matematica/simboli-scelta.js"></script>
+</body>
+</html>

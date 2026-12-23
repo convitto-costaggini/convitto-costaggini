@@ -72,6 +72,13 @@ window.LINGUE_SITO = (function () {
   function ascolta(testo, cod, opz) {
     opz = opz || {};
     if (!parla) return;
+    /* la voce dell'Aula (voce.js): barretta Pausa/Ferma, Esc, frase evidenziata, «voce più lenta»; un secondo tocco ferma */
+    if (window.VOCE && VOCE.dici) {
+      document.querySelectorAll('.lg-play.va, .ps-play.va').forEach(function (b) { if (b !== opz.btn) b.classList.remove('va'); });
+      VOCE.dici(String(testo).replace(/[¿¡…]/g, ' '), { lang: cod === 'it' ? 'it' : (lingua(cod) || {}).voce || cod, btn: opz.btn, rate: opz.rate || 0, fine: opz.fine,
+        el: opz.el || (opz.btn && opz.btn.closest('li, tr, p, dd, dt, blockquote, figure')) });
+      return;
+    }
     var btn = opz.btn, occupato = speechSynthesis.speaking || speechSynthesis.pending;
     if (!opz.coda) speechSynthesis.cancel();
     document.querySelectorAll('.lg-play.va, .ps-play.va').forEach(function (b) { if (b !== btn) b.classList.remove('va'); });
@@ -96,7 +103,7 @@ window.LINGUE_SITO = (function () {
   /* pulsanti 🔊 dichiarativi: <button class="lg-play" data-t="..." data-c="en">; con data-lento la voce va più piano */
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.lg-play[data-t]');
-    if (b) { e.stopPropagation(); ascolta(b.dataset.t, b.dataset.c, { btn: b, rate: b.dataset.lento ? .6 : 0 }); }
+    if (b) { e.stopPropagation(); if (b.classList.contains('va') && window.VOCE && VOCE.attiva()) { VOCE.ferma(); return; } /* un secondo tocco ferma */ ascolta(b.dataset.t, b.dataset.c, { btn: b, rate: b.dataset.lento ? .6 : 0 }); }
   });
   /* per le frasi da quattro parole in su, accanto al 🔊 c'è anche 🐢 (più lento); lento === false lo toglie */
   function play(testo, cod, etichetta, lento) {

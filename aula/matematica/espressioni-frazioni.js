@@ -182,7 +182,7 @@
     }
     if (!PA) return;
     $('pa-obiettivo').innerHTML = fr(PA.val[PA.giusto]);
-    $('pa-opz').innerHTML = PA.ordine.map(function (k) { return '<button type="button" class="fz-btn sec ef-opz" data-k="' + k + '" aria-label="' + esc(E.testo(PA.V[k])) + '">' + E.math(PA.V[k]) + '</button>'; }).join('');
+    $('pa-opz').innerHTML = PA.ordine.map(function (k) { return '<button type="button" class="fz-btn sec ef-opz" data-k="' + k + '"><span class="vh">' + esc(E.testo(PA.V[k])) + '</span><span aria-hidden="true">' + E.math(PA.V[k]) + '</span></button>'; }).join('');
     $('pa-fb').textContent = ''; $('pa-fb').className = 'fz-fb'; $('pa-risv').innerHTML = '';
   }
   $('pa-opz').addEventListener('click', function (ev) {

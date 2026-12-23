@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8"/>
+  <script src="/aula/attesa.js"></script>
+  <script src="/aula/riservato.js"></script>
+  <script src="/aula/supporti.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <base href="/"/>
+  <meta name="robots" content="noindex"/>
+  <title>Il glossario – Matematica | Convitto "Costaggini" - Rieti</title>
+  <meta name="description" content="Le parole della matematica del primo anno spiegate in modo facile, ognuna con un esempio. Si cercano e si ascoltano."/>
+  <meta name="theme-color" content="#2C3E2D"/>
+  <link rel="stylesheet" href="fonts.css"/>
+  <link rel="stylesheet" href="style.min.css"/>
+  <link rel="stylesheet" href="aula/aula.css"/>
+  <link rel="stylesheet" href="aula/matematica/matematica.css"/>
+  <link rel="icon" href="favicon.ico" sizes="any"/>
+  <script src="app.js" defer></script>
+</head>
+<body data-page="aula">
+<script src="nav-header.min.js"></script>
+<nav class="nav-riserva" aria-label="Collegamenti essenziali"><a href="./">Home</a> · <a href="ammissione.html">Come iscriversi</a> · <a href="genitori.html">Per i Genitori</a> · <a href="in-2-minuti.html">Domande frequenti</a> · <a href="contatti.html">Contatti</a></nav>
+<main id="main">
+  <section class="au-hero fz-hero no-stampa">
+    <div class="w">
+      <p class="lbl">Aula · Matematica</p>
+      <h1>Il <em>glossario</em></h1>
+      <p class="au-sub">Le parole della matematica spiegate in modo facile, ognuna con un esempio. Premi «Ascolta» e la voce te la legge.</p>
+      <p class="fz-vai"><a href="aula/matematica/">← Il percorso di matematica</a></p>
+    </div>
+  </section>
+
+  <section class="au-sez fo-strumenti" aria-labelledby="t-cerca">
+    <div class="w">
+      <h2 class="vh" id="t-cerca">Cerca una parola</h2>
+      <div class="fz-form">
+        <div class="fo-cerca"><label for="gl-q">Cerca una parola</label><input id="gl-q" type="search" autocomplete="off" spellcheck="false" placeholder="per esempio: denominatore, grado, periodo"/></div>
+        <p class="gl-stato" id="gl-stato" role="status"></p>
+      </div>
+      <nav class="gl-indice" id="gl-indice" aria-label="Le lettere del glossario"></nav>
+    </div>
+  </section>
+
+  <section class="au-sez" aria-label="Le parole">
+    <div class="w" id="gl-voci"><noscript><p>Per vedere il glossario serve JavaScript.</p></noscript></div>
+  </section>
+</main>
+<script src="nav.min.js"></script>
+<script src="aula/matematica/glossario.js"></script>
+</body>
+</html>

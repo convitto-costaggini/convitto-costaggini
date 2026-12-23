@@ -264,7 +264,7 @@ window.TB = (function () {
       op('sc-dsa', 'Ad alta leggibilità: carattere grande e più spazio, stessi esercizi (sul foglio non compare nessuna scritta)') +
       op('sc-sol', 'Le soluzioni in un foglio a parte', true) +
       '<div class="fz-azioni"><button type="button" class="fz-btn" id="sc-crea">Prepara la scheda</button><button type="button" class="fz-btn sec" id="sc-stampa" hidden>Stampa o salva in PDF</button></div>' +
-      '<p class="fz-fb" id="sc-fb" role="status"></p>';
+      '<p class="fz-fb" id="sc-msg" role="status"></p>';
     function esercizi(n) {
       var t = tipi ? $('sc-tipo').value : 'tutto', l = +$('sc-liv').value, visti = {}, out = [];
       for (var k = 0; out.length < n && k < n * 12; k++) {
@@ -291,7 +291,7 @@ window.TB = (function () {
       O.className = 'fz-foglio' + ($('sc-dsa').checked ? ' vf-grande sc-grande' : '');
       O.innerHTML = h; O.hidden = false;
       $('sc-stampa').hidden = false;
-      $('sc-fb').className = 'fz-fb si'; $('sc-fb').textContent = (pochi < n ? 'Di questo tipo, a questo livello, ci sono solo ' + pochi + ' esercizi diversi: li trovi tutti. ' : '') + 'La scheda è pronta qui sotto: controllala, poi premi «Stampa o salva in PDF». Ogni volta che la prepari, gli esercizi cambiano.';
+      $('sc-msg').className = 'fz-fb si'; $('sc-msg').textContent = (pochi < n ? 'Di questo tipo, a questo livello, ci sono solo ' + pochi + ' esercizi diversi: li trovi tutti. ' : '') + 'La scheda è pronta qui sotto: controllala, poi premi «Stampa o salva in PDF». Ogni volta che la prepari, gli esercizi cambiano.';
     });
     $('sc-stampa').addEventListener('click', function () { window.print(); });
   }

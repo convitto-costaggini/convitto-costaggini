@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#2C3E2D"/>
   <link rel="stylesheet" href="fonts.css"/>
   <link rel="stylesheet" href="style.min.css"/>
-  <link rel="stylesheet" href="aula/studio/studio.css?v=20261218"/>
+  <link rel="stylesheet" href="aula/studio/studio.css?v=20261223b"/>
   <link rel="icon" href="favicon.ico" sizes="any"/>
   <script src="app.js" defer></script>
   <style>
@@ -53,6 +53,8 @@
   </section>
 
   <div class="st-palco">
+    <div id="sx-riprendi"></div>
+    <div id="sx-errori"></div>
     <div id="sx-ripasso"></div>
     <a class="st-card sx-demo" href="aula/studio/lezione.html?c=DEMO">
       <span class="e" aria-hidden="true">🥗</span>
@@ -74,13 +76,27 @@
       <div class="st-card"><div class="n">🔁</div><h4>Ripasso a distanza</h4><p>Ci pensa la Sala studio: domani, tra 3 giorni e tra una settimana trovi qui un ripasso lampo di 5 domande.</p></div>
     </div>
 
-    <p class="st-nota">I progressi (tappe fatte e punti) restano solo sul tuo dispositivo: il sito non raccoglie nomi né risultati.</p>
+    <p class="st-nota">I progressi (lezioni aperte, tappe, punti ed errori da riprendere) restano solo sul tuo dispositivo: il sito non raccoglie nomi né risultati.</p>
+    <div id="sx-pulizia"></div>
     <p class="st-nota" style="text-align:right;margin-top:1.5rem"><a href="aula/studio/docente.html">Area riservata docenti ed educatori</a></p>
   </div>
 </main>
 <script src="nav.min.js"></script>
-<script src="aula/studio/ripasso.js"></script>
-<script>if (window.RIPASSO) RIPASSO.elenco(document.getElementById('sx-ripasso'));</script>
+<script src="aula/lingue/finestra.js"></script>
+<script src="aula/studio/ripasso.js?v=20261223b"></script>
+<script src="aula/studio/memoria.js?v=20261223b"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function disegna() {
+    if (window.RIPASSO) RIPASSO.elenco($('sx-ripasso'));
+    if (window.MEMORIA) { MEMORIA.riprendi($('sx-riprendi')); MEMORIA.errori($('sx-errori')); MEMORIA.pulizia($('sx-pulizia'), disegna); }
+  }
+  disegna();
+  /* tornando qui con «Indietro» il browser può mostrare la pagina com'era: si aggiorna */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) disegna(); });
+})();
+</script>
 <script>
 document.getElementById('sx-form').addEventListener('submit', function (e) {
   e.preventDefault();

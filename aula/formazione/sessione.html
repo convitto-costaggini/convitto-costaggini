@@ -221,16 +221,16 @@
       fine: `Lezione aperta con il codice, esattamente come farebbe uno studente.` },
 
     { id: 'percorso', p: 1, tipo: 'azione', t: 'Il modo di studiare', url: DEMO,
-      cosa: `In «Come vuoi studiare?» seleziona «Percorso guidato».`,
-      sugg: `È il primo dei sette riquadri sotto il titolo della lezione.`,
+      cosa: `In «Come vuoi studiare?» seleziona «Comincia»: è il percorso guidato.`,
+      sugg: `È il pulsante verde grande sotto il titolo della lezione; se la lezione è già iniziata, si chiama «Riprendi».`,
       controlli: [{ k: 'a', t: 'Percorso guidato avviato', ok: function (c) { return c.clic(function (e) { return e.m === 'percorso'; }); }, mostra: '[data-m="percorso"]' }],
-      fine: `Sette tappe, dal gancio alla sfida finale; gli altri sei modi sono nello stesso menu.` },
+      fine: `Sette tappe, dal gancio a «Da ricordare»; gli altri modi sono subito sotto, in «Preferisci un gioco?».` },
 
     { id: 'tappe', p: 1, tipo: 'azione', t: 'Il percorso guidato', url: DEMO,
       cosa: `Arriva alla tappa «Memorizza»: seleziona «Capito →» e poi «Prossima tappa →».`,
       sugg: `Un errore non ha conseguenze: il sistema ne spiega il motivo. In alternativa, seleziona direttamente «3. Memorizza» nella fila delle tappe.`,
       controlli: [{ k: 'a', t: 'Tappa «Memorizza» raggiunta', ok: function (c) { return tappaCorrente(c) >= 2; },
-        mostra: function (c) { return c.trova('Capito') || c.trova('Prossima tappa') || c.trova('Memorizza'); } }],
+        mostra: function (c) { return c.trova('Capito') || c.trova('Prossima tappa') || c.trova('Memorizza') || c.q('[data-m="percorso"]'); } }],
       fine: `Terza tappa raggiunta: le idee chiave sono acquisite.` },
 
     { id: 'scelta-lettura', p: 1, tipo: 'scelta', t: 'Il supporto alla lettura',

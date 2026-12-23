@@ -43,6 +43,8 @@ window.STUDIO = (function () {
 
   /* ───── messaggi e festa ───── */
   var tt;
+  /* com'è andata una domanda al primo tentativo: serve a «I miei errori» (aula/studio/memoria.js) */
+  function esito(testo, giusta) { if (window.MEMORIA) MEMORIA.esito(testo, giusta); }
   function toast(t) {
     var el = document.querySelector('.st-toast');
     if (!el) { el = document.createElement('div'); el.className = 'st-toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
@@ -202,8 +204,8 @@ window.STUDIO = (function () {
     radice.classList.add('st');
     radice.innerHTML =
       '<div class="st-barra"><div class="w">' +
-        '<button type="button" data-z="-1" aria-label="Testo più piccolo">A−</button>' +
-        '<button type="button" data-z="1" aria-label="Testo più grande">A+</button>' +
+        '<button type="button" data-z="-1" aria-label="A− Testo più piccolo">A−</button>' +
+        '<button type="button" data-z="1" aria-label="A+ Testo più grande">A+</button>' +
         '<button type="button" data-largo aria-pressed="false" title="Lettere e righe più distanziate">↔ Spazi</button>' +
         '<button type="button" data-zitto aria-label="Ferma la voce">🔇</button>' +
         '<span class="st-punti" aria-live="polite">⭐ <b>' + stato.punti + '</b></span>' +
@@ -282,7 +284,7 @@ window.STUDIO = (function () {
           n--; if (n > 0) { box.firstChild.textContent = n; return; }
           clearInterval(iv);
           box.innerHTML = '<div class="r st-entra">💡 ' + esc(g.risposta) + '</div>' + avanti('gancio', 'Scopriamo perché →');
-          punti(5);
+          if (!stato.fatte.gancio) punti(5);
         }, 1000);
       };
     }
@@ -306,7 +308,7 @@ window.STUDIO = (function () {
           '<div class="st-azioni" style="justify-content:space-between"><button type="button" class="st-btn" id="st-ind"' + (i ? '' : ' disabled') + '>← Indietro</button>' +
           '<span class="st-nota">' + (i + 1) + ' di ' + C.length + '</span><button type="button" class="st-btn pieno" id="st-av">Capito →</button></div>';
         el.querySelector('#st-ind').onclick = function () { zitto(); i--; disegna(); };
-        el.querySelector('#st-av').onclick = function () { zitto(); i++; punti(1); disegna(); };
+        el.querySelector('#st-av').onclick = function () { zitto(); i++; if (i > (stato.idee || 0)) { stato.idee = i; punti(1); } disegna(); };
       }
       /* spiegare con parole proprie è il modo più sicuro per capire se si è capito.
          Quello che si scrive resta solo nella pagina: non si salva e non si invia. */
@@ -397,13 +399,13 @@ window.STUDIO = (function () {
         el.querySelectorAll('.st-lett').forEach(function (d) { d.classList.remove('on'); });
         miniQuiz(el.querySelector('#st-acro-q'), mescola(LT).map(function (l) {
           return { dom: 'Cosa vuol dire la lettera «' + l.lettera + '»?', giusta: l.significato, altre: LT.filter(function (x) { return x !== l; }).map(function (x) { return x.significato; }) };
-        }), function () { toast('Parola magica imparata! 🔤'); });
+        }), 'Parola magica imparata! 🔤');
       };
       var pp = el.querySelector('#st-pal-prova');
       if (pp) pp.onclick = function () {
         miniQuiz(el.querySelector('#st-pal-q'), TP.map(function (t) {
           return { dom: 'Sei qui: ' + t.luogo + '. Che cosa ti ricorda?', giusta: t.concetto, altre: TP.filter(function (x) { return x !== t; }).map(function (x) { return x.concetto; }) };
-        }), function () { toast('Giro completato! 🏰'); });
+        }), 'Giro completato! 🏰');
       };
       var fil = el.querySelector('#st-fil');
       if (fil) {
@@ -418,7 +420,7 @@ window.STUDIO = (function () {
         el.querySelector('#st-fil-meno').onclick = function () {
           var quante = Math.max(1, Math.ceil(ws.length / 4));
           for (var k = 0; k < quante && nascoste < ws.length; k++, nascoste++) { var w = ws[ordine[nascoste]]; w.classList.add('buco'); w.title = 'Tocca per sbirciare'; }
-          if (nascoste >= ws.length) { toast('Tutta a memoria! 🎤'); punti(5); }
+          if (nascoste >= ws.length) toast('Tutte nascoste: ora dilla a voce! 🎤');
         };
         el.querySelector('#st-fil-tutto').onclick = function () { nascoste = 0; ws.forEach(function (w) { w.classList.remove('buco', 'vista'); }); };
         fil.addEventListener('click', function (e) { var w = e.target.closest('.buco'); if (w) w.classList.toggle('vista'); });
@@ -428,17 +430,23 @@ window.STUDIO = (function () {
       return String(f).split(/(\s+)/).map(function (w) { var m = w.match(/^([^A-Za-zÀ-ÿ]*)([A-Za-zÀ-ÿ])(.*)$/); return m ? esc(m[1]) + '<b>' + esc(m[2]) + '</b>' + esc(m[3]) : esc(w); }).join('');
     }
     /* domande a scelta in fila, usate dalle mnemotecniche */
-    function miniQuiz(box, domande, fine) {
-      var k = 0;
+    function miniQuiz(box, domande, bravo) {
+      var k = 0, giuste = 0;
       function una() {
-        if (k >= domande.length) { box.innerHTML = '<div class="st-spiega ok st-entra">🎉 Tutte giuste!</div>'; punti(5); if (fine) fine(); return; }
-        var d = domande[k], opz = mescola([d.giusta].concat(mescola(d.altre).slice(0, 2)));
+        if (k >= domande.length) {
+          var tutte = giuste === domande.length;
+          box.innerHTML = '<div class="st-spiega ' + (tutte ? 'ok' : 'no') + ' st-entra" role="status">' + (tutte ? '🎉 Tutte giuste al primo colpo!' : giuste + ' su ' + domande.length + ' al primo colpo. Riguarda il trucco qui sopra e riprova.') + '</div>' +
+            (tutte ? '' : '<div class="st-azioni" style="justify-content:center"><button type="button" class="st-btn">↺ Riprova</button></div>');
+          if (tutte) { punti(5); toast(bravo); } else box.querySelector('button').onclick = function () { k = giuste = 0; domande = mescola(domande); una(); };
+          return;
+        }
+        var d = domande[k], primo = true, opz = mescola([d.giusta].concat(mescola(d.altre).slice(0, 2)));
         box.innerHTML = '<div class="st-entra" style="margin-top:1rem"><p class="st-cont">' + (k + 1) + ' / ' + domande.length + '</p><p class="st-dom" style="padding:0">' + esc(d.dom) + '</p><div class="st-scelte">' +
           opz.map(function (o) { return '<button type="button" class="st-scelta">' + esc(o) + '</button>'; }).join('') + '</div></div>';
         box.querySelectorAll('.st-scelta').forEach(function (b, i) {
           b.onclick = function () {
-            if (opz[i] === d.giusta) { b.classList.add('ok'); punti(2); k++; setTimeout(una, 650); }
-            else { b.classList.add('no'); b.disabled = true; }
+            if (opz[i] === d.giusta) { box.querySelectorAll('.st-scelta').forEach(function (x) { x.disabled = true; }); b.classList.add('ok'); if (primo) { giuste++; punti(2); } k++; setTimeout(una, 650); }
+            else { b.classList.add('no'); b.disabled = true; primo = false; }
           };
         });
       }
@@ -479,28 +487,30 @@ window.STUDIO = (function () {
       var k = 0, giuste = 0;
       function una() {
         if (k >= domande.length) {
-          box.innerHTML = '<div class="st-card st-finale st-entra"><div class="st-medaglia">' + (giuste === domande.length ? '🏅' : '👍') + '</div><h2>' + giuste + ' su ' + domande.length + ' al primo colpo</h2><p class="st-sot">' + (giuste === domande.length ? 'Perfetto, niente da aggiungere!' : 'Ottimo lavoro: gli errori di oggi sono le risposte giuste di domani.') + '</p></div>';
+          box.innerHTML = '<div class="st-card st-finale st-entra"><div class="st-medaglia">' + (giuste === domande.length ? '🏅' : giuste >= domande.length * 0.6 ? '👍' : '💪') + '</div><h2>' + giuste + ' su ' + domande.length + ' al primo colpo</h2><p class="st-sot">' + (giuste === domande.length ? 'Perfetto, niente da aggiungere!' : giuste >= domande.length * 0.6 ? 'Buon lavoro. Le domande sbagliate le ritrovi in «I miei errori».' : 'Qui serve un altro giro: rileggi le idee chiave, poi riprova. Le domande sbagliate le ritrovi in «I miei errori».') + '</p></div>';
           return fine && fine(giuste);
         }
-        var d = domande[k], primo = true;
+        var d = domande[k], sbagli = 0;
         box.innerHTML = '<div class="st-card st-entra">' + tastoVoce(d.voce || d.dom) + '<p class="st-cont">' + (k + 1) + ' / ' + domande.length + '</p>' +
           '<div class="st-barra-p"><i style="width:' + (k / domande.length * 100) + '%"></i></div><p class="st-dom">' + d.html + '</p>' +
           '<div class="' + (d.vf ? 'st-vf' : d.chips ? 'st-chips' : 'st-scelte') + '">' + d.opz.map(function (o, i) { return '<button type="button" class="st-scelta" data-i="' + i + '">' + esc(o) + '</button>'; }).join('') + '</div><div class="st-esito" aria-live="polite"></div></div>';
         box.querySelectorAll('.st-scelta').forEach(function (b) {
           b.onclick = function () {
-            var i = +b.getAttribute('data-i'), esito = box.querySelector('.st-esito');
+            var i = +b.getAttribute('data-i'), sotto = box.querySelector('.st-esito');
             if (i === d.giusta) {
               box.querySelectorAll('.st-scelta').forEach(function (x) { x.disabled = true; });
-              b.classList.add('ok'); if (primo) { giuste++; punti(10); } else punti(4);
+              b.classList.add('ok'); /* tirare a indovinare non rende: niente punti quando resta una sola risposta possibile, o quasi */
+              if (!sbagli) { giuste++; punti(10); esito(d.t, true); } else if (sbagli === 1 && d.opz.length > 2) punti(3);
               if (d.buco) { var bu = box.querySelector('.st-buco'); bu.textContent = d.opz[i]; bu.classList.add('ok'); }
               toast(pesca(BRAVO));
-              esito.innerHTML = (d.spiega ? '<div class="st-spiega ok">✅ ' + esc(d.spiega) + '</div>' : '') + '<div class="st-azioni"><button type="button" class="st-btn pieno">Avanti →</button></div>';
-              esito.querySelector('button').onclick = function () { k++; una(); };
-              esito.querySelector('button').focus();
+              sotto.innerHTML = (d.spiega ? '<div class="st-spiega ok">✅ ' + esc(d.spiega) + '</div>' : '') + '<div class="st-azioni"><button type="button" class="st-btn pieno">Avanti →</button></div>';
+              sotto.querySelector('button').onclick = function () { k++; una(); };
+              sotto.querySelector('button').focus();
             } else {
               b.classList.add('no'); b.disabled = true;
-              if (primo && d.spiega && opz.aiuto !== false) esito.innerHTML = '<div class="st-spiega no">🤔 ' + pesca(DAI) + '</div>';
-              primo = false;
+              if (!sbagli) esito(d.t, false);
+              if (!sbagli && opz.aiuto !== false) sotto.innerHTML = '<div class="st-spiega no">🤔 ' + pesca(DAI) + '</div>';
+              sbagli++;
             }
           };
         });
@@ -510,23 +520,23 @@ window.STUDIO = (function () {
     function esQuiz(box, fine) {
       serie(box, mescola(arr(L.quiz)).map(function (q) {
         var ord = mescola(q.opzioni.map(function (_, i) { return i; }));
-        return { dom: q.domanda + '. ' + ord.map(function (i, n) { return 'Risposta ' + (n + 1) + ': ' + q.opzioni[i]; }).join('. '), html: esc(q.domanda), opz: ord.map(function (i) { return q.opzioni[i]; }), giusta: ord.indexOf(q.corretta), spiega: q.spiegazione };
+        return { t: q.domanda, dom: q.domanda + '. ' + ord.map(function (i, n) { return 'Risposta ' + (n + 1) + ': ' + q.opzioni[i]; }).join('. '), html: esc(q.domanda), opz: ord.map(function (i) { return q.opzioni[i]; }), giusta: ord.indexOf(q.corretta), spiega: q.spiegazione };
       }), fine);
     }
     function esVF(box, fine) {
       serie(box, mescola(arr(L.vero_falso)).map(function (q) {
-        return { dom: 'Vero o falso? ' + q.affermazione, html: esc(q.affermazione), opz: ['👍 Vero', '👎 Falso'], giusta: q.vero ? 0 : 1, spiega: (q.vero ? 'Vero. ' : 'Falso. ') + (q.spiegazione || ''), vf: true };
+        return { t: q.affermazione, dom: 'Vero o falso? ' + q.affermazione, html: esc(q.affermazione), opz: ['👍 Vero', '👎 Falso'], giusta: q.vero ? 0 : 1, spiega: (q.vero ? 'Vero. ' : 'Falso. ') + (q.spiegazione || ''), vf: true };
       }), fine);
     }
     function esCompleta(box, fine) {
       serie(box, mescola(arr(L.completa)).map(function (q) {
         var opz = mescola([q.risposta].concat(arr(q.distrattori).slice(0, 3)));
         var parti = String(q.frase).split(/_{2,}/);
-        return { dom: String(q.frase).replace(/_{2,}/, ' … '), html: esc(parti[0]) + '<span class="st-buco">?</span>' + esc(parti.slice(1).join(' ')), opz: opz, giusta: opz.indexOf(q.risposta), chips: true, buco: true };
+        return { t: q.frase, dom: String(q.frase).replace(/_{2,}/, ' … '), html: esc(parti[0]) + '<span class="st-buco">?</span>' + esc(parti.slice(1).join(' ')), opz: opz, giusta: opz.indexOf(q.risposta), chips: true, buco: true };
       }), fine);
     }
     function esAbbina(box, fine) {
-      var C = mescola(arr(L.abbina)).slice(0, 6), sx = mescola(C), dx = mescola(C), sel = null, fatti = 0, errori = 0;
+      var C = mescola(arr(L.abbina)).slice(0, 6), sx = mescola(C), dx = mescola(C), sel = null, fatti = 0, errori = 0, pulita = true;
       box.innerHTML = '<div class="st-card st-entra"><p class="st-dom" style="padding:0">Tocca un elemento a sinistra, poi quello che gli corrisponde a destra.</p><div class="st-abbina"><div class="col">' +
         sx.map(function (c) { return '<button type="button" class="st-scelta" data-sx="' + C.indexOf(c) + '">' + esc(c.sinistra) + '</button>'; }).join('') + '</div><div class="col">' +
         dx.map(function (c) { return '<button type="button" class="st-scelta" data-dx="' + C.indexOf(c) + '">' + esc(c.destra) + '</button>'; }).join('') + '</div></div><div class="st-esito"></div></div>';
@@ -538,14 +548,14 @@ window.STUDIO = (function () {
           if (!sel) return toast('Prima scegli a sinistra 👈');
           if (sel.getAttribute('data-sx') === b.getAttribute('data-dx')) {
             [sel, b].forEach(function (x) { x.classList.remove('sel'); x.classList.add('ok'); x.disabled = true; });
-            sel = null; fatti++; punti(6); toast(pesca(BRAVO));
+            sel = null; fatti++; if (pulita) punti(6); pulita = true; toast(pesca(BRAVO));
             if (fatti === C.length) { box.querySelector('.st-esito').innerHTML = '<div class="st-spiega ok">🎉 Tutte le coppie trovate' + (errori ? ' (' + errori + ' tentativi a vuoto)' : ' senza errori!') + '</div>'; fine(); }
-          } else { errori++; b.classList.add('no'); setTimeout(function () { b.classList.remove('no'); }, 450); }
+          } else { errori++; pulita = false; b.classList.add('no'); setTimeout(function () { b.classList.remove('no'); }, 450); }
         };
       });
     }
     function esOrdina(box, fine) {
-      var P = arr(L.sequenza.passi), ord = mescola(P.map(function (_, i) { return i; }));
+      var P = arr(L.sequenza.passi), ord = mescola(P.map(function (_, i) { return i; })), prove = 0;
       if (ord.every(function (v, i) { return v === i; })) ord.reverse();
       function disegna(controllato) {
         box.innerHTML = '<div class="st-card st-entra"><p class="st-dom" style="padding:0">' + esc(L.sequenza.titolo || 'Metti in ordine') + '</p><p class="st-nota">Usa le frecce per spostare i passaggi.</p><ol class="st-ordina">' +
@@ -560,8 +570,8 @@ window.STUDIO = (function () {
         });
         box.querySelector('#st-ctrl').onclick = function () {
           var giusti = ord.filter(function (v, i) { return v === i; }).length;
-          disegna(true);
-          if (giusti === ord.length) { punti(15); toast('Sequenza perfetta! 🔢'); box.querySelector('#st-ctrl').remove(); box.querySelector('.st-esito').innerHTML = '<div class="st-spiega ok">🎉 Tutto nell\'ordine giusto!</div>'; fine(); }
+          disegna(true); prove++;
+          if (giusti === ord.length) { punti(prove === 1 ? 15 : 5); toast('Sequenza perfetta! 🔢'); box.querySelector('#st-ctrl').remove(); box.querySelector('.st-esito').innerHTML = '<div class="st-spiega ok">🎉 Tutto nell\'ordine giusto!</div>'; fine(); }
           else box.querySelector('.st-esito').innerHTML = '<div class="st-spiega no">' + giusti + ' su ' + ord.length + ' al posto giusto (in verde). Sposta quelli rossi e ricontrolla.</div>';
         };
       }
@@ -601,23 +611,23 @@ window.STUDIO = (function () {
       arr(L.vero_falso).forEach(function (q) { pool.push({ q: q, t: 'vf' }); });
       arr(L.completa).forEach(function (q) { pool.push({ q: q, t: 'completa' }); });
       var scelte = mescola(pool).slice(0, 10);
-      el.innerHTML = '<h2>La sfida finale</h2><p class="st-sot">10 domande miste. Niente fretta, niente timer: conta solo azzeccarle al primo colpo.</p><div id="st-sf"></div>';
+      el.innerHTML = '<h2>La sfida finale</h2><p class="st-sot">' + scelte.length + ' domande miste. Niente fretta, niente timer: conta solo azzeccarle al primo colpo.</p><div id="st-sf"></div>';
       var box = el.querySelector('#st-sf');
       serie(box, scelte.map(function (x) {
         var q = x.q;
-        if (x.t === 'vf') return { dom: 'Vero o falso? ' + q.affermazione, html: '<small class="st-cont">Vero o falso?</small><br>' + esc(q.affermazione), opz: ['👍 Vero', '👎 Falso'], giusta: q.vero ? 0 : 1, spiega: q.spiegazione, vf: true };
+        if (x.t === 'vf') return { t: q.affermazione, dom: 'Vero o falso? ' + q.affermazione, html: '<small class="st-cont">Vero o falso?</small><br>' + esc(q.affermazione), opz: ['👍 Vero', '👎 Falso'], giusta: q.vero ? 0 : 1, spiega: q.spiegazione, vf: true };
         if (x.t === 'completa') {
           var o = mescola([q.risposta].concat(arr(q.distrattori).slice(0, 3))), p = String(q.frase).split(/_{2,}/);
-          return { dom: String(q.frase).replace(/_{2,}/, ' … '), html: esc(p[0]) + '<span class="st-buco">?</span>' + esc(p.slice(1).join(' ')), opz: o, giusta: o.indexOf(q.risposta), chips: true, buco: true };
+          return { t: q.frase, dom: String(q.frase).replace(/_{2,}/, ' … '), html: esc(p[0]) + '<span class="st-buco">?</span>' + esc(p.slice(1).join(' ')), opz: o, giusta: o.indexOf(q.risposta), chips: true, buco: true };
         }
         var ord = mescola(q.opzioni.map(function (_, i) { return i; }));
-        return { dom: q.domanda, html: esc(q.domanda), opz: ord.map(function (i) { return q.opzioni[i]; }), giusta: ord.indexOf(q.corretta), spiega: q.spiegazione };
+        return { t: q.domanda, dom: q.domanda, html: esc(q.domanda), opz: ord.map(function (i) { return q.opzioni[i]; }), giusta: ord.indexOf(q.corretta), spiega: q.spiegazione };
       }), function (giuste) {
-        var n = scelte.length, stelle = giuste >= n ? 3 : giuste >= n * 0.7 ? 2 : 1;
-        stato.sfida = Math.max(stato.sfida || 0, giuste); fatta('sfida'); punti(stelle * 10); coriandoli();
-        box.innerHTML = '<div class="st-card st-finale st-entra"><div class="st-medaglia">' + ['', '🥉', '🥈', '🥇'][stelle] + '</div>' +
+        var n = scelte.length, stelle = giuste >= n ? 3 : giuste >= n * 0.7 ? 2 : giuste >= n * 0.4 ? 1 : 0;
+        stato.sfida = Math.max(stato.sfida || 0, giuste); stato.sfidaN = n; fatta('sfida'); if (stelle) { punti(stelle * 10); coriandoli(); }
+        box.innerHTML = '<div class="st-card st-finale st-entra"><div class="st-medaglia">' + ['💪', '🥉', '🥈', '🥇'][stelle] + '</div>' +
           '<div class="st-stelle">' + [0, 1, 2].map(function (k) { return '<span style="animation-delay:' + (0.3 + k * 0.25) + 's">' + (k < stelle ? '⭐' : '☆') + '</span>'; }).join('') + '</div>' +
-          '<h2>' + giuste + ' su ' + n + ' al primo colpo!</h2><p class="st-sot">' + (stelle === 3 ? 'Sei pronto/a per l\'interrogazione. 💪' : stelle === 2 ? 'Ci sei quasi: ripassa le flashcard e riprova.' : 'Rifai il giro delle idee e dei trucchi, poi ritenta: andrà meglio.') + '</p>' +
+          '<h2>' + giuste + ' su ' + n + ' al primo colpo' + (stelle > 1 ? '!' : '') + '</h2><p class="st-sot">' + (stelle === 3 ? 'Sei pronto/a per l\'interrogazione. 💪' : stelle === 2 ? 'Ci sei quasi: ripassa le flashcard e riprova.' : 'Rifai il giro delle idee e dei trucchi, poi ritenta: andrà meglio.') + (giuste < n ? ' Le domande sbagliate le ritrovi nella prossima tappa, in «I miei errori».' : '') + '</p>' +
           '<div class="st-azioni" style="justify-content:center"><button type="button" class="st-btn" data-tappa="5">↺ Riprova</button><button type="button" class="st-btn pieno" data-avanti="sfida">Le cose da ricordare →</button></div></div>';
       }, { aiuto: false });
     }
@@ -625,14 +635,21 @@ window.STUDIO = (function () {
     /* ═══ 7. DA RICORDARE ═══ */
     function tappaRicorda(el) {
       var R = arr(L.da_ricordare);
-      var tot = TAPPE.length - 1, fatte = TAPPE.filter(function (t) { return stato.fatte[t.id]; }).length;
-      el.innerHTML = '<h2>Le cose da ricordare</h2><p class="st-sot">Se ti resta in testa solo questo, sei a posto. Ascoltale prima di dormire: il sonno fissa i ricordi.</p>' +
+      var tot = TAPPE.length - 1, F = stato.fatte, fatte = TAPPE.filter(function (t) { return t.id !== 'ricorda' && F[t.id]; }).length;
+      /* studiata = le idee lette e almeno una prova. Chi salta qui trova le frasi, ma la lezione non risulta fatta e non entra nel ripasso */
+      var studiata = !!(F.idee && (F.allena || F.flash || F.sfida)), manca = F.idee ? 3 : 1;
+      el.innerHTML = '<h2>Le cose da ricordare</h2><p class="st-sot">' + (studiata ? 'Se ti resta in testa solo questo, sei a posto. Ascoltale prima di dormire: il sonno fissa i ricordi.' : 'Le frasi essenziali della lezione. Leggerle è un buon inizio, ma per ricordarle bisogna mettersi alla prova.') + '</p>' +
         '<div class="st-card st-entra">' + tastoVoce(R.join('. ')) + '<ol class="st-ricorda">' + R.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol></div>' +
-        '<div class="st-card st-finale st-entra"><div class="st-medaglia">' + (L.icona || '🎓') + '</div><h2>' + esc(L.titolo) + '</h2><p class="st-sot">Tappe completate: ' + Math.min(fatte, tot) + ' di ' + tot + ' · ⭐ ' + stato.punti + ' punti' + (stato.sfida ? ' · sfida ' + stato.sfida + '/10' : '') + '</p>' +
-        '<p class="st-nota">🔁 <b>Il trucco del ripasso</b>: ci pensa la Sala studio. <b>Domani</b>, <b>tra 3 giorni</b> e <b>tra una settimana</b>, aprendo la Sala studio su questo dispositivo, trovi un ripasso lampo di 5 domande. È così che si ricorda per sempre.</p>' +
-        '<div class="st-azioni" style="justify-content:center"><button type="button" class="st-btn" data-tappa="4">🃏 Ripassa con le flashcard</button><button type="button" class="st-btn" id="st-azzera">↺ Ricomincia da zero</button></div></div>';
-      fatta('ricorda');
-      if (window.RIPASSO) RIPASSO.registra(L, opz.id || L.titolo, location.pathname + location.search + location.hash);
+        '<div id="st-errori"></div>' +
+        '<div class="st-card st-finale st-entra"><div class="st-medaglia">' + (L.icona || '🎓') + '</div><h2>' + esc(L.titolo) + '</h2><p class="st-sot">Tappe completate: ' + fatte + ' di ' + tot + ' · ⭐ ' + stato.punti + ' punti' + (stato.sfida ? ' · sfida ' + stato.sfida + '/' + (stato.sfidaN || 10) : '') + '</p>' +
+        (studiata ? '<p class="st-nota">🔁 <b>Il trucco del ripasso</b>: ci pensa la Sala studio. <b>Domani</b>, <b>tra 3 giorni</b> e <b>tra una settimana</b>, aprendo la Sala studio su questo dispositivo, trovi un ripasso lampo di 5 domande. Se va male, si rifà il giorno dopo.</p>' :
+          '<p class="st-nota">🔁 <b>Manca poco per il ripasso</b>: ' + (F.idee ? 'fai almeno una prova (Allenati, Flashcard o Sfida finale)' : 'passa dalle idee chiave e fai almeno una prova (Allenati, Flashcard o Sfida finale)') + '. Poi la Sala studio ti ripropone la lezione nei giorni giusti.</p>') +
+        '<div class="st-azioni" style="justify-content:center">' + (studiata ? '<button type="button" class="st-btn" data-tappa="4">🃏 Ripassa con le flashcard</button>' : '<button type="button" class="st-btn pieno" data-tappa="' + manca + '">' + (F.idee ? '🎯 Vai ad Allenati' : '💡 Vai alle idee') + '</button>') + '<button type="button" class="st-btn" id="st-azzera">↺ Ricomincia da zero</button></div></div>';
+      if (window.MEMORIA) MEMORIA.errori(el.querySelector('#st-errori'), String(opz.id || '').replace(/-app$/, ''));
+      if (studiata) {
+        fatta('ricorda');
+        if (window.RIPASSO) RIPASSO.registra(L, opz.id || L.titolo, location.pathname + location.search + location.hash);
+      }
       el.querySelector('#st-azzera').onclick = function () { FINESTRA.chiedi({ titolo: 'Ricominciare da zero?', testo: 'Tappe fatte e punti di questa lezione si cancellano.', si: 'Ricomincia', pericolo: true }).then(function (ok) { if (ok) { stato = { fatte: {}, punti: 0, vista: 0 }; salva(); radice.querySelector('.st-punti b').textContent = 0; vai(0, true); } }); };
     }
 
@@ -640,5 +657,5 @@ window.STUDIO = (function () {
   }
 
   /* anche per i formati (aula/studio/formati.js): escape room, mappa, sfida a squadre e gli altri modi */
-  return { avvia: avvia, esc: esc, toast: toast, mescola: mescola, pesca: pesca, coriandoli: coriandoli, leggi: leggi, zitto: zitto, tastoVoce: tastoVoce, BRAVO: BRAVO, minutiTotali: minutiTotali, livello: livello, haApprofondita: haApprofondita, pulisciApprofondita: pulisciApprofondita, haArea: haArea, area: area, testoVero: testoVero };
+  return { avvia: avvia, esc: esc, toast: toast, mescola: mescola, pesca: pesca, coriandoli: coriandoli, leggi: leggi, zitto: zitto, tastoVoce: tastoVoce, BRAVO: BRAVO, esito: esito, minutiTotali: minutiTotali, livello: livello, haApprofondita: haApprofondita, pulisciApprofondita: pulisciApprofondita, haArea: haArea, area: area, testoVero: testoVero };
 })();

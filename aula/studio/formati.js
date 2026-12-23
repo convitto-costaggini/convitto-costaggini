@@ -60,11 +60,11 @@ window.FORMATI = (function () {
           var i = +b.getAttribute('data-i'), esito = box.querySelector('.st-esito');
           if (i === d.giusta) {
             box.querySelectorAll('.st-scelta').forEach(function (x) { x.disabled = true; });
-            b.classList.add('ok'); toast(S.pesca(S.BRAVO));
+            b.classList.add('ok'); toast(S.pesca(S.BRAVO)); if (!sbagliate) S.esito(d.testo, true);
             if (d.buco) { var bu = box.querySelector('.st-buco'); bu.textContent = d.opz[i]; bu.classList.add('ok'); }
             setTimeout(function () { k++; una(); }, d.spiega && sbagliate ? 1600 : 900);
           } else {
-            b.classList.add('no'); b.disabled = true; sbagliate++; if (conto) conto();
+            b.classList.add('no'); b.disabled = true; if (!sbagliate) S.esito(d.testo, false); sbagliate++; if (conto) conto();
             esito.innerHTML = '<div class="st-spiega no">🤔 Non è questa. ' + (d.spiega ? '<br>💡 Aiuto: ' + esc(d.spiega) : 'Rileggi con calma e riprova.') + '</div>';
           }
         };
@@ -168,7 +168,7 @@ window.FORMATI = (function () {
       box.querySelectorAll('.st-scelta').forEach(function (b) {
         b.onclick = function () {
           box.querySelectorAll('.st-scelta').forEach(function (x) { x.disabled = true; });
-          var es = box.querySelector('.st-esito');
+          var es = box.querySelector('.st-esito'); S.esito(d.testo, +b.getAttribute('data-i') === d.giusta);
           if (+b.getAttribute('data-i') === d.giusta) { b.classList.add('ok'); fila++; toast(S.pesca(S.BRAVO)); setTimeout(una, 900); }
           else {
             b.classList.add('no'); box.querySelectorAll('.st-scelta')[d.giusta].classList.add('ok'); if (conto) conto();
@@ -714,6 +714,7 @@ window.FORMATI = (function () {
         q.querySelectorAll('[data-i]').forEach(function (b) {
           b.onclick = function () {
             q.querySelectorAll('[data-i]').forEach(function (x) { x.disabled = true; });
+            S.esito(d.testo, +b.getAttribute('data-i') === d.giusta);
             if (+b.getAttribute('data-i') === d.giusta) { giuste++; b.classList.add('ok'); R.querySelector('#fm-punti').textContent = giuste; }
             else { b.classList.add('no'); q.querySelectorAll('[data-i]')[d.giusta].classList.add('ok'); errori.push(d); }
             setTimeout(una, 450);
@@ -925,6 +926,7 @@ window.FORMATI = (function () {
         b.onclick = function () {
           if (scelta === null) return;
           var f = FIDUCIA[+b.getAttribute('data-f')], giusta = scelta === d.giusta, v = giusta ? f[2] : f[3];
+          if (!giusta || f[3] < 0) S.esito(d.testo, giusta); /* indovinata tirando a caso: non vale come saputa */
           punti += v; log.push({ d: d, f: +b.getAttribute('data-f'), ok: giusta, data: d.opz[scelta] });
           R.querySelectorAll('[data-i],[data-f]').forEach(function (x) { x.disabled = true; });
           b.classList.add('sel');

@@ -70,8 +70,8 @@ window.APPROFONDIMENTO = (function () {
     radice.classList.add('st', 'ap');
     radice.innerHTML =
       '<div class="st-barra"><div class="w">' +
-        '<button type="button" data-z="-1" aria-label="Testo più piccolo">A−</button>' +
-        '<button type="button" data-z="1" aria-label="Testo più grande">A+</button>' +
+        '<button type="button" data-z="-1" aria-label="A− Testo più piccolo">A−</button>' +
+        '<button type="button" data-z="1" aria-label="A+ Testo più grande">A+</button>' +
         '<button type="button" data-largo aria-pressed="false" title="Lettere e righe più distanziate">↔ Spazi</button>' +
         '<button type="button" data-zitto aria-label="Ferma la voce">🔇</button>' +
         '<span class="st-punti" aria-live="polite">⭐ <b>' + stato.punti + '</b></span>' +
@@ -433,7 +433,7 @@ window.APPROFONDIMENTO = (function () {
         function chiudi(puntata) {
           if (chiusa) return; chiusa = true; clearInterval(iv);
           var ok = scelta >= 0 && ord[scelta] === q.corretta, d = puntata ? (ok ? puntata : -puntata) : 0;
-          tot += d; if (puntata === 3) { sicuri++; if (ok) sicuriOk++; }
+          S.esito(q.domanda, ok); tot += d; if (puntata === 3) { sicuri++; if (ok) sicuriOk++; }
           el.querySelectorAll('#ap-sf button, #ap-sf-p button').forEach(function (y) { y.disabled = true; });
           el.querySelectorAll('#ap-sf button').forEach(function (y) { if (ord[+y.getAttribute('data-n')] === q.corretta) y.classList.add('ok'); });
           if (scelta >= 0 && !ok) el.querySelector('#ap-sf [data-n="' + scelta + '"]').classList.add('no');
@@ -458,17 +458,19 @@ window.APPROFONDIMENTO = (function () {
 
     /* ═══ 📌 DA RICORDARE e le medaglie ═══ */
     FN.ricorda = function (el) {
-      var prima = !stato.fatte.ricorda;
-      fatta('ricorda');
+      /* studiata = il dossier letto e almeno un'altra tappa (se no, niente «fatta» e niente ripasso) */
+      var prima = !stato.fatte.ricorda, studiata = !!stato.fatte.dossier && Object.keys(stato.fatte).some(function (k) { return k !== 'dossier' && k !== 'ricorda' && stato.fatte[k]; });
+      if (studiata) fatta('ricorda');
       var v = vinte(), R = arr(A.da_ricordare).length ? A.da_ricordare : arr(L.da_ricordare);
       el.innerHTML = '<h2>📌 Da ricordare</h2><p class="st-sot">Le frasi dell\'esperto da sapere bene.</p>' +
         (R.length ? '<div class="st-card st-entra">' + tastoVoce(R.join('. ')) + '<ol class="st-ricorda">' + R.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol></div>' : '') +
         '<div class="st-card st-finale st-entra"><div class="st-stelle" aria-hidden="true">' + MEDAGLIE.map(function (m) { return v.indexOf(m.id) >= 0 ? m.ic : '▫️'; }).join(' ') + '</div>' +
         '<h2>' + (v.length === 3 ? 'Tutte e tre le medaglie!' : v.length ? 'Medaglie: ' + v.length + ' su 3' : 'Le medaglie ti aspettano') + '</h2>' +
         '<p class="st-sot">' + (v.length === 3 ? 'Hai fatto tutta l\'Area di approfondimento: ora sai questo argomento come un professionista.' : 'Per ogni medaglia completa le tappe del suo colore. Puoi tornarci quando vuoi.') + '</p>' +
-        '<p class="st-nota">⭐ Punti in tutto: ' + stato.punti + ' · Fra 1, 3 e 7 giorni la Sala studio ti proporrà un ripasso.</p></div>';
+        '<p class="st-nota">⭐ Punti in tutto: ' + stato.punti + ' · ' + (studiata ? 'Fra 1, 3 e 7 giorni la Sala studio ti proporrà un ripasso.' : 'Per entrare nel ripasso leggi il dossier e fai almeno un\'altra tappa.') + '</p></div><div id="ap-errori"></div>';
+      if (window.MEMORIA) MEMORIA.errori(el.querySelector('#ap-errori'), opz.id);
       if (v.length === 3 && prima) S.coriandoli();
-      if (window.RIPASSO) {
+      if (window.RIPASSO && studiata) {
         var dom = arr(A.sfida).map(function (q) { return { d: q.domanda, o: q.opzioni.slice(0, 4), g: Math.min(q.corretta, 3), s: q.spiegazione || '' }; }).filter(function (q) { return q.g < q.o.length; });
         try { RIPASSO.registra(S.livello(L, 'approfondita'), (opz.id || 'lezione') + '-app', location.href, dom); } catch (e) {}
       }

@@ -15,7 +15,7 @@
   <meta name="theme-color" content="#2C3E2D"/>
   <link rel="stylesheet" href="fonts.css"/>
   <link rel="stylesheet" href="style.min.css"/>
-  <link rel="stylesheet" href="aula/studio/studio.css?v=20261218"/>
+  <link rel="stylesheet" href="aula/studio/studio.css?v=20261223b"/>
   <link rel="icon" href="favicon.ico" sizes="any"/>
   <script src="app.js" defer></script>
 </head>
@@ -33,7 +33,8 @@
     </div>
   </section>
   <div id="st-ripasso" class="st-palco" style="padding-bottom:0"></div>
-  <div id="st-livello"></div>
+  <div id="st-inizio"></div>
+  <div id="st-caldo" class="st-palco" style="padding-top:0;padding-bottom:0"></div>
   <div id="st-modi"></div>
   <div id="st-app"></div>
 </main>
@@ -41,11 +42,12 @@
 <script src="supabase.js"></script>
 <script src="aula/lingue/pacchetto.js"></script>
 <script src="aula/lingue/finestra.js"></script>
-<script src="aula/studio/studio.js?v=20261223"></script>
-<script src="aula/studio/approfondimento.js?v=20261218"></script>
-<script src="aula/studio/formati.js?v=20261215"></script>
+<script src="aula/studio/studio.js?v=20261223b"></script>
+<script src="aula/studio/approfondimento.js?v=20261223b"></script>
+<script src="aula/studio/formati.js?v=20261223b"></script>
 <script src="aula/studio/demo.js?v=20261218"></script>
-<script src="aula/studio/ripasso.js"></script>
+<script src="aula/studio/ripasso.js?v=20261223b"></script>
+<script src="aula/studio/memoria.js?v=20261223b"></script>
 <script>
 (function () {
   var esc = STUDIO.esc, $ = function (id) { return document.getElementById(id); };
@@ -61,12 +63,13 @@
     $('st-tit').innerHTML = '<span class="ic" aria-hidden="true">' + esc(L.icona || '📚') + '</span>' + esc(L.titolo);
     $('st-sot').textContent = L.sottotitolo || '';
     if (id && id !== 'DEMO' && id.length === 6) { $('st-cod').hidden = false; $('st-cod').textContent = 'Codice ' + id; }
-    var M = modi(L, id);
-    livelli(L, M);
-    /* se è il giorno del ripasso di questa lezione lo propone; se no, un riscaldamento sull'ultima lezione fatta */
-    if (window.RIPASSO) RIPASSO.invito($('st-ripasso'), id);
+    if (window.MEMORIA) MEMORIA.lezione({ id: id, titolo: L.titolo, icona: L.icona || '📚', materia: L.materia || '' }, L);
+    /* se è il giorno del ripasso di questa lezione lo propone in cima; se no, sotto «Comincia», un riscaldamento sull'ultima lezione fatta */
+    if (window.RIPASSO) RIPASSO.invito($('st-ripasso'), id, $('st-caldo'));
+    modi(L, id);
   }
-  /* «Come vuoi studiare?»: la stessa lezione in undici modi (?m= nel link) */
+  /* La schermata d'inizio: un solo pulsante grande («Comincia» o «Riprendi»), gli altri modi e l'Area di approfondimento sotto.
+     Con ?m=, ?v=app o ?riprendi=1 nel link si entra subito. */
   var MODI = [
     ['percorso', '🧭', 'Percorso guidato', '7 tappe, da solo'],
     ['escape', '🔐', 'Escape room', 'apri i lucchetti'],
@@ -81,27 +84,55 @@
     ['squadre', '🏆', 'Sfida a squadre', 'alla LIM, con la classe']
   ];
   function modi(Lbase, id) {
-    var q = new URLSearchParams(location.search), m = q.get('m'), aperto = !m;
-    var liv = q.get('v') === 'app' && STUDIO.haApprofondita(Lbase) ? 'approfondita' : 'ridotta';
-    var L = STUDIO.livello(Lbase, liv);
+    var q = new URLSearchParams(location.search), m = q.get('m'), haApp = STUDIO.haApprofondita(Lbase), area = haApp && STUDIO.haArea(Lbase) && window.APPROFONDIMENTO;
+    var liv = q.get('v') === 'app' && haApp ? 'approfondita' : 'ridotta';
+    var subito = !!m || liv === 'approfondita' || q.has('riprendi');
     if (!MODI.some(function (x) { return x[0] === m; })) m = 'percorso';
-    /* la scelta si vede tutta all'inizio; dopo, resta una riga sola con «Cambia modo» */
     /* l'Area di approfondimento ha un percorso suo: la scelta dei modi non serve */
-    function inArea() { return liv === 'approfondita' && STUDIO.haArea(Lbase) && window.APPROFONDIMENTO; }
-    function barra() {
-      $('st-modi').hidden = !!inArea();
-      if (inArea()) return;
-      var x = MODI.filter(function (y) { return y[0] === m; })[0];
-      $('st-modi').innerHTML = '<nav class="fm-modi st" aria-label="Come vuoi studiare?">' + (aperto
-        ? '<p class="fm-modi-t">Come vuoi studiare?</p><div class="fm-modi-r">' + MODI.map(function (y) {
-            return '<button type="button" data-m="' + y[0] + '" aria-pressed="' + (y[0] === m) + '"><span class="ic" aria-hidden="true">' + y[1] + '</span><b>' + y[2] + '</b><small>' + y[3] + '</small></button>';
-          }).join('') + '</div>'
-        : '<div class="fm-modi-chiuso"><span>Stai studiando con: <b>' + x[1] + ' ' + x[2] + '</b></span><button type="button" data-cambia aria-expanded="false">Cambia modo ▾</button></div>') + '</nav>';
-    }
-    function apri() {
+    function inArea() { return liv === 'approfondita' && area; }
+    /* dove sono salvati i progressi di ciò che si sta studiando */
+    function chiave() { return inArea() ? 'studio-area-' + id : 'studio-' + id + (liv === 'approfondita' ? '-app' : ''); }
+    function minuti(nome) { return area && nome === 'approfondita' ? APPROFONDIMENTO.minuti(Lbase) : STUDIO.minutiTotali(STUDIO.livello(Lbase, nome)); }
+
+    function inizio(fuoco) {
       STUDIO.zitto();
-      /* un contenitore nuovo a ogni cambio: nessun resto del modo di prima */
-      var vecchio = $('st-app'), nuovo = document.createElement('div'); nuovo.id = 'st-app'; vecchio.parentNode.replaceChild(nuovo, vecchio);
+      if (area) liv = 'ridotta';
+      $('st-modi').innerHTML = ''; nuovoSpazio();
+      var p = window.MEMORIA ? MEMORIA.punto({ p: chiave() }) : {}, s = null;
+      try { s = JSON.parse(localStorage.getItem(chiave()) || 'null'); } catch (e) {}
+      var iniziata = !!(s && (s.vista || Object.keys(s.fatte || {}).length));
+      $('st-inizio').innerHTML = '<section class="in st" aria-labelledby="in-t"><h2 id="in-t" class="fm-modi-t" tabindex="-1">Come vuoi studiare?</h2>' +
+        '<button type="button" class="in-via" data-m="percorso"><span class="ic" aria-hidden="true">▶</span><span><b>' + (p.finita ? 'Rivedi la lezione' : iniziata ? 'Riprendi' : 'Comincia') + '</b>' +
+          '<small>' + (iniziata && !p.finita ? esc(p.testo) : '🧭 Percorso guidato · circa ' + minuti(liv) + ' minuti, anche in più volte') + '</small></span></button>' +
+        '<details class="in-altri"><summary>Preferisci un gioco? Altri ' + (MODI.length - 1) + ' modi di studiarla</summary><div class="fm-modi-r">' + MODI.slice(1).map(function (y) {
+          return '<button type="button" data-m="' + y[0] + '"><span class="ic" aria-hidden="true">' + y[1] + '</span><b>' + y[2] + '</b><small>' + y[3] + '</small></button>';
+        }).join('') + '</div></details>' +
+        (!haApp ? '' : '<button type="button" class="in-app" data-liv="' + (liv === 'approfondita' ? 'ridotta' : 'approfondita') + '"><span class="ic" aria-hidden="true">' + (liv === 'approfondita' ? '📘' : '🚀') + '</span><span><b>' +
+          (liv === 'approfondita' ? 'Torna alla versione ridotta' : area ? 'Area di approfondimento' : 'Versione approfondita') + '</b><small>' +
+          (liv === 'approfondita' ? 'L\'essenziale, ben spiegato' : area ? 'Per andare più a fondo: dossier, casi e sfida dell\'esperto' : 'Più a fondo, con casi e domande che fanno ragionare') + ' · circa ' + minuti(liv === 'approfondita' ? 'ridotta' : 'approfondita') + ' minuti</small></span></button>') +
+        '</section>';
+      if (fuoco) { $('in-t').focus({ preventScroll: true }); $('st-inizio').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    }
+    /* un contenitore nuovo a ogni cambio: nessun resto del modo di prima */
+    function nuovoSpazio() {
+      var vecchio = $('st-app'), nuovo = document.createElement('div'); nuovo.id = 'st-app'; nuovo.tabIndex = -1;
+      vecchio.parentNode.replaceChild(nuovo, vecchio); return nuovo;
+    }
+    function link(k, v) { var u = new URL(location.href); if (v) u.searchParams.set(k, v); else u.searchParams.delete(k); history.replaceState(null, '', u); }
+
+    function apri(scorri) {
+      STUDIO.zitto();
+      $('st-inizio').innerHTML = ''; $('st-caldo').innerHTML = '';
+      link('m', m === 'percorso' ? '' : m); link('v', liv === 'approfondita' ? 'app' : ''); link('riprendi', '');
+      var x = inArea() ? ['', '🚀', 'Area di approfondimento'] : MODI.filter(function (y) { return y[0] === m; })[0];
+      $('st-modi').innerHTML = '<nav class="fm-modi st" aria-label="Il modo di studiare"><div class="fm-modi-chiuso"><span>Stai studiando con: <b>' + x[1] + ' ' + x[2] + '</b></span><button type="button" data-cambia>Cambia modo</button></div></nav>';
+      var L = STUDIO.livello(Lbase, liv), nuovo = nuovoSpazio();
+      /* per «Riprendi da dove eri»; la sfida a squadre è alla LIM, non è lo studio di una persona */
+      if (window.MEMORIA && m !== 'squadre') {
+        var lungo = location.hash.match(/[#&]l=[A-Za-z0-9_-]+/);
+        MEMORIA.recente({ p: chiave(), area: !!inArea(), titolo: Lbase.titolo, icona: Lbase.icona || '📚',
+          url: 'aula/studio/lezione.html?riprendi=1' + (lungo ? '' : '&c=' + id) + (liv === 'approfondita' ? '&v=app' : '') + (lungo ? '#' + lungo[0].slice(1) : '') });
+      }
       if (inArea()) APPROFONDIMENTO.avvia(Lbase, nuovo, { id: id });
       else if (m === 'percorso') STUDIO.avvia(L, nuovo, { id: liv === 'approfondita' ? id + '-app' : id });
       else if (window.FORMATI && typeof FORMATI[m] === 'function') { try { sessionStorage.removeItem('studio-ricarica'); } catch (e) {} nuovo.classList.add('st'); FORMATI[m](L, nuovo); }
@@ -111,50 +142,19 @@
         if (!gia) { var u2 = new URL(location.href); u2.searchParams.set('r', Date.now()); location.replace(u2); return; }
         nuovo.innerHTML = '<div class="st-palco st"><div class="st-card st-avviso"><p style="margin:0">Questo modo non si è caricato: il dispositivo sta usando una copia vecchia della pagina. Chiudi e riapri il browser, poi riprova.</p></div></div>';
       }
+      if (scorri) { nuovo.focus({ preventScroll: true }); $('st-modi').firstChild.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     }
-    $('st-modi').addEventListener('click', function (e) {
-      if (e.target.closest('[data-cambia]')) { aperto = true; barra(); var p = $('st-modi').querySelector('[aria-pressed="true"]'); if (p) p.focus(); return; }
-      var b = e.target.closest('[data-m]'); if (!b) return;
-      m = b.getAttribute('data-m'); aperto = false;
-      var u = new URL(location.href);
-      if (m === 'percorso') u.searchParams.delete('m'); else u.searchParams.set('m', m);
-      history.replaceState(null, '', u);
-      barra(); apri();
-      $('st-modi').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-    barra(); apri();
-    return {
-      livello: function () { return liv; },
-      cambia: function (nome) {
-        if (nome === liv) return;
-        liv = nome; L = STUDIO.livello(Lbase, liv);
-        var u = new URL(location.href);
-        if (liv === 'approfondita') u.searchParams.set('v', 'app'); else u.searchParams.delete('v');
-        history.replaceState(null, '', u);
-        barra(); apri();
+    $('st-modi').addEventListener('click', function (e) { if (e.target.closest('[data-cambia]')) inizio(true); });
+    $('st-inizio').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-m],[data-liv]'); if (!b) return;
+      if (b.hasAttribute('data-m')) m = b.getAttribute('data-m');
+      else {
+        liv = b.getAttribute('data-liv'); m = 'percorso';
+        if (!area) return inizio(true); /* la prima forma dell'approfondita si studia negli stessi modi: si sceglie da qui */
       }
-    };
-  }
-  /* «Quale versione vuoi studiare?»: compare solo se la lezione ha anche l'approfondita */
-  function livelli(L, M) {
-    var box = $('st-livello');
-    if (!STUDIO.haApprofondita(L)) { box.innerHTML = ''; return; }
-    var area = STUDIO.haArea(L) && window.APPROFONDIMENTO;
-    var mR = STUDIO.minutiTotali(L), mA = area ? APPROFONDIMENTO.minuti(L) : STUDIO.minutiTotali(STUDIO.livello(L, 'approfondita'));
-    function disegna() {
-      var a = M.livello() === 'approfondita';
-      box.innerHTML = '<section class="fm-liv st" aria-labelledby="fm-liv-t"><p class="fm-modi-t" id="fm-liv-t">Quale versione vuoi studiare?</p><div class="fm-liv-r" role="group" aria-labelledby="fm-liv-t">' +
-        '<button type="button" data-liv="ridotta" aria-pressed="' + !a + '"><span class="ic" aria-hidden="true">📘</span><b>Ridotta</b><small>L\'essenziale, ben spiegato · circa ' + mR + ' minuti</small></button>' +
-        '<button type="button" data-liv="approfondita" aria-pressed="' + a + '"><span class="ic" aria-hidden="true">🚀</span><b>' + (area ? 'Area di approfondimento' : 'Approfondita') + '</b><small>' + (area ? 'Dossier, casi, ragionamento, scrittura e sfida dell\'esperto' : 'Più a fondo, con casi e domande che fanno ragionare') + ' · circa ' + mA + ' minuti</small></button>' +
-        '</div></section>';
-    }
-    box.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-liv]'); if (!b) return;
-      M.cambia(b.getAttribute('data-liv')); disegna();
-      var n = box.querySelector('[aria-pressed="true"]'); if (n) n.focus();
-      STUDIO.toast(M.livello() === 'approfondita' ? (area ? 'Area di approfondimento 🚀' : 'Versione approfondita 🚀') : 'Versione ridotta 📘');
+      apri(true);
     });
-    disegna();
+    if (subito) apri(q.has('riprendi')); else inizio();
   }
   window.addEventListener('hashchange', function () { location.reload(); });
   var q = new URLSearchParams(location.search), c = (q.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');

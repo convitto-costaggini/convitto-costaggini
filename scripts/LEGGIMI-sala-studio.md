@@ -13,6 +13,15 @@
 - `aula/studio/lezione.html?c=DEMO` è una lezione di esempio completa (`aula/studio/demo.js`).
 - La funzione `scripts/studio-genera/index.ts` (pubblicata su Supabase) legge e scrive la tabella `studio_lezioni`.
 
+## L'inizio della lezione, gli errori e il ripasso
+- `lezione.html` si apre su una schermata con un solo pulsante grande («Comincia» o «Riprendi»); gli altri modi e l'Area di
+  approfondimento sono sotto. Con `&m=...`, `&v=app` o `riprendi=1` nel link si entra subito.
+- `aula/studio/memoria.js`: «I miei errori» (`localStorage` `studio-errori`) e «Riprendi da dove eri» (`studio-recenti`).
+  Una domanda sbagliata esce dall'elenco quando si risponde giusto in due giorni diversi. «Computer condiviso?» cancella tutto.
+  Resta tutto sul dispositivo: niente nomi, niente invii.
+- `aula/studio/ripasso.js`: una lezione entra nel ripasso solo se si sono viste le idee e fatta almeno una prova. Con meno del 60%
+  di risposte giuste il ripasso si rifà il giorno dopo, a partire dalle domande sbagliate (vale anche per Lingue e Matematica).
+
 ## Come si crea una lezione (nessun costo a consumo)
 1. In `aula/studio/docente.html` l'educatore scrive l'argomento e (se vuole) materia, anno, classe e indicazioni, e preme **Copia le istruzioni**.
 2. Apre Claude, ChatGPT o Gemini (versione gratuita o in abbonamento), allega le foto (pagine del libro, appunti o una mappa

@@ -86,7 +86,7 @@ const KB=[
   // ── WIFI E SMARTPHONE ──
   {k:['wifi','internet','connession','smartphone','telefonino','usare il telefono','cellulare','tablet','pc',
       'computer','navigar','essere online','streaming','social'],
-   r:'<strong>Wi-Fi</strong> disponibile in tutte le aree comuni. Lo smartphone è libero nelle ore di tempo libero (17:15–22:30). Durante lo studio guidato e le ore notturne si applicano le regole del Regolamento.'},
+   r:'<strong>Wi-Fi</strong> disponibile in tutte le aree comuni. Lo smartphone è libero nelle ore di tempo libero (17:30–19:15 e 20:30–22:00). Durante lo studio guidato e le ore notturne si applicano le regole del Regolamento.'},
   // ── EDUCATORI ──
   {k:['educatori','educator','chi sono','personale','staff','chi segue','chi si occupa','adulti',
       'chi controlla','chi vigila','chi lavora','contratto','ccnl','profilo professionale',

@@ -58,6 +58,7 @@
             <div class="da-grid da-grid-2">
               <div class="da-field"><label for="f-cognome">Cognome <span class="req">*</span></label><input type="text" name="cognome" required id="f-cognome"/></div>
               <div class="da-field"><label for="f-nome">Nome <span class="req">*</span></label><input type="text" name="nome" required id="f-nome"/></div>
+              <div class="da-field"><label for="f-sesso">Sesso <span class="req">*</span></label><select name="sesso" required id="f-sesso"><option value="">— seleziona —</option><option value="M">Maschio</option><option value="F">Femmina</option></select></div>
               <div class="da-field"><label for="f-nascita">Nato/a il <span class="req">*</span></label><input type="date" name="nascita" required id="f-nascita"/></div>
               <div class="da-field"><label for="f-luogo_nascita">a (luogo di nascita) <span class="req">*</span></label><input type="text" name="luogo_nascita" required id="f-luogo_nascita"/></div>
               <div class="da-field"><label for="f-nazionalita">Nazionalità</label><input type="text" name="nazionalita" placeholder="es. Italiana" id="f-nazionalita"/></div>
@@ -163,7 +164,7 @@
 
             <div class="da-doc">
               <div class="da-doc-hdr">Prima dell'avvio dell'anno scolastico ci si impegna ad allegare: <strong>certificato medico per attività sportiva non agonistica</strong>. Se non lo hai ancora, puoi inviarlo in un secondo momento: la scheda si invia comunque.</div>
-              <input type="file" class="da-doc-file" id="doc_certificato" accept="image/*,.pdf,.heic,.heif"/>
+              <input type="file" class="da-doc-file" id="doc_certificato" aria-label="Allega il certificato medico per attività sportiva non agonistica" accept="image/*,.pdf,.heic,.heif"/>
               <div class="da-doc-status" id="doc_certificato_status"></div>
               <div class="da-doc-alt">
                 <input type="checkbox" id="alt_certificato" name="all_certificato"/>
@@ -197,13 +198,14 @@
               <p style="font-family:var(--fu);font-size:.72rem;color:var(--bosco);font-weight:800;line-height:1.6">Convitto "Costaggini" — convitto@alberghierorieti.it</p>
             </div>
             <div style="display:flex;gap:.75rem;flex-wrap:wrap">
-              <button type="button" class="btn-stampa" onclick="window.print()">🖨️ Stampa</button>
+              <button type="button" class="btn-stampa" id="da-stampa" aria-describedby="da-stampa-nota">🖨️ Stampa</button>
               <button type="submit" class="btn-invia" id="da-submit">
                 <svg viewBox="0 0 24 24" width="16" height="16" style="fill:#fff"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
                 <span id="da-submit-label">Invia</span>
               </button>
             </div>
           </div>
+          <p id="da-stampa-nota" class="da-nota" style="margin:0;padding:0 1.5rem 1rem;text-align:right">Se il modulo è completo, «Stampa» lo invia anche al Convitto e poi apre la stampa.</p>
           <div id="da-wait" style="display:none;width:100%;padding:0 1.5rem 1rem;font-family:var(--fu);font-size:.72rem;color:#656b78;text-align:right"></div>
         </div>
 
@@ -344,6 +346,19 @@ daCaricaBozza();
 
 let daUltimoPayload = null;
 
+// «Stampa»: se il modulo è completo e non è ancora partito, prima lo invia e poi apre la stampa.
+// Se è vuoto o incompleto (per esempio per compilarlo a penna) stampa soltanto.
+let daStampaDopoInvio = false;
+document.getElementById('da-stampa').addEventListener('click', function() {
+  const form = document.getElementById('da-form');
+  const completo = Array.from(form.querySelectorAll('[required]')).every(el => el.type === 'checkbox' ? el.checked : el.value.trim());
+  const invia = document.getElementById('da-submit');
+  if (!completo) { window.print(); return; }
+  if (invia.disabled) return; // invio già in corso
+  daStampaDopoInvio = true;
+  invia.click();
+});
+
 document.getElementById('da-form').addEventListener('submit', function(e) {
   e.preventDefault();
 
@@ -369,6 +384,7 @@ document.getElementById('da-form').addEventListener('submit', function(e) {
   const datiStrutturati = {
     cognome: d.cognome || '',
     nome: d.nome || '',
+    sesso: d.sesso || '',
     nascita: d.nascita || '',
     luogo_nascita: d.luogo_nascita || '',
     nazionalita: d.nazionalita || '',
@@ -409,6 +425,7 @@ document.getElementById('da-form').addEventListener('submit', function(e) {
 
 CONVITTORE/TRICE
 Cognome e nome: ${nominativo}
+Sesso: ${d.sesso || ''}
 Classe: ${d.classe || ''}
 Nato/a il: ${d.nascita || ''} a ${d.luogo_nascita || ''}
 Nazionalità: ${d.nazionalita || '—'}
@@ -510,6 +527,7 @@ function daInviaScheda(payload) {
           if (dest) dest.innerHTML = '<p style="font-family:var(--fu);font-size:.72rem;color:var(--bosco);font-weight:800">✅ La scheda è stata correttamente inviata.</p>';
           document.getElementById('da-success').style.display = 'block';
           document.getElementById('da-success').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (daStampaDopoInvio) { daStampaDopoInvio = false; setTimeout(() => window.print(), 600); }
         } else {
           daMostraErrore();
         }
@@ -518,6 +536,7 @@ function daInviaScheda(payload) {
   });
 
   function daMostraErrore() {
+    daStampaDopoInvio = false;
     if (btn) { btn.disabled = false; }
     if (btnLabel) { btnLabel.textContent = 'Invia al Convitto'; }
     if (retryBtn) { retryBtn.disabled = false; retryBtn.textContent = "Riprova l'invio"; }

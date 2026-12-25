@@ -82,9 +82,9 @@
                 <label for="f-genitore_ruolo">Ruolo <span class="req">*</span></label>
                 <select name="genitore_ruolo" required id="f-genitore_ruolo">
                   <option value="">— seleziona —</option>
-                  <option>Padre</option>
-                  <option>Madre</option>
-                  <option>Tutore legale</option>
+                  <option value="Padre">Padre</option>
+                  <option value="Madre">Madre</option>
+                  <option value="Tutore legale">Tutore legale</option>
                 </select>
               </div>
               <div class="da-field">
@@ -352,13 +352,14 @@
               <p style="font-family:var(--fu);font-size:.72rem;color:var(--bosco);font-weight:800"><span style="font-size:.85em;font-weight:700"> Convitto — convitto@alberghierorieti.it</span></p>
             </div>
             <div style="display:flex;gap:.75rem;flex-wrap:wrap">
-              <button type="button" class="btn-stampa" onclick="window.print()">🖨️ Stampa</button>
+              <button type="button" class="btn-stampa" id="da-stampa" aria-describedby="da-stampa-nota">🖨️ Stampa</button>
               <button type="submit" class="btn-invia" id="da-submit">
                 <svg viewBox="0 0 24 24" width="16" height="16" style="fill:#fff"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
                 <span id="da-submit-label">Invia alla Segreteria</span>
              </button>
             </div>
           </div>
+          <p id="da-stampa-nota" class="da-nota" style="margin:0;padding:0 1.5rem 1rem;text-align:right">Se il modulo è completo, «Stampa» lo invia anche al Convitto e poi apre la stampa.</p>
           <div id="da-wait" style="display:none;width:100%;padding:0 1.5rem 1rem;font-family:var(--fu);font-size:.72rem;color:#656b78;text-align:right"></div>
         </div>
 
@@ -620,6 +621,19 @@ daCaricaBozza();
 // Ultimo payload costruito, riusato dal pulsante "Riprova l'invio"
 let daUltimoPayload = null;
 
+// «Stampa»: se il modulo è completo e non è ancora partito, prima lo invia e poi apre la stampa.
+// Se è vuoto o incompleto (per esempio per compilarlo a penna) stampa soltanto.
+let daStampaDopoInvio = false;
+document.getElementById('da-stampa').addEventListener('click', function() {
+  const form = document.getElementById('da-form');
+  const completo = Array.from(form.querySelectorAll('[required]')).every(el => el.type === 'checkbox' ? el.checked : el.value.trim());
+  const invia = document.getElementById('da-submit');
+  if (!completo) { window.print(); return; }
+  if (invia.disabled) return; // invio già in corso
+  daStampaDopoInvio = true;
+  invia.click();
+});
+
 document.getElementById('da-form').addEventListener('submit', function(e) {
   e.preventDefault();
 
@@ -642,6 +656,7 @@ document.getElementById('da-form').addEventListener('submit', function(e) {
   }
 
   if (!daAggiornaAvvisoTotale()) {
+    daStampaDopoInvio = false;
     document.getElementById('da-docs').scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
@@ -790,6 +805,7 @@ function daInviaDomanda(payload) {
         if (dest) dest.innerHTML = '<p style="font-family:var(--fu);font-size:.72rem;color:var(--bosco);font-weight:800">✅ La mail è stata correttamente inviata.</p>';
         document.getElementById('da-success').style.display = 'block';
         document.getElementById('da-success').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (daStampaDopoInvio) { daStampaDopoInvio = false; setTimeout(() => window.print(), 600); }
       } else {
         daMostraErrore();
       }
@@ -798,6 +814,7 @@ function daInviaDomanda(payload) {
   });
 
   function daMostraErrore() {
+    daStampaDopoInvio = false;
     if (btn) { btn.disabled = false; }
     if (btnLabel) { btnLabel.textContent = 'Invia alla Segreteria'; }
     if (retryBtn) { retryBtn.disabled = false; retryBtn.textContent = "Riprova l'invio"; }

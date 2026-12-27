@@ -153,7 +153,7 @@ const KB=[
   // ── PROVENIENZA CONVITTORI ──
   {k:['da dove vengono','provenienza','province','regioni','da quali regioni','ragazzi vengono da',
       'zone d\'italia','fuori regione','convittori vengono da'],
-   r:'I convittori arrivano da <strong>tutta Italia</strong>, non solo da Rieti e provincia: c\'è una mappa che mostra da quali regioni e province vengono, anno per anno.<br><br>🗺️ <a href="provenienza.html">Da dove vengono i convittori →</a>'},
+   r:'La maggior parte dei convittori viene da <strong>Roma e provincia</strong>; gli altri arrivano da altre province. In settimana vivono in Convitto, il venerdì tornano a casa.<br><br>🏠 <a href="da-roma.html">Da Roma al Convitto →</a><br>🗺️ <a href="provenienza.html">Da dove vengono i convittori →</a>'},
   // ── CALENDARIO EVENTI ──
   {k:['calendario eventi','prossimi eventi','date importanti','agenda del convitto',
       'eventi in programma','quando sono gli eventi','che eventi ci sono'],

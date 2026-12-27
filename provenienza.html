@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <meta name="description" content="Da dove vengono i convittori del Costaggini — mappa interattiva delle province e regioni di provenienza."/>
+  <meta name="description" content="Da dove vengono i convittori del Costaggini — la maggior parte viene da Roma e provincia."/>
   <meta name="robots" content="noindex"/>
   <meta name="theme-color" content="#2C3E2D"/>
 <meta property="og:title" content="Da dove vengono — Convitto &quot;Costaggini&quot; Rieti"/>
-<meta property="og:description" content="Da dove vengono i convittori del Costaggini — mappa interattiva delle province e regioni di provenienza."/>
+<meta property="og:description" content="Da dove vengono i convittori del Costaggini — la maggior parte viene da Roma e provincia."/>
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="Convitto Costaggini — Rieti"/>
 <meta property="og:image" content="https://convitto.alberghierorieti.edu.it/img/IMG_4374-scaled.jpg"/>
@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="style.min.css"/>
   <link rel="stylesheet" href="/vendor/leaflet-1.9.4/leaflet.min.css"/>
   <script src="/vendor/leaflet-1.9.4/leaflet.min.js"></script>
-  <style>body{background:var(--av)}#pv-map{background:#dbe6e8;height:480px;border-radius:12px;overflow:hidden;border:1px solid var(--av3)}@media (max-width:600px){#pv-map{height:320px}}.pv-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.75rem;margin-top:1.5rem}@media (max-width:480px){.pv-stats{grid-template-columns:1fr 1fr}}.pv-stat{background:#fff;border:1px solid var(--av3);border-radius:10px;padding:1rem;text-align:center}.pv-stat-num{font-family:var(--fd);font-size:2.2rem;font-weight:300;color:var(--bosco);line-height:1}.pv-stat-label{font-family:var(--fu);font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--txt2);margin-top:.3rem}.pv-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.65rem;margin-top:1.25rem}@media (max-width:480px){.pv-list{grid-template-columns:1fr}}.pv-item{display:flex;align-items:center;gap:.75rem;background:#fff;border:1px solid var(--av3);border-radius:8px;padding:.6rem .85rem}.pv-bar,.pv-bar-wrap{border-radius:4px;height:6px}.pv-bar-wrap{flex:1;background:var(--av3)}.pv-bar{background:linear-gradient(90deg,var(--bosco),var(--bosco2));transition:width .6s ease}.pv-count,.pv-place{font-family:var(--fu)}.pv-place{font-size:.78rem;font-weight:700;color:var(--bosco);min-width:80px}.pv-count{font-size:.72rem;color:var(--txt2);min-width:28px;text-align:right}.pv-marker{background:var(--bosco);border:2px solid var(--oro);border-radius:50%;color:#fff;font-family:var(--fu);font-size:.6rem;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.3)}</style>
+  <style>body{background:var(--av)}#pv-map{background:#dbe6e8;height:480px;border-radius:12px;overflow:hidden;border:1px solid var(--av3)}@media (max-width:600px){#pv-map{height:320px}}.pv-testo{font-size:1.05rem;line-height:1.6;color:var(--txt);max-width:44rem;margin:0 0 1rem}</style>
   <link rel="icon" href="favicon.ico" sizes="any"/>
   <script src="app.js" defer></script>
   <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32"/>
@@ -35,33 +35,21 @@
       <nav class="breadcrumb"><a href="./">Home</a><span>›</span><a href="il-convitto.html">Il Convitto</a><span>›</span><span>Da dove vengono</span></nav>
       <div class="gold-bar"></div>
       <h1>Da dove <em>vengono</em></h1>
-      <p class="sub">Il Convitto Costaggini non è solo reatino — è nazionale. Studenti da tutta Italia scelgono di venire a Rieti per formarsi in un ambiente professionale d'eccellenza.</p>
+      <p class="sub">La maggior parte dei nostri convittori viene da Roma e provincia. In settimana studiano e vivono a Rieti, il venerdì tornano a casa.</p>
     </div>
   </div>
 
   <section style="padding-top:1.25rem;padding-bottom:1.5rem">
     <div class="w">
 
-      <!-- Statistiche -->
-      <div class="pv-stats rv" id="pv-stats"></div>
-
-      <p style="font-family:var(--fu);font-size:.78rem;color:var(--txt2);font-style:italic;background:var(--av2);border-left:3px solid var(--oro2);padding:.75rem 1rem;border-radius:4px;margin-top:1rem">
-        I dati riportati sono puramente indicativi e utilizzati in funzione di mero test. Non appena saranno disponibili i dati relativi ai nuovi ragazzi iscritti al primo anno (o agli anni successivi), i riferimenti saranno debitamente aggiornati.
-      </p>
-
-      <!-- Mappa -->
+      <!-- Nessun numero: solo le zone, le stesse indicate in da-roma.html -->
       <div style="margin:1rem 0">
-        <p class="lbl">Mappa interattiva</p>
-        <h2 style="margin-bottom:1rem">Le province di <em>provenienza</em></h2>
-        <div id="pv-map" role="region" aria-label="Mappa interattiva province di provenienza"></div>
+        <h2 style="margin-bottom:1rem">Le zone da cui <em>arrivano</em></h2>
+        <div id="pv-map" role="region" aria-label="Mappa delle zone di provenienza"></div>
       </div>
-
-      <!-- Lista ordinata -->
-      <div>
-        <p class="lbl">Dettaglio</p>
-        <h2 style="margin-bottom:1rem">Province e <em>numeri</em></h2>
-        <div class="pv-list rv" id="pv-list"></div>
-      </div>
+      <p class="pv-testo">Oltre che da <strong>Roma</strong>, i ragazzi arrivano da comuni della provincia come <strong>Monterotondo, Anguillara Sabazia, Fiano Romano, Fiumicino, Castelnuovo di Porto, Capena e Morlupo</strong>. Altri vengono da altre province.</p>
+      <p class="pv-testo">Anno scolastico 2026/27, comuni di residenza principali.</p>
+      <a href="da-roma.html" class="btn-gold">Da Roma al Convitto</a>
 
     </div>
   </section>
@@ -86,59 +74,15 @@
 </main>
 <script src="nav.min.js"></script>
 <script>
-const ANNO = '2026/2027';
-const DATI = [
-  // Lazio
-  { nome: 'Rieti',        sigla: 'RI', lat: 42.404,  lng: 12.857,  n: 6  },
-  { nome: 'Roma',         sigla: 'RM', lat: 41.902,  lng: 12.496,  n: 40 },
-  // Abruzzo
-  { nome: 'L\'Aquila',    sigla: 'AQ', lat: 42.351,  lng: 13.399,  n: 28 },
-  { nome: 'Teramo',       sigla: 'TE', lat: 42.660,  lng: 13.704,  n: 18 },
-  // Umbria
-  { nome: 'Perugia',      sigla: 'PG', lat: 43.112,  lng: 12.389,  n: 20 },
-  { nome: 'Terni',        sigla: 'TR', lat: 42.563,  lng: 12.646,  n: 12 },
-  // Marche
-  { nome: 'Ascoli Piceno',sigla: 'AP', lat: 42.854,  lng: 13.575,  n: 5  },
+const LUOGHI = [
+  ['Roma', 41.902, 12.496], ['Monterotondo', 42.053, 12.617], ['Anguillara Sabazia', 42.089, 12.270],
+  ['Fiano Romano', 42.170, 12.593], ['Fiumicino', 41.770, 12.237], ['Castelnuovo di Porto', 42.126, 12.501],
+  ['Capena', 42.140, 12.540], ['Morlupo', 42.145, 12.505],
 ];
-
-// ── STATISTICHE ───────────────────────────────────────────────
-const totale = DATI.reduce((s, d) => s + d.n, 0);
-const regioni = new Set(DATI.map(d => {
-  if (['RI','RM','VT','FR','LT'].includes(d.sigla)) return 'Lazio';
-  if (['AQ','TE','PE','CH'].includes(d.sigla)) return 'Abruzzo';
-  if (['PG','TR'].includes(d.sigla)) return 'Umbria';
-  if (['AP','AN','MC','FM','PU'].includes(d.sigla)) return 'Marche';
-  return 'Altro';
-})).size;
-const fuoriRieti = DATI.filter(d => d.sigla !== 'RI').reduce((s, d) => s + d.n, 0);
-const province = DATI.length;
-
-const stats = [
-  { n: totale, label: 'convittori totali' },
-  { n: province, label: 'province diverse' },
-  { n: regioni, label: 'regioni rappresentate' },
-  { n: Math.round(fuoriRieti / totale * 100) + '%', label: 'fuori provincia' },
-];
-document.getElementById('pv-stats').innerHTML = stats.map(s =>
-  `<div class="pv-stat rv"><div class="pv-stat-num">${s.n}</div><div class="pv-stat-label">${s.label}</div></div>`
-).join('');
-document.getElementById('pv-stats').classList.add('in');
-document.querySelectorAll('#pv-stats .rv').forEach(el => el.classList.add('in'));
-
-// ── LISTA ─────────────────────────────────────────────────────
-const sorted = [...DATI].sort((a, b) => b.n - a.n);
-const max = sorted[0].n;
-document.getElementById('pv-list').innerHTML = sorted.map(d =>
-  `<div class="pv-item rv">
-    <span class="pv-place">${d.nome}</span>
-    <div class="pv-bar-wrap"><div class="pv-bar" style="width:${Math.round(d.n/max*100)}%"></div></div>
-    <span class="pv-count">${d.n}</span>
-  </div>`
-).join('');
 
 // ── MAPPA ─────────────────────────────────────────────────────
 const map = L.map('pv-map', {
-  center: [42.5, 13.5], zoom: 6, minZoom: 5, maxZoom: 9,
+  center: [42.1, 12.55], zoom: 9, minZoom: 6, maxZoom: 11, zoomSnap: 0.25,
   zoomControl: true, scrollWheelZoom: false,
 });
 
@@ -155,23 +99,19 @@ fetch('/dati/mappa-italia.json').then(r => r.json()).then(g => {
 L.circleMarker([42.404, 12.857], {
   radius: 10, fillColor: '#B8922A', color: '#2C3E2D',
   weight: 2, opacity: 1, fillOpacity: 1,
-}).addTo(map).bindPopup('<strong>Rieti</strong><br>Sede del Convitto Costaggini');
+}).addTo(map).bindPopup('<strong>Rieti</strong><br>Sede del Convitto Costaggini')
+  .bindTooltip('Rieti, il Convitto', { permanent: true, direction: 'left', offset: [-10, 0] });
 
-// Segna le province di provenienza
-DATI.forEach(d => {
-  if (d.sigla === 'RI') return;
-  const size = 12 + Math.round(d.n / max * 16);
-  const icon = L.divIcon({
-    className: '',
-    html: `<div class="pv-marker" style="width:${size*2}px;height:${size*2}px;border-radius:50%;background:#2C3E2D;border:2px solid #B8922A;color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Source Sans 3',sans-serif;font-size:${Math.max(9,size-2)}px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.3)">${d.n}</div>`,
-    iconSize: [size*2, size*2],
-    iconAnchor: [size, size],
-  });
-  const nomeMarker = d.nome + ' (' + d.sigla + '): ' + d.n + ' convittor' + (d.n===1?'e':'i');
-  const mk = L.marker([d.lat, d.lng], { icon, title: nomeMarker })
-    .addTo(map);
-  if (mk.getElement()) mk.getElement().setAttribute('aria-label', nomeMarker);
-  mk.bindPopup(`<strong>${d.nome} (${d.sigla})</strong><br>${d.n} convittor${d.n===1?'e':'i'}`);
+// Inquadra tutti i punti, sede compresa, su ogni schermo
+map.fitBounds([[42.404, 12.857], ...LUOGHI.map(l => [l[1], l[2]])], { padding: [30, 30] });
+
+// Segna le zone di provenienza (senza numeri)
+LUOGHI.forEach(([nome, lat, lng]) => {
+  const m = L.circleMarker([lat, lng], {
+    radius: nome === 'Roma' ? 13 : 6, fillColor: '#2C3E2D', color: '#B8922A',
+    weight: 2, opacity: 1, fillOpacity: 1,
+  }).addTo(map).bindPopup('<strong>' + nome + '</strong>');
+  if (nome === 'Roma') m.bindTooltip('Roma', { permanent: true, direction: 'right', offset: [12, 0] });
 });
 </script>
 </body>

@@ -80,6 +80,7 @@
           <li><a href="scopri-talento.html" data-page="scopri-talento">Scopri il tuo Talento</a></li>
           <li><a href="bullismo.html" data-page="bullismo">Bullismo e Cyberbullismo</a></li>
           <li><a href="come-arrivare.html" data-page="come-arrivare">Come arrivare</a></li>
+          <li><a href="da-roma.html" data-page="da-roma">Da Roma al Convitto</a></li>
           <li><a href="contatti.html" data-page="contatti">Contattaci</a></li>
         </ul>
       </div>
@@ -186,6 +187,7 @@
         <li><a href="scopri-talento.html">Scopri il tuo Talento</a></li>
         <li><a href="bullismo.html">Bullismo e Cyberbullismo</a></li>
         <li><a href="come-arrivare.html">Come arrivare</a></li>
+        <li><a href="da-roma.html">Da Roma al Convitto</a></li>
         <li><a href="contatti.html">Contattaci</a></li>
       </ul>
     </li>

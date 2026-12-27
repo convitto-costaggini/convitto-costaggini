@@ -126,6 +126,10 @@
     stile();
     document.querySelectorAll('[data-openday-date]').forEach(elenco);
     document.querySelectorAll('[data-openday-prossimo]').forEach(riquadro);
+    // data-fino="AAAA-MM-GG": l'elemento sparisce dal giorno dopo
+    document.querySelectorAll('[data-fino]').forEach(function (el) {
+      if (new Date() > new Date(el.getAttribute('data-fino') + 'T23:59:59')) el.hidden = true;
+    });
     var p = prossimo();
     document.querySelectorAll('[data-openday-chip]').forEach(function (el) {
       if (!p) { el.hidden = true; return; }

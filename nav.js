@@ -46,6 +46,7 @@
           <li><a href="ammissione.html#tariffe">Tariffe e rette</a></li>
           <li><a href="scopri-talento.html">✨ Scopri il tuo Talento</a></li>
           <li><a href="come-arrivare.html">🚌 Come arrivare</a></li>
+          <li><a href="da-roma.html">🏠 Da Roma al Convitto</a></li>
         <li><a href="contatti.html">Contattaci</a></li>
         <li><a href="contatti.html?oggetto=segnalazione-tecnica">🛠️ Segnala un problema</a></li>
         </ul></div>
@@ -850,6 +851,7 @@
     { titolo: 'Il Costaggini nel Mondo', pagina: 'mondo.html', ancora: '', cat: 'Comunità', keywords: ['mondo','alumni','ex convittori','mappa','estero'] },
     { titolo: 'Da dove vengono i convittori', pagina: 'provenienza.html', ancora: '', cat: 'Comunità', keywords: ['provenienza','province','regioni','da dove vengono','mappa','statistiche'] },
     { titolo: 'Bullismo e Cyberbullismo', pagina: 'bullismo.html', ancora: '', cat: 'Sicurezza', keywords: ['bullismo','cyberbullismo','molestie','prepotenza','prepotenze','sicurezza','segnalare','protezione dal bullismo','studenti'] },
+    { titolo: 'Da Roma al Convitto', pagina: 'da-roma.html', ancora: '', cat: 'Ammissione', keywords: ['roma','da roma','provincia di roma','fuori sede','pendolari','venerdì','fine settimana','viaggio','distanza','lontano'] },
     { titolo: 'Come arrivare al Convitto', pagina: 'come-arrivare.html', ancora: '', cat: 'Contatti', keywords: ['come arrivare','indicazioni','autobus','cotral','treno','auto','salaria','roma','biglietti','orari','trasporti','viaggio','raggiungere'] },
     { titolo: 'Alumni — le storie', pagina: 'alumni.html', ancora: '', cat: 'Comunità', keywords: ['alumni','ex convittori','storie','testimonianze','ricordi','passato'] },
     { titolo: "L'Anno al Convitto", pagina: 'anno.html', ancora: '', cat: 'Il Convitto', keywords: ['anno','scolastico','calendario','eventi','vissuto'] },
@@ -1191,6 +1193,7 @@
     'fa-per-me': 'orientamento',
     'tour-virtuale': 'orientamento',
     'come-arrivare': 'orientamento',
+    'da-roma': 'orientamento',
     'in-2-minuti': 'fulmine',
     regolamento: 'regolamenti',
     'regolamento-guida': 'regolamenti',

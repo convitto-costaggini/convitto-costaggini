@@ -68,7 +68,7 @@ const KB=[
       'quante rate','importi delle rate','quota iscrizione'],
    r:'La retta è deliberata ogni anno dal Consiglio d\'Istituto, con un importo fisso uguale per tutte le famiglie: non è prevista alcuna riduzione o sconto legato al reddito o all\'ISEE. La retta intera confermata per l\'A.S. 2026/27 è di <strong>1.600€ annui</strong>, comprensiva di vitto completo, alloggio, studio guidato, attività e trasporto Convitto-scuola.<br><br>💶 <a href="ammissione.html#tariffe">Tariffe complete →</a><br>✉️ Per un preventivo: <a href="contatti.html">Contattaci →</a>'},
   {k:['sveglia','giornata tipo','cosa si fa','routine','programma della giornata',
-      'alzarsi','luci spente','luce','orari'],
+      'alzarsi','luci spente','luce','luci','giornata','orari'],
    r:'<strong>La giornata tipo al Convitto:</strong><br>🌅 06:30 Sveglia · 07:00 Colazione (prodotti km zero)<br>🚌 07:40 Trasporto alla scuola<br>📚 08:00–14:00 Lezioni IPSSEOA<br>🍝 14:00 Pranzo<br>🏃 15:00–15:30 Tempo libero<br>📖 15:30–17:15 Studio guidato<br>🍪 17:15 Merenda<br>⚽ 17:30–19:15 Libera uscita / sport / Lab Musicale<br>🍽️ 19:15 Cena<br>🎲 20:30–22:00 Tempo libero serale<br>🌙 22:30 Luci spente<br><br>📅 <a href="giornata-tipo.html">Leggi la giornata completa →</a>'},
   // ── PASTI E MENSA ──
   {k:['pranzo','cena','colazione','pasti','mensa','si mangia','cosa si mangia','mangi oggi',
@@ -93,7 +93,7 @@ const KB=[
       'sono qualificati','figure educative','h24'],
    r:'Gli educatori del Convitto sono <strong>personale educativo di ruolo</strong>, selezionati per concorso pubblico MIUR e tutelati dal CCNL Istruzione e Ricerca (artt. 127–129). Non sono sorveglianti — hanno competenze psicopedagogiche e lavorano in coordinamento con i docenti. Presenti <strong>H24</strong>, inclusa la notte.<br><br>👥 <a href="educatori.html">Conosci il team →</a>'},
   // ── DIRIGENTE SCOLASTICO ──
-  {k:['dirigente','dirigente scolastico','preside','chi dirige il convitto','chi è il dirigente',
+  {k:['dirigente','dirigente scolastico','dirigenza','preside','chi dirige il convitto','chi è il dirigente',
       'chi è il preside','chi comanda','chi guida il convitto','maddalena cioci','cioci',
       'avvocato','reggenza','in reggenza','responsabile legale'],
    r:'La Dirigente Scolastica è l\'<strong>Avv. Maddalena Cioci</strong>, Dirigente titolare dell\'Istituto Comprensivo "IC Sora 2" di Sora, che guida l\'IPSSEOA "Costaggini" e il Convitto <strong>in reggenza</strong>.<br><br>🏛️ <a href="organizzazione.html">Organizzazione e organigramma →</a><br>📞 <a href="contatti.html">Contatti →</a>'},
@@ -143,16 +143,16 @@ const KB=[
    r:'Puoi prenotare una <strong>visita guidata</strong> o partecipare all\'Open Day.<br><br>📅 <a href="orientamento.html">Orientamento e visite →</a><br>🔭 Oppure esplora virtualmente: <a href="tour-virtuale.html">Tour Virtuale 360° →</a>'},
   // ── TOUR VIRTUALE ──
   {k:['tour virtuale','tour','360','foto','vedere gli spazi','visitare online','stanze',
-      'video convitto','immagini','galleria','com\'è','panorama'],
+      'video convitto','immagini','galleria','com\'è','panorama','ambienti'],
    r:'Il Convitto è visitabile virtualmente a <strong>360°</strong> direttamente dallo smartphone, senza installare nulla. Puoi esplorare ingresso, corridoi, sala ricreativa, ufficio educatori e molto altro.<br><br>🔭 <a href="tour-virtuale.html">Apri il Tour Virtuale →</a>'},
   // ── DOVE SI TROVA ──
   {k:['dove si trova','dove è il convitto','dove siamo','indirizzo','come arrivare','via salaria',
-      'rieti','sede del convitto','posizione','mappa e indicazioni','gps',
+      'rieti','sede del convitto','posizione','mappa e indicazioni','gps','si trova',
       'navigatore','autobus','stazione','treno','pullman','cotral','distanza','km da','percorso'],
    r:'Il Convitto si trova in <strong>Via Salaria s.n.c., 02100 Rieti</strong>, nella sede dell\'IPSSEOA "R. A. Costaggini".<br><br>📍 <a href="contatti.html">Mappa e indicazioni →</a><br>🚌 Da stazione, treno o autobus: <a href="come-arrivare.html">Come arrivare →</a>'},
   // ── PROVENIENZA CONVITTORI ──
   {k:['da dove vengono','provenienza','province','regioni','da quali regioni','ragazzi vengono da',
-      'zone d\'italia','fuori regione','convittori vengono da'],
+      'zone d\'italia','fuori regione','fuori provincia','convittori vengono da'],
    r:'La maggior parte dei convittori viene da <strong>Roma e provincia</strong>; gli altri arrivano da altre province. In settimana vivono in Convitto, il venerdì tornano a casa.<br><br>🏠 <a href="da-roma.html">Da Roma al Convitto →</a><br>🗺️ <a href="provenienza.html">Da dove vengono i convittori →</a>'},
   // ── CALENDARIO EVENTI ──
   {k:['calendario eventi','prossimi eventi','date importanti','agenda del convitto',
@@ -167,7 +167,7 @@ const KB=[
       'non trovo quello che cerco'],
    r:'Se non trovi subito quello che cerchi, la mappa del sito elenca tutte le pagine in un colpo d\'occhio.<br><br>🗂️ <a href="mappa-sito.html">Mappa del Sito →</a>'},
   // ── SETTIMANA IN NUMERI ──
-  {k:['settimana in numeri','statistiche del convitto','dati sulla vita convittuale','numeri del convitto'],
+  {k:['settimana in numeri','statistiche del convitto','dati sulla vita convittuale','numeri del convitto','statistiche'],
    r:'Pasti serviti, ore di studio, attività svolte: una settimana tipo del Convitto raccontata attraverso i numeri.<br><br>📊 <a href="settimana-in-numeri.html">Una Settimana in Numeri →</a>'},
   // ── VOCI DAL CONVITTO / VOCI DEL PERSONALE ──
   {k:['voci dal convitto','voci del personale','interviste ai convittori','interviste al personale',
@@ -199,7 +199,7 @@ const KB=[
       'sostegno','pdp','piano didattico personalizzato','disturbo apprendimento'],
    r:'Il Convitto accoglie studenti con <strong>DSA e BES</strong> con piani personalizzati coordinati con il Consiglio di Classe. Il personale educativo è formato per supportare le specifiche esigenze.<br><br>✉️ <a href="contatti.html">Per un colloquio →</a>'},
   // ── STRANIERI E LINGUE ──
-  {k:['straniero','altra nazionalità','non parlo italiano','traduzione','arabo','romeno',
+  {k:['straniero','altra nazionalità','non parlo italiano','non parla italiano','traduzione','arabo','romeno',
       'inglese','spagnolo','altra lingua','cinque lingue','lingue','lingue parlate','in che lingue'],
    r:'Il sito è disponibile in <strong>5 lingue</strong>: italiano, inglese, spagnolo, arabo, romeno. Usa il selettore in basso a sinistra.<br><br>✉️ Per assistenza nella tua lingua: <a href="contatti.html">Contattaci →</a>'},
   // ── FARMACI ──
@@ -215,7 +215,7 @@ const KB=[
       'ho frequentato','community','mappa del mondo','muro dei ricordi','lettere'],
    r:'La community degli <strong>Alumni</strong> cresce ogni anno. Puoi aggiungere la tua scheda, lasciare un ricordo nel Muro dei Ricordi e apparire sulla mappa del mondo degli ex convittori.<br><br>🌍 <a href="comunita.html">La nostra Comunità →</a><br>✍️ <a href="iscriviti-alumni.html">Unisciti agli Alumni →</a>'},
   // ── AREA RISERVATA FAMIGLIE ──
-  {k:['area riservata','famiglie','accesso famiglie','dashboard',
+  {k:['area riservata','famiglie','accesso famiglie','dashboard','credenziali',
       'seguire mio figlio','presenze online','registro famiglie','notifiche genitori','valutazioni','vedere le valutazioni','vedere i voti','voti online'],
    r:'L\'<strong>Area Riservata Famiglie</strong> permette ai genitori di seguire in tempo reale: presenze ai pasti, valutazioni giornaliere, note degli educatori, colloqui e comunicazioni formali.<br><br>🔐 <a href="area-riservata.html">Richiedi accesso →</a>'},
   // ── AGGIORNAMENTI / NEWS ──
@@ -243,7 +243,7 @@ const KB=[
       'mezzi','con un mezzo','che mezzo','ci accompagnano','7:40','come raggiungono la scuola'],
    r:'Il Convitto dispone di <strong>mezzi propri</strong> che accompagnano i ragazzi all\'IPSSEOA ogni mattina (ore 7:40). Un educatore è sempre presente sul mezzo.'},
   // ── AUTONOMIA DEL RAGAZZO ──
-  {k:['autonomia','diventerà autonomo','impara ad arrangiarsi','crescerà',
+  {k:['autonomia','autonomo','diventerà autonomo','impara ad arrangiarsi','crescerà',
       'indipendenza','imparerà a vivere da solo'],
    r:'La conquista progressiva dell\'autonomia è uno degli <strong>obiettivi espliciti</strong> del progetto educativo. I ragazzi imparano a gestire il tempo, i rapporti, lo studio e gli spazi — con la guida degli educatori, non nonostante di essa.'},
   // ── PATTO EDUCATIVO ──
@@ -269,7 +269,7 @@ const KB=[
       'per i genitori','area genitori','sezione genitori','genitori.html'],
    r:'C\'è una sezione dedicata interamente ai genitori: risponde alle domande più frequenti, spiega cosa garantisce il Convitto e raccoglie le testimonianze di chi ha già vissuto questa esperienza.<br><br>👨‍👩‍👧 <a href="genitori.html">Guida per i genitori →</a>'},
   // ── LABORATORIO TEATRALE ──
-  {k:['teatro','laboratorio teatrale','recitazione','spettacolo','palco',
+  {k:['teatro','laboratorio teatrale','recitazione','spettacolo','spettacoli','palco',
       'teatrale','recitare','attori','commedia'],
    r:'Al Convitto è attivo un <strong>Laboratorio Teatrale</strong> che affianca il Laboratorio Musicale. Offre ai ragazzi uno spazio per esprimersi attraverso la recitazione, la voce e il corpo — sviluppando fiducia in sé stessi e capacità relazionali. A fine anno gli spettacoli sono aperti alle famiglie.<br><br>🎭 <a href="genitori.html">Scopri di più →</a>'},
   // ── MAPPA / ALUMNI NEL MONDO ──

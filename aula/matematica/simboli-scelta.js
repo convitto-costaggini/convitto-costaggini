@@ -24,7 +24,7 @@
     var r = e.target; if (r.type !== 'radio') return;
     S.scegli(r.name.slice(3), +r.value); $('cs-link').value = location.origin + '/aula/matematica/#cs=' + S.codice();
   });
-  $('cs-tutti1').addEventListener('click', function () { S.tutti(0); disegna(); $('cs-fb').className = 'fz-fb si'; $('cs-fb').textContent = 'Fatto: per ogni parola il primo simbolo.'; });
+  $('cs-tutti1').addEventListener('click', function () { S.iniziali(); disegna(); $('cs-fb').className = 'fz-fb si'; $('cs-fb').textContent = 'Fatto: ci sono i simboli consigliati.'; });
   $('cs-nessuno').addEventListener('click', function () { S.tutti(-1); disegna(); $('cs-fb').className = 'fz-fb si'; $('cs-fb').textContent = 'Fatto: nessun simbolo.'; });
   $('cs-copia').addEventListener('click', function () {
     var t = $('cs-link').value, fb = $('cs-fb');

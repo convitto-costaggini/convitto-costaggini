@@ -348,7 +348,7 @@ function normalize(q){
   }
   return s.replace(/\s+/g,' ').trim();
 }
-const SHORT_OK=new Set(['dove','wifi','dsa','bes','ciao','cena','sede','pdf','pec','menu','menù','tour','quiz','isee','h24','via','gps','rate','ptof']);
+const SHORT_OK=new Set(['dove','wifi','dsa','bes','ciao','cena','sede','pdf','pec','menu','menù','tour','quiz','isee','h24','via','gps','rate','ptof','luci']);
 function keywordMatches(norm,kn){
   if(!kn) return false;
   if(!(kn.length>4||SHORT_OK.has(kn))) return false;

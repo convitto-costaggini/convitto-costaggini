@@ -14,13 +14,14 @@
   <link rel="stylesheet" href="fonts.css"/>
   <link rel="stylesheet" href="style.min.css"/>
   <link rel="stylesheet" href="aula/aula.css"/>
+  <link rel="stylesheet" href="aula/home.css"/>
   <link rel="icon" href="favicon.ico" sizes="any"/>
   <script src="app.js" defer></script>
 </head>
 <body data-page="aula">
 <script src="nav-header.min.js"></script>
 <nav class="nav-riserva" aria-label="Collegamenti essenziali"><a href="./">Home</a> · <a href="ammissione.html">Come iscriversi</a> · <a href="genitori.html">Per i Genitori</a> · <a href="in-2-minuti.html">Domande frequenti</a> · <a href="contatti.html">Contatti</a></nav>
-<main id="main">
+<main id="main" class="a3">
   <section class="au-hero">
     <svg class="au-art" viewBox="0 0 1600 520" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
 <defs><filter id="au-gesso" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="3.2"/></filter>
@@ -34,84 +35,58 @@
     <div class="w">
       <p class="lbl">Convitto Costaggini</p>
       <h1>L'<em>Aula</em></h1>
-      <p class="au-sub">Strumenti per studiare e per insegnare, pensati per essere aperti con un semplice link, da un computer o da un altro dispositivo: in classe con la LIM o i PC di laboratorio, nello studio pomeridiano con gli educatori, da casa con il dispositivo dello studente. Per gli studenti non serve registrarsi.</p>
-      <p class="au-sub" style="margin-top:.7rem;margin-bottom:3rem"><strong>Per i ragazzi:</strong> esercizi di lingue e ripasso, anche dal telefono. <strong>Per i genitori:</strong> non c'è nulla da fare; per sapere come funziona e quali dati non raccoglie, c'è la <a href="aula/famiglie/" style="color:inherit;text-decoration:underline;font-weight:700">pagina per le famiglie</a>.</p>
+      <p class="au-sub">Per studiare da soli o con un educatore accanto. Non serve registrarsi.</p>
     </div>
   </section>
 
-  <section class="au-sez">
+  <section class="a3-sez">
     <div class="w">
-      <h2 class="au-tit">Per gli studenti</h2>
-      <div class="au-griglia">
-        <a class="au-card" href="aula/lingue/">
-          <span class="au-ico" aria-hidden="true">🌍</span>
-          <h3>Le lingue dell'Alberghiero</h3>
-          <p>Vocabolario di sala, cucina, pasticceria, accoglienza e bar in inglese, francese e spagnolo, con lezioni, esercizi e giochi.</p>
-          <span class="au-vai">Entra nelle lingue</span>
-        </a>
-        <a class="au-card" href="aula/studio/">
-          <span class="au-ico" aria-hidden="true">📖</span>
-          <h3>Sala studio</h3>
-          <p>Lezioni interattive create dagli insegnanti: si apre il link o si legge il codice, e si studia in più modi.</p>
-          <span class="au-vai">Entra nella sala studio</span>
-        </a>
-        <a class="au-card" href="aula/matematica/">
-          <span class="au-ico" aria-hidden="true">➗</span>
-          <h3>Matematica del primo anno</h3>
-          <p>Un percorso a tappe: numeri primi, MCD e mcm, frazioni, decimali, espressioni, fino a monomi e polinomi. Si scopre giocando e ci si allena con la correzione.</p>
-          <span class="au-vai">Entra nella matematica</span>
-        </a>
+      <div id="a3-ingressi">
+        <h2 id="a3-tit" tabindex="-1">Che cosa devi fare oggi?</h2>
+        <div class="a3-tre">
+          <div class="a3-ing">
+            <h3>Ho un codice</h3>
+            <p>Apri la lezione che ti ha dato l'educatore o il docente.</p>
+            <div class="a3-fondo">
+              <form class="a3-cod" id="a3-form" action="aula/studio/lezione.html" method="get" autocomplete="off">
+                <input id="a3-c" name="c" maxlength="9" required placeholder="6 caratteri" aria-label="Codice della lezione" aria-describedby="a3-aiuto" autocapitalize="characters" spellcheck="false"/>
+                <button class="a3-btn pieno" type="submit">Apri</button>
+              </form>
+              <p class="a3-aiuto" id="a3-aiuto" aria-live="polite">Lo trovi sotto il QR della lezione.</p>
+              <a class="a3-lk" href="aula/studio/">Riprendi una lezione già aperta</a>
+            </div>
+          </div>
+          <div class="a3-ing">
+            <h3>Studio una materia</h3>
+            <p>Impari, ti alleni e ti metti alla prova.</p>
+            <div class="a3-fondo">
+              <a class="a3-btn" href="aula/lingue/">Lingue</a>
+              <a class="a3-btn" href="aula/matematica/">Matematica</a>
+            </div>
+          </div>
+          <div class="a3-ing">
+            <h3>Non so da dove cominciare</h3>
+            <p>Rispondi a due domande e ti diciamo da dove partire.</p>
+            <div class="a3-fondo">
+              <button class="a3-btn" type="button" id="a3-via">Aiutami a scegliere</button>
+            </div>
+          </div>
+        </div>
       </div>
+      <div class="a3-guida" id="a3-guida" hidden></div>
     </div>
   </section>
 
-  <section class="au-sez">
+  <nav class="a3-altri" aria-label="Per famiglie, colleghi e docenti">
     <div class="w">
-      <h2 class="au-tit">Per le famiglie e per i colleghi</h2>
-      <div class="au-griglia">
-        <a class="au-card" href="aula/famiglie/">
-          <span class="au-ico" aria-hidden="true">👨‍👩‍👧</span>
-          <h3>Per le famiglie</h3>
-          <p>Che cos'è l'Aula, come la usano i ragazzi e che cosa non raccoglie: nessuna registrazione, nessun dato personale degli studenti.</p>
-          <span class="au-vai">Scopri come funziona</span>
-        </a>
-        <a class="au-card" href="aula/formazione/">
-          <span class="au-ico" aria-hidden="true">🧑‍🏫</span>
-          <h3>Per i colleghi</h3>
-          <p>Un percorso breve in tre passi per vedere, provare e usare l'Aula in classe, con le regole di riservatezza.</p>
-          <span class="au-vai">Prova l'Aula</span>
-        </a>
-      </div>
+      <a href="aula/famiglie/">Per le famiglie</a>
+      <a href="aula/formazione/">Per i colleghi</a>
+      <a href="aula/docenti.html">Area riservata docenti ed educatori</a>
+      <a href="informativa-aula.html">Informativa sui dati</a>
     </div>
-  </section>
-
-  <section class="au-sez au-doc">
-    <div class="w">
-      <h2 class="au-tit">Per i docenti e gli educatori</h2>
-      <p class="au-nota">Le aree riservate richiedono l'accesso con la mail istituzionale. <a href="informativa-aula.html">Informativa sul trattamento dei dati</a>.</p>
-      <div class="au-griglia">
-        <a class="au-card" href="aula/docenti.html">
-          <span class="au-ico" aria-hidden="true">🔑</span>
-          <h3>Area docenti dell'Aula</h3>
-          <p>Un solo accesso per lingue, sala studio e matematica, con il modulo per chiedere nuovi strumenti.</p>
-          <span class="au-vai">Accedi</span>
-        </a>
-        <a class="au-card" href="aula/lingue/docenti.html">
-          <span class="au-ico" aria-hidden="true">🔒</span>
-          <h3>Docenti di lingue</h3>
-          <p>Presentazione, lezione in cinque minuti, verifiche e strumenti per la classe.</p>
-          <span class="au-vai">Accedi</span>
-        </a>
-        <a class="au-card" href="aula/studio/docente.html">
-          <span class="au-ico" aria-hidden="true">✏️</span>
-          <h3>Crea una lezione</h3>
-          <p>Dalle foto del libro a una lezione interattiva, con verifica stampabile e archivio condiviso.</p>
-          <span class="au-vai">Accedi</span>
-        </a>
-      </div>
-    </div>
-  </section>
+  </nav>
 </main>
 <script src="nav.min.js"></script>
+<script src="aula/home.js"></script>
 </body>
 </html>

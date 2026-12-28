@@ -1,0 +1,35 @@
+/* Nuova home dell'Aula: tre ingressi. Si aggiunge ad aula.css */
+.a3 .au-hero{padding:clamp(1.3rem,4vw,2.4rem) 0 clamp(1.2rem,3.5vw,2.2rem)}
+.a3 .au-hero h1{margin:.15rem 0 .4rem;font-size:clamp(2.2rem,7vw,3.6rem)}
+.a3 .au-art{display:none}
+@media (min-width:1000px){.a3 .au-art{display:block}}
+.a3-sez{padding:clamp(1.3rem,4vw,2.4rem) 0 clamp(1.8rem,5vw,3rem)}
+.a3-sez h2{font-family:var(--fd,serif);font-weight:400;font-size:clamp(1.6rem,5vw,2.2rem);line-height:1.15;color:var(--bosco,#2C3E2D);margin:0 0 1.1rem}
+.a3-sez h2:focus{outline:none}
+.a3-tre{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+@media (min-width:900px){.a3-tre{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.3rem}}
+.a3-ing{min-width:0;display:flex;flex-direction:column;padding:1.3rem 1.2rem;border-radius:16px;background:#fff;border:1.5px solid var(--av3,#D9CEB5);box-shadow:0 2px 10px rgba(44,62,45,.06)}
+.a3-ing h3{font-family:var(--fd,serif);font-weight:500;font-size:1.55rem;line-height:1.15;color:var(--bosco,#2C3E2D);margin:0 0 .35rem}
+.a3-ing p{font-size:1rem;line-height:1.5;color:var(--txt2,#4A4840);margin:0 0 1rem}
+.a3-fondo{margin-top:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem}
+.a3-btn{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;min-height:52px;padding:.7rem 1rem;border-radius:12px;border:1.5px solid var(--bosco,#2C3E2D);background:#fff;color:var(--bosco,#2C3E2D);font:700 1.05rem/1.25 var(--fu,sans-serif);text-align:left;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
+.a3-btn::after{content:"→";flex:none}
+.a3-btn:hover,.a3-btn.pieno{background:var(--bosco,#2C3E2D);color:#fff}
+.a3-btn.pieno:hover{background:var(--bosco2,#3D5C3E)}
+.a3 a:focus-visible,.a3 button:focus-visible,.a3 input:focus-visible{outline:3px solid var(--oro,#B8922A);outline-offset:2px}
+.a3-cod{display:flex;gap:.5rem;margin:0}
+.a3-cod input{flex:1;min-width:0;min-height:52px;padding:.5rem .8rem;border-radius:12px;border:1.5px solid #857c66;background:#fff;color:#1A1A18;font:700 1.15rem var(--fu,sans-serif);letter-spacing:.12em;text-transform:uppercase}
+.a3-cod input::placeholder{color:#6d6757;letter-spacing:.06em;font-weight:400;text-transform:none}
+.a3-cod .a3-btn{width:auto}
+.a3-cod .a3-btn::after{content:none}
+.a3-aiuto{font-size:.92rem!important;margin:0!important}
+.a3-aiuto.err{color:#9b2c1c;font-weight:700}
+.a3-lk{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--bosco,#2C3E2D);font:600 1rem var(--fu,sans-serif);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.a3-guida{max-width:38rem}
+.a3-guida .a3-fondo{margin:0 0 .8rem}
+.a3-guida p{font-size:1.1rem;line-height:1.55;color:var(--txt2,#4A4840);margin:0 0 1.1rem}
+.a3-passo{font-size:.95rem!important;margin:0 0 .3rem!important}
+.a3-altri{background:var(--av,#F5F0E8);border-top:1px solid var(--av3,#D9CEB5);padding:.9rem 0}
+.a3-altri .w{display:flex;flex-wrap:wrap;gap:.1rem 1.6rem;align-items:center}
+.a3-altri a{display:inline-flex;align-items:center;min-height:44px;color:var(--bosco,#2C3E2D);font-size:1rem;text-underline-offset:3px}
+.a3 [hidden]{display:none!important}

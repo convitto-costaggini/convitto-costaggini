@@ -47,8 +47,9 @@ window.POLI_ES = (function () {
       return '<math><mfrac><mn>' + n + '</mn><mn>' + d + '</mn></mfrac></math>';
     });
   }
-  function conFrazioni(d) {
+  function conFrazioni(d, guida) {
     d.passi.forEach(function (p) {
+      if (guida) { p.testo = frHtml(p.testo); if (p.campi) p.campi.forEach(function (c) { c.et = frHtml(c.et); c.msg = frHtml(c.msg); }); var rv = p.rivela; p.rivela = function () { return frHtml(rv()); }; }
       if (p.aiuti) p.aiuti = p.aiuti.map(frHtml);
       if (p.spiega) p.spiega = frHtml(p.spiega);
       if (p.commento) p.commento = frHtml(p.commento);
@@ -74,7 +75,7 @@ window.POLI_ES = (function () {
     }, aiuti: aiuti, rivela: function () { return att.map(function (m, i) { return A.testoMono(m, i === 0); }).join(''); }, spiega: spiega };
   }
   function conLav(lav, q) { q.lav = lav; return q; }
-  function defOp(o) {
+  function defOp(o, guida) {
     if (o.t === 'expr') return conFrazioni(defExpr(o));
     var r = risultato(o), passi = [], nome = { somma: 'La somma', diff: 'La differenza', monopoly: 'Il prodotto', poly: 'Il prodotto', riduci: 'Riduci' }[o.t];
     if (o.t === 'somma' || o.t === 'diff') {
@@ -83,18 +84,20 @@ window.POLI_ES = (function () {
       var chiavi = {}; flat.forEach(function (m) { chiavi[A.chiave(m)] = m; });
       Object.keys(chiavi).sort(function (a, b) { return A.grado(chiavi[b]) - A.grado(chiavi[a]) || (a < b ? -1 : 1); }).forEach(function (k) {
         var base = chiavi[k], parti = flat.filter(function (m) { return A.chiave(m) === k; }), totM = sommaC(parti), tot = testoC(totM), pl = A.parteLetterale(base);
+        if (guida && parti.length > 1 && parti.some(function (m) { return m.d > 1; })) { var ixf = A.indici(flat); passi = passi.concat(similiG(parti, ixf, '<math>' + A.mmlSegnato(flat, ixf) + '</math>', '')); return; }
         passi.push(coefQ(totM, parti, ['Somma i coefficienti dei termini con parte letterale ' + pl + (A.chiave(base) ? '' : ' (i numeri senza lettera)') + '.', 'Sono: ' + parti.map(testoC).join(', ') + '.'], 'Somma i coefficienti: ' + parti.map(function (m, i) { return (i && m.c >= 0 ? '+ ' : '') + (m.c < 0 ? (i ? '− ' : '−') + A.coefTesto(m) : A.coefTesto(m)); }).join(' ') + ' = <strong>' + tot + '</strong>' + (totM.c === 0 ? ' (i termini si annullano)' : '') + '.', 'Il termine ' + (A.chiave(base) ? pl : 'noto'), 'Quanto fa la somma dei coefficienti dei termini simili ' + (A.chiave(base) ? 'in ' + pl : '(i numeri senza lettere)') + '?', A.indici(flat)));
       });
     } else if (o.t === 'monopoly') {
-      o.p.forEach(function (t) { var pr = A.mulM(o.m, t); var tt1 = 'Moltiplica per ' + A.testoMono(t), op1 = A.testoMono(o.m) + ' · (' + A.testoMono(t) + ')'; passi.push(PASSI.prodotto(A, [o.m, t], pr, { tit: tt1, testo: 'Calcola ' + op1 + ', un pezzo alla volta.', spiega: op1 + ' = <strong>' + A.testoMono(pr) + '</strong>.', lav: op1 + ' = ' + A.testoMono(pr) }) || monoQ(pr, ['Moltiplica ' + A.testoMono(o.m) + ' per ' + A.testoMono(t) + ': coefficienti per coefficienti, esponenti sommati.'], A.testoMono(o.m) + ' · (' + A.testoMono(t) + ') = <strong>' + A.testoMono(pr) + '</strong>.', 'Moltiplica per ' + A.testoMono(t), 'Quanto fa ' + A.testoMono(o.m) + ' · (' + A.testoMono(t) + ')?')); });
+      o.p.forEach(function (t) { var pr = A.mulM(o.m, t); var tt1 = 'Moltiplica per ' + A.testoMono(t), op1 = A.testoMono(o.m) + ' · (' + A.testoMono(t) + ')'; if (guida) { passi = passi.concat(prodottoG([o.m, t], pr, { tit: tt1, ctx: '', testo: 'Calcola ' + op1 + ', un pezzo alla volta.', spiega: op1 + ' = <strong>' + A.testoMono(pr) + '</strong>.', lav: op1 + ' = ' + A.testoMono(pr) })); return; } passi.push(PASSI.prodotto(A, [o.m, t], pr, { tit: tt1, testo: 'Calcola ' + op1 + ', un pezzo alla volta.', spiega: op1 + ' = <strong>' + A.testoMono(pr) + '</strong>.', lav: op1 + ' = ' + A.testoMono(pr) }) || monoQ(pr, ['Moltiplica ' + A.testoMono(o.m) + ' per ' + A.testoMono(t) + ': coefficienti per coefficienti, esponenti sommati.'], A.testoMono(o.m) + ' · (' + A.testoMono(t) + ') = <strong>' + A.testoMono(pr) + '</strong>.', 'Moltiplica per ' + A.testoMono(t), 'Quanto fa ' + A.testoMono(o.m) + ' · (' + A.testoMono(t) + ')?')); });
     } else if (o.t === 'poly') {
       var PP = A.prodottiParziali(o.p, o.q), ixP = A.indici(PP.map(function (x) { return x.p; }));
-      PP.forEach(function (pp) { var op2 = A.testoMono(pp.a) + ' · (' + A.testoMono(pp.b) + ')', gp = PASSI.prodotto(A, [pp.a, pp.b], pp.p, { tit: 'Un prodotto alla volta', testo: 'Ogni termine della prima parentesi moltiplica ogni termine della seconda. Calcola ' + op2 + ', un pezzo alla volta.', spiega: op2 + ' = <strong>' + A.testoMono(pp.p) + '</strong>.' }); passi.push(conLav(A.testoMono(pp.a) + ' · (' + A.testoMono(pp.b) + ') = ' + A.segna(A.testoMono(pp.p), ixP[A.chiave(pp.p)]), gp || monoQ(pp.p, ['Moltiplica ' + A.testoMono(pp.a) + ' per ' + A.testoMono(pp.b) + '.'], A.testoMono(pp.a) + ' · (' + A.testoMono(pp.b) + ') = <strong>' + A.testoMono(pp.p) + '</strong>.', 'Un prodotto parziale', 'Moltiplica ogni termine del primo per ogni termine del secondo: quanto fa (' + A.testoMono(pp.a) + ') · (' + A.testoMono(pp.b) + ')?'))); });
+      PP.forEach(function (pp) { if (guida) { var o2 = A.testoMono(pp.a) + ' · (' + A.testoMono(pp.b) + ')'; passi = passi.concat(prodottoG([pp.a, pp.b], pp.p, { tit: 'Un prodotto alla volta', ctx: '', testo: 'Ogni termine della prima parentesi moltiplica ogni termine della seconda. Calcola ' + o2 + ', un pezzo alla volta.', spiega: o2 + ' = <strong>' + A.testoMono(pp.p) + '</strong>.', lav: o2 + ' = ' + A.segna(A.testoMono(pp.p), ixP[A.chiave(pp.p)]) })); return; } var op2 = A.testoMono(pp.a) + ' · (' + A.testoMono(pp.b) + ')', gp = PASSI.prodotto(A, [pp.a, pp.b], pp.p, { tit: 'Un prodotto alla volta', testo: 'Ogni termine della prima parentesi moltiplica ogni termine della seconda. Calcola ' + op2 + ', un pezzo alla volta.', spiega: op2 + ' = <strong>' + A.testoMono(pp.p) + '</strong>.' }); passi.push(conLav(A.testoMono(pp.a) + ' · (' + A.testoMono(pp.b) + ') = ' + A.segna(A.testoMono(pp.p), ixP[A.chiave(pp.p)]), gp || monoQ(pp.p, ['Moltiplica ' + A.testoMono(pp.a) + ' per ' + A.testoMono(pp.b) + '.'], A.testoMono(pp.a) + ' · (' + A.testoMono(pp.b) + ') = <strong>' + A.testoMono(pp.p) + '</strong>.', 'Un prodotto parziale', 'Moltiplica ogni termine del primo per ogni termine del secondo: quanto fa (' + A.testoMono(pp.a) + ') · (' + A.testoMono(pp.b) + ')?'))); });
     } else {
       var ch = {}; o.p.forEach(function (m) { ch[A.chiave(m)] = m; });
       Object.keys(ch).sort(function (a, b) { return A.grado(ch[b]) - A.grado(ch[a]) || (a < b ? -1 : 1); }).forEach(function (k) {
         var parti = o.p.filter(function (m) { return A.chiave(m) === k; }); if (parti.length < 2) return;
         var totM = sommaC(parti), tot = testoC(totM), pl = A.parteLetterale(parti[0]);
+        if (guida && parti.some(function (m) { return m.d > 1; })) { var ixr = A.indici(o.p); passi = passi.concat(similiG(parti, ixr, '<math>' + A.mmlSegnato(o.p, ixr) + '</math>', '')); return; }
         passi.push(coefQ(totM, parti, ['Somma i coefficienti dei termini con ' + (A.chiave(parti[0]) ? 'parte letterale ' + pl : 'solo numeri') + ': ' + parti.map(testoC).join(', ') + '.'], (A.chiave(parti[0]) ? 'Somma i coefficienti di ' + pl : 'Somma i numeri senza lettere') + ': ' + parti.map(function (m, i) { return (i && m.c >= 0 ? '+ ' : '') + (m.c < 0 ? (i ? '− ' : '−') + A.coefTesto(m) : A.coefTesto(m)); }).join(' ') + ' = <strong>' + tot + '</strong>.', 'Somma i simili', 'Quanto fa la somma dei coefficienti dei termini simili ' + (A.chiave(parti[0]) ? 'in ' + pl : '(solo numeri)') + '?', A.indici(o.p)));
       });
     }
@@ -182,6 +185,7 @@ window.POLI_ES = (function () {
   }
   function iniziaConCifra(n) { return n.k === 'mono' ? !Object.keys(n.m.e).length || n.m.c !== 1 || !!n.m.d : n.k === 'val'; }
   function rendi(n, ctx, M) {
+    if (n.hl) { n.hl = 0; var hh = rendi(n, ctx, M); n.hl = 1; return M === MML ? '<mrow class="ef-ev" style="background:#fff0b8;border-radius:4px;padding:0 .12em">' + hh + '</mrow>' : hh; }
     switch (n.k) {
       case 'mono': return M.mono(n.m);
       case 'val': {
@@ -284,7 +288,7 @@ window.POLI_ES = (function () {
   function per(k, m) { return A.mulM(A.M(k, {}), m); }
   function uguali(p, q) { return A.riduci(p).length === p.length && A.riduci(q).length === q.length && A.eq(p, q); }
   function sviluppo(lista) { return A.testoSegnato(lista); }
-  function notevole(tit, aiuto, commento) { return { notevole: true, tit: tit, aiuto: aiuto, commento: commento }; }
+  function notevole(tit, aiuto, commento, nomi, pezzi) { return { notevole: true, tit: tit, aiuto: aiuto, commento: commento, nomi: nomi, pezzi: pezzi }; }
   function riconosci(tipo, nodo) {
     var P = valuta(nodo.a), a, b, c;
     if (tipo === 'pow') {
@@ -293,17 +297,20 @@ window.POLI_ES = (function () {
       if (P.length === 2 && n === 2) {
         a = P[0]; b = P[1];
         return notevole('Quadrato di binomio', 'È il quadrato di un binomio: <strong>A² + 2AB + B²</strong>, con A = ' + tm(a) + ' e B = ' + tm(b) + '.',
-          '<strong>A² + 2AB + B²</strong> con A = ' + tm(a) + ', B = ' + tm(b) + ': ' + pw(a) + '² + 2·' + tp(a) + '·' + tp(b) + ' + ' + pw(b) + '².');
+          '<strong>A² + 2AB + B²</strong> con A = ' + tm(a) + ', B = ' + tm(b) + ': ' + pw(a) + '² + 2·' + tp(a) + '·' + tp(b) + ' + ' + pw(b) + '².',
+          [['A', a], ['B', b]], [['A²', [a, a]], ['2AB', [A.M(2, {}), a, b]], ['B²', [b, b]]]);
       }
       if (P.length === 2 && n === 3) {
         a = P[0]; b = P[1];
         return notevole('Cubo di binomio', 'È il cubo di un binomio: <strong>A³ + 3A²B + 3AB² + B³</strong>, con A = ' + tm(a) + ' e B = ' + tm(b) + '.',
-          '<strong>A³ + 3A²B + 3AB² + B³</strong> con A = ' + tm(a) + ', B = ' + tm(b) + ': ' + pw(a) + '³ + 3·' + pw(a) + '²·' + tp(b) + ' + 3·' + tp(a) + '·' + pw(b) + '² + ' + pw(b) + '³.');
+          '<strong>A³ + 3A²B + 3AB² + B³</strong> con A = ' + tm(a) + ', B = ' + tm(b) + ': ' + pw(a) + '³ + 3·' + pw(a) + '²·' + tp(b) + ' + 3·' + tp(a) + '·' + pw(b) + '² + ' + pw(b) + '³.',
+          [['A', a], ['B', b]], [['A³', [a, a, a]], ['3A²B', [A.M(3, {}), a, a, b]], ['3AB²', [A.M(3, {}), a, b, b]], ['B³', [b, b, b]]]);
       }
       if (P.length === 3 && n === 2) {
         a = P[0]; b = P[1]; c = P[2];
         return notevole('Quadrato di trinomio', 'È il quadrato di un trinomio: i tre quadrati più i tre doppi prodotti, <strong>A² + B² + C² + 2AB + 2AC + 2BC</strong>.',
-          'I tre quadrati più i tre doppi prodotti, con A = ' + tm(a) + ', B = ' + tm(b) + ', C = ' + tm(c) + ': ' + sviluppo([A.mulM(a, a), A.mulM(b, b), A.mulM(c, c), per(2, A.mulM(a, b)), per(2, A.mulM(a, c)), per(2, A.mulM(b, c))]) + '.');
+          'I tre quadrati più i tre doppi prodotti, con A = ' + tm(a) + ', B = ' + tm(b) + ', C = ' + tm(c) + ': ' + sviluppo([A.mulM(a, a), A.mulM(b, b), A.mulM(c, c), per(2, A.mulM(a, b)), per(2, A.mulM(a, c)), per(2, A.mulM(b, c))]) + '.',
+          [['A', a], ['B', b], ['C', c]], [['A²', [a, a]], ['B²', [b, b]], ['C²', [c, c]], ['2AB', [A.M(2, {}), a, b]], ['2AC', [A.M(2, {}), a, c]], ['2BC', [A.M(2, {}), b, c]]]);
       }
       return null;
     }
@@ -319,7 +326,8 @@ window.POLI_ES = (function () {
         if (tm(P[i]) === tm(Q[j]) && tm(P[1 - i]) === tm(per(-1, Q[1 - j]))) {
           a = P[i]; b = abs(P[1 - i]);
           return notevole('Somma per differenza', 'È una somma per differenza: <strong>A² − B²</strong>. A è il termine uguale nei due fattori, B quello che cambia segno.',
-            '<strong>(A + B)(A − B) = A² − B²</strong>, con A = ' + tm(a) + ' (uguale nei due fattori) e B = ' + tm(b) + ' (cambia segno): ' + pw(a) + '² − ' + pw(b) + '².');
+            '<strong>(A + B)(A − B) = A² − B²</strong>, con A = ' + tm(a) + ' (uguale nei due fattori) e B = ' + tm(b) + ' (cambia segno): ' + pw(a) + '² − ' + pw(b) + '².',
+            [['A', a], ['B', b]], [['A²', [a, a]], ['B²', [b, b], -1]]);
         }
       }
     }
@@ -329,7 +337,8 @@ window.POLI_ES = (function () {
       if (uguali(tr, [A.mulM(a, a), per(-1, A.mulM(a, b)), A.mulM(b, b)])) {
         var diff = (a.c < 0) !== (b.c < 0), X = diff ? (a.c < 0 ? b : a) : a, Y = diff ? abs(a.c < 0 ? a : b) : b;
         return notevole(diff ? 'Differenza di cubi' : 'Somma di cubi', 'Guarda il trinomio: è <strong>' + (diff ? 'A² + AB + B²' : 'A² − AB + B²') + '</strong>. Il prodotto dà <strong>' + (diff ? 'A³ − B³' : 'A³ + B³') + '</strong>.',
-          'Il trinomio è <strong>' + (diff ? 'A² + AB + B²' : 'A² − AB + B²') + '</strong>, quindi il prodotto dà <strong>' + (diff ? 'A³ − B³' : 'A³ + B³') + '</strong>, con A = ' + tm(X) + ' e B = ' + tm(Y) + ': ' + pw(X) + '³ ' + (diff ? '−' : '+') + ' ' + pw(Y) + '³.');
+          'Il trinomio è <strong>' + (diff ? 'A² + AB + B²' : 'A² − AB + B²') + '</strong>, quindi il prodotto dà <strong>' + (diff ? 'A³ − B³' : 'A³ + B³') + '</strong>, con A = ' + tm(X) + ' e B = ' + tm(Y) + ': ' + pw(X) + '³ ' + (diff ? '−' : '+') + ' ' + pw(Y) + '³.',
+          [['A', X], ['B', Y]], [['A³', [X, X, X]], ['B³', [Y, Y, Y], diff ? -1 : 1]]);
       }
     }
     return null;
@@ -397,6 +406,169 @@ window.POLI_ES = (function () {
       fine: '<p class="tt-q">' + rendi(o.ast, 'L', TXT) + ' = ' + A.testoPoly(r) + '</p><p class="mm-p">Si calcola da dentro a fuori: prima le parentesi più interne, poi prodotti e potenze, infine si sommano i termini simili.</p>' };
   }
 
+  /* ── la guida delle espressioni: gli stessi conti della soluzione, ma un pezzo alla volta ── */
+  function segC(c, i) { return (c < 0 ? (i ? ' − ' : '−') : (i ? ' + ' : '')) + Math.abs(c); }
+  function frM(c, d) { return '<math>' + (c < 0 ? '<mo form="prefix">−</mo>' : '') + (d > 1 ? '<mfrac><mn>' + Math.abs(c) + '</mn><mn>' + d + '</mn></mfrac>' : '<mn>' + Math.abs(c) + '</mn>') + '</math>'; }
+  /* prodotto di monomi, anche con le frazioni → uno o più passi */
+  function prodottoG(L, ris, o) {
+    var uno = PASSI.prodotto(A, L, ris, o); if (uno) return [uno];
+    var K = PASSI.caselle(A, L), D = L.filter(function (m) { return m.d > 1; }).map(function (m) { return m.d; });
+    var n = L.reduce(function (s, m) { return s * m.c; }, 1), d = D.reduce(function (a, b) { return a * b; }, 1), g = A.M(n, {}, d), sempl = (g.d || 1) !== d;
+    K.campi[0].et = K.campi[0].et.replace('I numeri', 'I numeri sopra');
+    if (D.length > 1) K.campi.splice(1, 0, { et: 'I numeri sotto: ' + D.join(' · ') + ' =', att: d, msg: 'Guarda i numeri sotto: calcola ' + D.join(' · ') + '.' });
+    var fr = (n < 0 ? '−' : '') + Math.abs(n) + '/' + d, intero = L.some(function (m) { return !(m.d > 1) && Math.abs(m.c) !== 1; });
+    var P = [PASSI.campi({ tit: o.tit, testo: o.testo + (D.length === 1 ? ' Il numero sotto resta ' + d + '.' : ''), ctx: o.ctx, campi: K.campi, ris: sempl ? 'il numero ' + fr : A.testoMono(ris),
+      aiuti: ['Con le frazioni si moltiplica sopra per sopra e sotto per sotto.' + (intero ? ' Un numero intero sta sopra.' : ''), 'Se davanti a una lettera non c\'è un numero, vale 1.' + (K.campi.length > (D.length > 1 ? 2 : 1) ? ' Poi le lettere uguali: gli esponenti si sommano.' : '')],
+      spiega: sempl ? 'Il numero davanti è ' + frM(n, d) + '. Ora si semplifica.' : o.spiega, lav: sempl ? '' : o.lav })];
+    if (sempl) { P = P.concat(PASSI.semplifica(n, d, { ctx: function (h) { return o.ctx + '<div class="gu-riga2">' + h + '</div>'; }, senzaLav: true })); var u = P[P.length - 1]; u.spiega += ' Quindi: ' + o.spiega; u.lav = o.lav; }
+    return P;
+  }
+  /* somma dei termini simili → uno o più passi */
+  function similiG(parti, ix, ctx, prima) {
+    var k = A.chiave(parti[0]), pl = k ? A.parteLetterale(parti[0]) : '', tot = sommaC(parti), col = ix[k];
+    var tit = k ? 'I termini con ' + pl : 'I numeri senza lettere', chi = k ? 'i numeri davanti a ' + pl : 'i numeri senza lettere';
+    var conto = parti.map(function (m, i) { return (m.c < 0 ? (i ? ' − ' : '−') : (i ? ' + ' : '')) + A.coefTesto(m); }).join('');
+    var termine = A.riduci(parti), tt = termine.length ? A.testoMono(termine[0]) : '0';
+    var lav = '<span class="gu-acapo">' + A.segna(k ? pl : 'numeri', col) + ': ' + conto + ' = ' + testoC(tot) + '</span>';
+    var fine = parti.map(function (m, i) { return A.testoMono(m, i === 0); }).join('') + ' = <strong>' + tt + '</strong>.' + (termine.length ? '' : ' I termini si annullano.');
+    var uno = k && parti.some(function (m) { return Math.abs(m.c) === 1 && !m.d; }) ? ['Se davanti a ' + pl + ' non c\'è un numero, vale 1.'] : [];
+    function somma(L, testo, spiega) { return PASSI.num({ att: L.reduce(function (a, b) { return a + b; }, 0), tit: tit, testo: testo, ctx: ctx, aiuti: uno.concat([PASSI.segni(L)]), spiega: spiega, msg: function () { return PASSI.segni(L); } }); }
+    if (!parti.some(function (m) { return m.d > 1; })) {
+      var q = somma(parti.map(function (m) { return m.c; }), prima + 'Somma ' + chi + '. Quanto fa ' + conto + '?', fine); q.lav = lav; return [q];
+    }
+    var dd = []; parti.forEach(function (m) { var d = m.d || 1; if (dd.indexOf(d) < 0) dd.push(d); });
+    var D = dd.reduce(function (a, b) { return a * b / A.gcdN(a, b); }, 1), veri = dd.filter(function (d) { return d > 1; }), P = [];
+    if (veri.length === 2) { var mc = PASSI.mcm(veri[0], veri[1], { tit: tit, ctx: ctx, prima: prima + 'Somma ' + chi + ': ' + conto + '. Sotto ci sono ' + veri[0] + ' e ' + veri[1] + ': serve un numero che si divide per tutti e due.' }); if (mc) { P.push(mc); prima = ''; } }
+    var N = parti.map(function (m) { return m.c * D / (m.d || 1); });
+    if (dd.length > 1) {
+      P.push(PASSI.campi({ tit: tit, ctx: ctx, testo: prima + (P.length ? '' : 'Somma ' + chi + ': ' + conto + '. ') + 'Scrivi tutto con ' + D + ' sotto. Che numero va sopra?',
+        campi: parti.map(function (m, i) { var d = m.d || 1; return d === D ? null : { et: frM(m.c, d) + ' = <math><mfrac><mo>?</mo><mn>' + D + '</mn></mfrac></math>', att: N[i], msg: d === 1 ? 'Un numero intero ha 1 sotto. Per avere ' + D + ' sotto, calcola ' + (m.c < 0 ? '−' : '') + Math.abs(m.c) + ' · ' + D + '.' : 'Sotto si passa da ' + d + ' a ' + D + ': si moltiplica per ' + D / d + '. Fai lo stesso sopra: ' + (m.c < 0 ? '−' : '') + Math.abs(m.c) + ' · ' + D / d + '.' }; }).filter(Boolean),
+        aiuti: ['Si moltiplica sopra e sotto per lo stesso numero: la frazione vale uguale.'].concat(uno), ris: N.map(function (n) { return frM(n, D); }).join(' ; '), spiega: 'Ora tutti hanno ' + D + ' sotto.' }));
+      prima = ''; uno = [];
+    }
+    var cN = N.map(segC).join(''), T = N.reduce(function (a, b) { return a + b; }, 0), sm = T && A.gcdN(T, D) > 1;
+    var qs = somma(N, prima + 'Sotto c\'è sempre ' + D + '. Lavora solo sopra: quanto fa ' + cN + '?', (sm ? 'Il numero davanti è ' + frM(T, D) + '. Ora si semplifica.' : fine)); P.push(qs);
+    if (sm) { P = P.concat(PASSI.semplifica(T, D, { ctx: function (h) { return ctx + '<div class="gu-riga2">' + h + '</div>'; }, senzaLav: true })); P[P.length - 1].spiega += ' Quindi: ' + fine; }
+    P[P.length - 1].lav = lav; return P;
+  }
+  var FORMULE = {
+    'Quadrato di binomio': ['A² + 2AB + B²', 'A² + B²', 'Manca un pezzo. (A + B)² vuol dire (A + B) · (A + B): A · B esce due volte. Ci vuole anche 2AB.'],
+    'Cubo di binomio': ['A³ + 3A²B + 3AB² + B³', 'A³ + B³', 'Mancano i pezzi di mezzo: 3A²B e 3AB².'],
+    'Quadrato di trinomio': ['A² + B² + C² + 2AB + 2AC + 2BC', 'A² + B² + C²', 'Mancano i doppi prodotti: 2AB, 2AC e 2BC.'],
+    'Somma per differenza': ['A² − B²', 'A² + B²', 'Il segno tra i due quadrati è il meno: B per −B dà −B².'],
+    'Somma di cubi': ['A³ + B³', 'A³ − B³', 'La prima parentesi è A + B: il segno tra i cubi è lo stesso, il più.'],
+    'Differenza di cubi': ['A³ − B³', 'A³ + B³', 'La prima parentesi è A − B: il segno tra i cubi è lo stesso, il meno.']
+  };
+  var NOMI = { 'Quadrato di binomio': 'il quadrato di un binomio', 'Cubo di binomio': 'il cubo di un binomio', 'Quadrato di trinomio': 'il quadrato di un trinomio', 'Somma per differenza': 'una somma per differenza', 'Somma di cubi': 'una somma di cubi', 'Differenza di cubi': 'una differenza di cubi' };
+  function guidaExpr(o) {
+    var ast = JSON.parse(JSON.stringify(o.ast)), r = valuta(ast), PARTI = [];
+    function sost(n, p) { Object.keys(n).forEach(function (k) { delete n[k]; }); n.k = 'val'; n.p = p; }
+    /* un'espressione lunga va a capo tra un termine e l'altro: ogni termine è una formula a sé */
+    function pezziDi(n, ctx) {
+      var ev = n.hl, L, par;
+      if (ev) { n.hl = 0; L = pezziDi(n, ctx); n.hl = 1; return L.map(function (h) { return '<mrow class="ef-ev" style="background:#fff0b8;border-radius:4px;padding:0 .12em">' + h + '</mrow>'; }); }
+      function segno(s, X) { X[0] = '<mo form="infix">' + s + '</mo>' + X[0]; return X; }
+      function chiuso(x, X, y) { X[0] = '<mo form="prefix" stretchy="false">' + x + '</mo>' + X[0]; X[X.length - 1] += '<mo form="postfix" stretchy="false">' + y + '</mo>'; return X; }
+      if (n.k === 'add') return pezziDi(n.a, 'L').concat(segno('+', pezziDi(n.b, 'R+')));
+      if (n.k === 'sub') return pezziDi(n.a, 'L').concat(segno('−', pezziDi(n.b, 'R-')));
+      if ((n.k === 'grp' && letterale(n.a) && conta(n.a) < 3) || (n.k === 'val' && n.p.length === 2 && ctx !== 'L' && ctx !== 'R+')) return [rendi(n, ctx, MML)];   /* le parentesi corte restano intere */
+      if (n.k === 'grp') return chiuso(n.br, pezziDi(n.a, 'L'), APRI[n.br]);
+      if (n.k === 'mul') { L = pezziDi(n.a, 'mul'); par = pezziDi(n.b, 'mul'); if (iniziaConCifra(n.b)) par[0] = MML.per + par[0]; return L.concat(par); }
+      if (n.k === 'val' && n.p.length > 1) {
+        L = n.p.map(function (m, i) { return (i || m.c < 0 ? '<mo form="' + (i ? 'infix' : 'prefix') + '">' + (m.c < 0 ? '−' : '+') + '</mo>' : '') + A.mmlPoly([abs(m)]); });
+        return ctx === 'L' || ctx === 'R+' ? L : chiuso('(', L, ')');
+      }
+      return [rendi(n, ctx, MML)];
+    }
+    function aCapo(n) { return '<span class="gu-acapo">' + pezziDi(n, 'L').map(function (h) { return '<math>' + h + '</math>'; }).join('<wbr>') + '</span>'; }
+    function mostra(p, pre) { return p.length ? p.map(function (m, i) { return '<math>' + (i ? '' : pre || '') + (i || m.c < 0 ? '<mo form="' + (i ? 'infix' : 'prefix') + '">' + (m.c < 0 ? '−' : '+') + '</mo>' : '') + A.mmlPoly([abs(m)]) + '</math>'; }).join(' ') : '<math>' + (pre || '') + '<mn>0</mn></math>'; }
+    function disegno(n) { if (n && n !== ast) n.hl = 1; var h = '<div>' + aCapo(ast) + '</div>'; if (n) delete n.hl; return h; }
+    function riga(L, ix) { return '<div class="gu-riga2"><span class="gu-acapo">' + L.map(function (m, i) { return '<math>' + (i || m.c < 0 ? '<mo form="' + (i ? 'infix' : 'prefix') + '">' + (m.c < 0 ? '−' : '+') + '</mo>' : '') + A.segna(A.mmlPoly([abs(m)]), ix[A.chiave(m)], true) + '</math>'; }).join(' ') + '</span></div>'; }
+    /* somma i simili di una lista di termini: i passi */
+    function raccogli(L, ctx, prima) {
+      var ix = A.indici(L), vis = {}, P = [];
+      L.slice().sort(function (a, b) { return A.grado(b) - A.grado(a); }).forEach(function (m) {
+        var k = A.chiave(m); if (vis[k]) return; vis[k] = 1;
+        var parti = L.filter(function (x) { return A.chiave(x) === k; }); if (parti.length < 2) return;
+        P = P.concat(similiG(parti, ix, ctx + riga(L, ix), P.length ? '' : prima));
+      });
+      return P;
+    }
+    function chiudi(nome, nodo, S, v, prima) {
+      if (!S.length) return;
+      var u = S[S.length - 1], t = '<span class="gu-acapo">' + prima + ' ' + mostra(v, '<mo form="infix">=</mo>') + '</span>';
+      if (S.length > 1) u.spiega += ' Questa parte è finita: <strong>' + A.testoPoly(v) + '</strong>.';
+      u.lav = t; u.lavNuova = true; PARTI.push({ nome: nome, S: S });
+    }
+    function prodotti(nodo, tipo) {
+      var ctx = disegno(nodo), prima = aCapo(nodo), v = valuta(nodo), S = [], pezzi = [];
+      var info = riconosci(tipo, nodo), P = valuta(nodo.a), Q = tipo === 'mul' ? valuta(nodo.b) : null, i;
+      if (!P.length || (Q && !Q.length)) {
+        S.push(PASSI.num({ att: 0, tit: 'C\'è uno zero', testo: 'Uno dei fattori è 0. Quanto fa il prodotto?', ctx: ctx, aiuti: ['Zero volte qualcosa: quanto resta?'], spiega: 'Un prodotto con uno 0 fa sempre 0.' }));
+      } else if (info && info.pezzi) {
+        var F = FORMULE[info.tit], ok = F[0];
+        S.push({ tipo: 'scelta', titolo: 'Riconosci la formula', ctx: ctx, testo: 'Guarda la parte da calcolare: è ' + NOMI[info.tit] + '. Quale formula si usa?',
+          opzioni: [F[0], F[1]].sort().map(function (x) { return [x, x]; }), verifica: function (x) { return x === ok ? { ok: true } : { ok: false, msg: F[2] }; },
+          aiuti: [F[2]], rivela: function () { return ok; }, spiega: 'La formula è ' + ok + '. Qui ' + info.nomi.map(function (x) { return x[0] + ' = ' + tm(x[1]); }).join(', ') + '.', lav: '<span class="gu-acapo">' + ok + ', con ' + info.nomi.map(function (x) { return x[0] + ' = ' + tm(x[1]); }).join(', ') + '</span>' });
+        info.pezzi.forEach(function (z) {
+          var L = z[1], m = L.reduce(A.mulM), op = L.map(tp).join(' · '), men = z[2] < 0;
+          var ris = men ? A.neg([m])[0] : m; pezzi.push(ris);
+          S = S.concat(prodottoG(L, m, { tit: 'Calcola ' + z[0], ctx: ctx, testo: z[0] + ' è ' + op + '. Calcolalo un pezzo alla volta.', lav: '<span class="gu-acapo">' + (men ? '−' : '') + z[0] + ' = ' + tm(ris) + '</span>',
+            spiega: op + ' = <strong>' + tm(m) + '</strong>.' + (men ? ' Nella formula c\'è il meno davanti a ' + z[0] + ': si scrive <strong>' + tm(ris) + '</strong>.' : '') }));
+        });
+      } else {
+        var cop = [];
+        if (tipo === 'pow') { var L0 = []; for (i = 0; i < nodo.n; i++) L0.push(P[0]); cop.push([L0, 'La potenza è una moltiplicazione ripetuta. ']); }
+        if (tipo === 'pow' && P.length > 1) { cop = null; }
+        if (tipo === 'mul') P.forEach(function (a) { Q.forEach(function (b) { cop.push([[a, b], P.length * Q.length === 1 ? '' : P.length === 1 ? tm(a) + ' moltiplica ogni termine della parentesi. ' : Q.length === 1 ? tm(b) + ' moltiplica ogni termine della parentesi. ' : 'Ogni termine della prima parentesi moltiplica ogni termine della seconda. ']); }); });
+        if (!cop) return false;
+        var ix = A.indici(cop.map(function (c) { return c[0].reduce(A.mulM); }));
+        cop.forEach(function (c, j) {
+          var m = c[0].reduce(A.mulM), op = c[0].map(function (x, h) { return h || tipo === 'pow' ? tp(x) : tm(x); }).join(' · '); pezzi.push(m);
+          S = S.concat(prodottoG(c[0], m, { tit: cop.length > 1 ? 'Prodotto ' + (j + 1) + ' di ' + cop.length : 'Il prodotto', ctx: ctx, testo: c[1] + 'Calcola ' + op + ', un pezzo alla volta.', spiega: op + ' = <strong>' + tm(m) + '</strong>.', lav: '<span class="gu-acapo">' + op + ' = ' + A.segna(tm(m), ix[A.chiave(m)]) + '</span>' }));
+        });
+      }
+      S = S.concat(raccogli(pezzi, ctx, 'Ora metti insieme i termini simili. '));
+      chiudi(tipo === 'pow' ? 'la potenza' : 'il prodotto', nodo, S, v, prima); sost(nodo, v); return true;
+    }
+    /* togliere le parentesi e sommare i simili */
+    function somma(nodo, dentro, nome) {
+      var ctx = disegno(nodo), prima = aCapo(nodo || ast), v = valuta(dentro), L = distesi(dentro, 1), S = [], men = [], c = false;
+      (function cerca(n) {
+        if (n.k === 'add' || n.k === 'sub') cerca(n.a);
+        var b = n.k === 'sub' ? n.b : n.k === 'neg' ? n.a : null;
+        if (b) { var T = distesi(b, 1); if (T.length > 1 || (T.length && T[0].c < 0)) men.push(T); }
+        else if (n.k === 'add') cerca(n.b); else if (n.k === 'grp') { c = true; cerca(n.a); }
+      })(dentro);
+      men.forEach(function (T) {
+        var N = A.neg(T);
+        S.push(PASSI.campi({ tit: 'Togli la parentesi', ctx: ctx, testo: 'Davanti a (' + A.testoPoly(T) + ') c\'è il segno −. Quando togli la parentesi, ogni segno lì dentro cambia. Scegli che cosa diventa ' + (T.length > 1 ? 'ogni termine.' : 'il termine.'),
+          campi: T.map(function (t) { var a = A.testoMono(abs(t)); return { et: (t.c < 0 ? '−' : '+') + a + ' diventa', opz: [['+', '+' + a], ['−', '−' + a]], att: t.c < 0 ? '+' : '−', msg: 'Guarda ' + (t.c < 0 ? '−' : '+') + a + ': il segno deve cambiare. ' + (t.c < 0 ? 'Il meno diventa più.' : 'Il più diventa meno.') }; }),
+          aiuti: ['Il più diventa meno. Il meno diventa più.'], ris: A.testoPoly(N), spiega: 'Senza parentesi: <strong>' + N.map(function (t) { return (t.c < 0 ? '−' : '+') + A.testoMono(abs(t)); }).join(' ') + '</strong>.', lav: '<span class="gu-acapo">−(' + A.testoPoly(T) + ') → ' + N.map(function (t) { return (t.c < 0 ? '−' : '+') + A.testoMono(abs(t)); }).join(' ') + '</span>' }));
+      });
+      S = S.concat(raccogli(L, ctx, S.length ? 'Ora tutto è senza parentesi. ' : c ? 'Davanti alla parentesi c\'è il +: si toglie e i segni restano uguali. ' : ''));
+      chiudi(nome, nodo, S, v, prima);
+      return v;
+    }
+    function cammina(n) {
+      if (n.k === 'mono' || n.k === 'val') return;
+      if (n.a) cammina(n.a);
+      if (n.b) cammina(n.b);
+      if (n.k === 'mul' || n.k === 'pow') { prodotti(n, n.k); return; }
+      if (n.k === 'grp') {
+        if (n.a.k === 'val' || (letterale(n.a) && conta(n.a) === valuta(n.a).length)) return;
+        sost(n.a, somma(n, n.a, 'dentro la parentesi'));
+      }
+    }
+    cammina(ast);
+    if (ast.k !== 'val') somma(null, ast, 'togli le parentesi e somma');
+    var passi = [], N = PARTI.length;
+    PARTI.forEach(function (p, i) { p.S.forEach(function (s) { if (N > 1) s.ctx = '<p class="tt-et">Parte ' + (i + 1) + ' di ' + N + ': ' + p.nome + '</p>' + (s.ctx || ''); passi.push(s); }); });
+    passi.push(polyQ(r, r.length ? ['Guarda la lavagna: il risultato è dopo il segno =.', 'Le potenze si scrivono con ^. Per esempio x² si scrive x^2.'] : ['Tutti i termini si annullano.'], 'Il risultato è <strong>' + A.testoPoly(r) + '</strong>.', 'Scrivi il risultato', 'Hai fatto tutti i conti. Scrivi il risultato finale (le potenze con ^).'));
+    return { testata: '<p class="tt-q">Calcola: ' + aCapo(o.ast) + '</p>', passi: passi,
+      fine: '<p class="tt-q">' + aCapo(o.ast) + ' ' + '<span class="gu-acapo">' + mostra(r, '<mo form="infix">=</mo>') + '</span></p><p class="mm-p">Si calcola da dentro a fuori: prima le parentesi più interne, poi prodotti e potenze, infine si sommano i termini simili.</p>' };
+  }
+
   /* ── quello che serve a raccolta.js ── */
   function domanda(o) {
     var istr = { somma: 'Calcola la somma e scrivi il polinomio ridotto:', diff: 'Calcola la differenza e scrivi il polinomio ridotto:', monopoly: 'Calcola il prodotto e scrivi il polinomio ridotto:', poly: 'Calcola il prodotto e scrivi il polinomio ridotto:', riduci: 'Riduci il polinomio (somma i termini simili):', expr: 'Calcola l\'espressione e scrivi il polinomio ridotto:' }[o.t];
@@ -436,7 +608,7 @@ window.POLI_ES = (function () {
       riduci: 'Somma i coefficienti dei termini con la stessa parte letterale e scrivi il risultato dal grado più alto al più basso.',
       expr: 'Parti dalle parentesi più interne e vai verso l\'esterno: dentro ogni parentesi fai prima i prodotti, poi somma i termini simili. Con il − davanti a una parentesi cambia il segno a tutto ciò che c\'è dentro. Se serve, usa «Aiutami passo passo».' }[o.t];
   }
-  function costruisci(o) { return defOp(o); }
+  function costruisci(o) { return o.t === 'expr' ? conFrazioni(guidaExpr(o), true) : defOp(o, true); }
 
   return { leggi: leggi, Err: Err, domanda: domanda, giudica: giudica, soluzione: soluzione, stampa: stampa, solStampa: solStampa, suggerimento: suggerimento, costruisci: costruisci, risultato: risultato };
 })();

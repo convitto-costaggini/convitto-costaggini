@@ -56,6 +56,7 @@ window.TUTOR = (function () {
       else if (!primo) { var f = area.querySelector('input') || area.querySelector('select') || area.querySelector('[data-v]') || area.querySelector('[data-sc]'); if (f) f.focus(); }
     }
     function chiudi(p, aiutato, msg, cls) {
+      if (p.lavNuova) TT.lav = [];   /* parte finita: sulla lavagna resta solo il suo risultato */
       if (p.lav) TT.lav.push(p.lav);
       if (aiutato) TT.aiutati++; else TT.soli++;
       TT.ok = true; TT.fb = msg; TT.classe = cls;

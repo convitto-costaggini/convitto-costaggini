@@ -781,3 +781,9 @@ math .sm{display:math;padding-bottom:.12em;margin:0 .14em}
 .gu-campo input,.gu-campo select{width:6.5rem;min-height:44px;padding:.4rem .6rem;border:2px solid #7d8a7e;border-radius:10px;font:inherit;background:#fff}
 .gu-campo .si{border-color:#2c7a4b;border-style:solid}
 .gu-campo .no{border-color:#8a2b20;border-style:dashed}
+/* espressioni lunghe: vanno a capo tra un termine e l'altro */
+.tt-ctx .gu-acapo math,.tt-lav .gu-acapo math,.tt-q .gu-acapo math,.gu-acapo math{display:inline math;margin:0}
+.gu-acapo{line-height:2}
+.tt-ctx .gu-acapo{line-height:2.4}
+.tt-lav .gu-acapo{line-height:1.75}
+@media (max-width:480px){.tt-ctx .gu-acapo math{font-size:1.45em}.tt-lav .gu-acapo math{font-size:1.15em}}

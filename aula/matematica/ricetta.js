@@ -81,12 +81,15 @@
   function chiudiScarto(p) { p.via = p.l / 100 * p.s; p.net = p.l - p.via; p.r = 100 - p.s; return p; }
 
   /* ════════ IL METODO ════════ */
-  function passo(titolo, testo, att, aiuti, spiega, lav) {
-    return { tipo: 'num', titolo: titolo, testo: testo, aiuti: aiuti, spiega: spiega, lav: lav, rivela: function () { return it(att); },
-      verifica: function (v) { var x = T.intero(v); return x === null ? { ok: false, msg: 'Scrivi un numero intero, senza unità di misura.' } : { ok: x === att }; } };
+  /* ogni passo: a che cosa serve, la domanda, la risposta con l'unità, il conto su una riga a parte */
+  function domanda(perche, d) { return '<span class="ri-perche">' + perche + '</span>' + d; }
+  function conto(c) { return '<span class="ri-conto">Il conto: ' + c + '</span>'; }
+  function passo(titolo, perche, d, att, unita, aiuti, c, lav) {
+    return { tipo: 'num', titolo: titolo, testo: domanda(perche, d), att: String(att), aiuti: aiuti, spiega: conto(c), lav: lav, rivela: function () { return '<strong>' + it(att) + unita + '</strong>'; },
+      verifica: function (v) { var x = T.intero(v); return x === null ? { ok: false, msg: 'Scrivi solo il numero, senza unità di misura.' } : { ok: x === att }; } };
   }
   function passoKg(g) {
-    return { tipo: 'num', testo_libero: true, titolo: 'Passa ai chili', testo: 'Quanti chili sono ' + peso(g) + '?', aiuti: ['1 kg = 1.000 g.', 'Dividi per 1.000: la virgola va a sinistra di 3 posti.'], spiega: peso(g) + ' = <strong>' + kg(g) + ' kg</strong>.', lav: peso(g) + ' = ' + kg(g) + ' kg', rivela: function () { return kg(g) + ' kg'; },
+    return { tipo: 'num', testo_libero: true, titolo: 'Passa ai chili', att: kg(g), testo: domanda('Per fare la spesa è più comodo usare i chili.', 'Quanti chili sono ' + peso(g) + '?'), aiuti: ['1 kg = 1.000 g.', 'Dividi per 1.000: la virgola va a sinistra di 3 posti.'], spiega: conto(it(g) + ' : 1.000 = ' + kg(g)), lav: peso(g) + ' = ' + kg(g) + ' kg', rivela: function () { return '<strong>' + kg(g) + ' kg</strong>'; },
       verifica: function (v) { var x = T.leggiDec(v); return x ? { ok: T.ugualiDec(x, T.leggiDec(kg(g))) } : { ok: false, msg: 'Scrivi un numero con la virgola, per esempio 2,5.' }; } };
   }
   function testo(p) {
@@ -99,23 +102,23 @@
     var passi, fine;
     if (p.t === 'dose') {
       passi = [
-        passo('Una persona', 'Quanti grammi servono per una persona sola?', p.u, ['Dividi la dose della ricetta per le sue persone.', p.base + ' : ' + p.b], peso(p.base) + ' : ' + p.b + ' = <strong>' + peso(p.u) + '</strong> a testa.', it(p.base) + ' : ' + p.b + ' = ' + p.u + ' g a testa'),
-        passo('Tutte le persone', 'E per ' + p.n + ' persone?', p.tot, ['Moltiplica la dose di una persona per tutte le persone.', p.u + ' × ' + p.n], p.u + ' × ' + p.n + ' = <strong>' + peso(p.tot) + '</strong>.', p.u + ' × ' + p.n + ' = ' + peso(p.tot))
+        passo('Una persona', 'Per cambiare le dosi partiamo da una persona sola.', 'La ricetta usa ' + peso(p.base) + ' per ' + p.b + ' persone. Quanti grammi sono per una?', p.u, ' g', ['Dividi la dose della ricetta per le sue persone.', it(p.base) + ' : ' + p.b], it(p.base) + ' : ' + p.b + ' = ' + p.u, 'per 1 persona: ' + peso(p.u)),
+        passo('Tutte le persone', 'Ora sai che servono ' + peso(p.u) + ' a testa.', 'Quanti grammi servono per ' + p.n + ' persone?', p.tot, ' g', ['Moltiplica la dose di una persona per tutte le persone.', p.u + ' × ' + p.n], p.u + ' × ' + p.n + ' = ' + it(p.tot), 'per ' + p.n + ' persone: ' + peso(p.tot))
       ];
       if (p.tot >= 1000) passi.push(passoKg(p.tot));
       fine = '<p class="tt-q">Servono ' + pesoKg(p.tot) + '.</p><p class="mm-p">Con la proporzione: ' + p.b + ' : ' + p.n + ' = ' + it(p.base) + ' : x, quindi x = ' + p.n + ' × ' + it(p.base) + ' : ' + p.b + ' = ' + it(p.tot) + '.</p>';
     } else if (p.t === 'netto') {
       passi = [
-        passo('L\'1%', 'Quanto è l\'1% di ' + peso(p.l) + '?', p.l / 100, ['1% vuol dire una parte su cento.', p.l + ' : 100'], it(p.l) + ' : 100 = <strong>' + peso(p.l / 100) + '</strong>.', '1% = ' + peso(p.l / 100)),
-        passo('Lo scarto', 'Quanti grammi sono di scarto (il ' + p.s + '%)?', p.via, ['Se l\'1% è ' + peso(p.l / 100) + ', il ' + p.s + '% è ' + p.s + ' volte tanto.'], (p.l / 100) + ' × ' + p.s + ' = <strong>' + peso(p.via) + '</strong>.', 'scarto = ' + peso(p.via)),
-        passo('Il peso netto', 'Quanti grammi restano puliti?', p.net, ['Togli lo scarto dal peso lordo.'], it(p.l) + ' − ' + it(p.via) + ' = <strong>' + peso(p.net) + '</strong>.', 'netto = ' + peso(p.net))
+        passo('Trova l\'1%', 'Per calcolare lo scarto partiamo dall\'1%, cioè una parte su cento.', 'Quanto è l\'1% di ' + peso(p.l) + '?', p.l / 100, ' g', ['1% vuol dire una parte su cento: dividi per 100.', it(p.l) + ' : 100'], it(p.l) + ' : 100 = ' + (p.l / 100), '1% = ' + peso(p.l / 100)),
+        passo('Trova lo scarto', 'Lo scarto è il ' + p.s + '%, cioè ' + p.s + ' volte l\'1%.', 'Quanti grammi si buttano?', p.via, ' g', ['L\'1% è ' + peso(p.l / 100) + '. Moltiplicalo per ' + p.s + '.', (p.l / 100) + ' × ' + p.s], (p.l / 100) + ' × ' + p.s + ' = ' + it(p.via), 'scarto = ' + peso(p.via)),
+        passo('Trova il peso netto', 'Il peso netto è quello che resta dopo aver tolto lo scarto.', 'Quanti grammi restano puliti?', p.net, ' g', ['Togli lo scarto dal peso di partenza.', it(p.l) + ' − ' + it(p.via)], it(p.l) + ' − ' + it(p.via) + ' = ' + it(p.net), 'netto = ' + peso(p.net))
       ];
       fine = '<p class="tt-q">Restano ' + pesoKg(p.net) + '.</p>';
     } else {
       passi = [
-        passo('La resa', 'Se lo scarto è il ' + p.s + '%, qual è la resa in percentuale?', p.r, ['Tutto il prodotto è il 100%.', '100 − ' + p.s], '100 − ' + p.s + ' = <strong>' + p.r + '%</strong>: è la parte pulita.', 'resa = ' + p.r + '%'),
-        passo('L\'1%', 'I ' + peso(p.net) + ' puliti sono il ' + p.r + '% di quello che compri. Quanto è l\'1%?', p.l / 100, ['Dividi il peso netto per la resa.', p.net + ' : ' + p.r], it(p.net) + ' : ' + p.r + ' = <strong>' + peso(p.l / 100) + '</strong>.', '1% = ' + peso(p.l / 100)),
-        passo('Quanto comprare', 'E il 100%, cioè tutto quello che devi comprare?', p.l, ['Moltiplica l\'1% per 100.'], (p.l / 100) + ' × 100 = <strong>' + peso(p.l) + '</strong>.', 'lordo = ' + peso(p.l))
+        passo('Trova la resa', 'Tutto quello che compri è il 100%. La resa è la parte che usi davvero.', 'Se lo scarto è il ' + p.s + '%, quanto è la resa?', p.r, '%', ['Togli lo scarto da 100.', '100 − ' + p.s], '100 − ' + p.s + ' = ' + p.r, 'resa = ' + p.r + '%'),
+        passo('Trova l\'1%', 'I ' + peso(p.net) + ' puliti sono il ' + p.r + '% di quello che compri. Da qui troviamo l\'1%, cioè una parte su cento.', 'Quanti grammi sono l\'1%?', p.l / 100, ' g', ['Dividi il peso pulito per la resa.', it(p.net) + ' : ' + p.r], it(p.net) + ' : ' + p.r + ' = ' + (p.l / 100), '1% = ' + peso(p.l / 100)),
+        passo('Quanto comprare', 'Quello che compri è il 100%, cioè 100 volte l\'1%.', 'Quanti grammi devi comprare?', p.l, ' g', ['L\'1% è ' + peso(p.l / 100) + '. Moltiplicalo per 100.', (p.l / 100) + ' × 100'], (p.l / 100) + ' × 100 = ' + it(p.l), 'da comprare: ' + peso(p.l))
       ];
       fine = '<p class="tt-q">Devi comprare ' + pesoKg(p.l) + '.</p><p class="mm-p">Prova: il ' + p.s + '% di ' + it(p.l) + ' è ' + it(p.via) + ', e ' + it(p.l) + ' − ' + it(p.via) + ' = ' + it(p.net) + '.</p>';
     }

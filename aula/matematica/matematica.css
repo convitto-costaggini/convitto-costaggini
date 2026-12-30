@@ -544,6 +544,13 @@ html:not(.sup-z1):not(.sup-z2):not(.sup-z3) main:not(.fz-grande) .fo-tp th{width
 .fo-qc th,.fo-qc td{border:1px solid #d9d9d2;padding:.25rem .7rem;text-align:right}
 .fo-qc thead th{background:#eef2ee;color:var(--bosco,#2C3E2D)}
 @media screen and (max-width:560px){.fo-qc-box{overflow-x:auto}.fo-qc+.fo-qc{font-size:min(1em,4.1vw)}.fo-qc th,.fo-qc td{padding:.25rem .4rem;letter-spacing:0;word-spacing:0}}
+/* sul telefono le schede non superano lo schermo: le espressioni lunghe scorrono col dito
+   e l'ombra sul bordo dice che continuano */
+@media screen and (max-width:599px){
+  .fo-griglia{grid-template-columns:minmax(0,1fr)}
+  .fo-es,:is(.fo-card p:has(math)){--fo-s:#fff;overflow-x:auto;overflow-y:hidden;background:linear-gradient(90deg,var(--fo-s) 40%,transparent) 0 0/36px 100% no-repeat local,linear-gradient(270deg,var(--fo-s) 40%,transparent) 100% 0/36px 100% no-repeat local,linear-gradient(90deg,rgba(44,62,45,.28),transparent) 0 0/12px 100% no-repeat scroll,linear-gradient(270deg,rgba(44,62,45,.28),transparent) 100% 0/12px 100% no-repeat scroll,var(--fo-s)}
+  .fo-card p.fo-es{--fo-s:#f7f3ea!important}
+}
 .fz-grande .fo-card{font-size:1.3rem}
 .fz-grande .fo-card math{font-size:1.5em}
 .solo-stampa{display:none}

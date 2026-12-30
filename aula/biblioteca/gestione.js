@@ -455,7 +455,13 @@
         flusso = null;
       }
       S.ferma = function () { attivo = false; giro++; spegni(); };
-      var trovato = function (v) { if (!attivo) return; dlg.close(); fatto(isbn13(v)); };
+      // l'evento close arriva dopo dlg.close() e svuota la finestra: si prosegue solo allora, perché fatto() può riaprirla (prestito)
+      var trovato = function (v) {
+        if (!attivo || !dlg.open) return;
+        attivo = false;
+        dlg.addEventListener('close', function () { fatto(isbn13(v)); }, { once: true });
+        dlg.close();
+      };
       function vincoli(id) {
         var v = { width: { ideal: 1280 }, height: { ideal: 720 } };
         if (id) v.deviceId = { exact: id };

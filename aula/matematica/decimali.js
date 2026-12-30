@@ -304,7 +304,7 @@
       sp('Scrivi la frazione', F(x) + ' ha ' + cif(x.s) + ' dopo la virgola: sono ' + POS[x.s] + ', quindi sotto va ' + den + '. Sopra va il numero senza la virgola.', F(x) + ' = ' + x.n + '/' + den),
       g === 1
         ? sp('Controlla se si riduce', 'Nessun numero, a parte 1, divide sia ' + x.n + ' sia ' + den + ': la frazione è già ai minimi termini.', x.n + '/' + den)
-        : sp('Riduci', 'Il numero più grande che divide sia ' + x.n + ' sia ' + den + ' è ' + g + '. Si divide sopra e sotto per ' + g + '.', x.n + ' : ' + g + ' = ' + nn + '<br>' + den + ' : ' + g + ' = ' + dd)
+        : sp('Riduci', PASSI.COME, PASSI.righe(x.n, den))
     ], F(x) + ' = ' + nn + '/' + dd + '.', 'con la calcolatrice, ' + nn + ' : ' + dd + ' = ' + F(x) + '.');
   }
 
@@ -387,7 +387,7 @@
     var def = function () { return { testata: html, passi: [
       Object.assign(Q.scelta(molt ? 'd' : 's', [['d', 'A destra'], ['s', 'A sinistra']], { aiuti: ['Moltiplicare rende il numero più grande: la virgola va verso destra. Dividere lo rimpicciolisce: verso sinistra.'] }), { titolo: 'In che verso?', testo: 'Devi ' + (molt ? 'moltiplicare' : 'dividere') + ' per ' + P + '. La virgola si sposta a destra o a sinistra?', verifica: function (v) { return { ok: v === (molt ? 'd' : 's') }; }, spiega: molt ? 'Moltiplicare: il numero cresce, la virgola va a destra.' : 'Dividere: il numero diminuisce, la virgola va a sinistra.', rivela: function () { return molt ? 'a destra' : 'a sinistra'; } }),
       Object.assign(vInt(k, ['Conta gli zeri di ' + P + '.'], posti(k), P + ' ha ' + k + ' ' + (k === 1 ? 'zero' : 'zeri') + ': la virgola si sposta di <strong>' + k + '</strong> post' + (k === 1 ? 'o' : 'i') + '.'), { titolo: 'Di quanti posti?', testo: 'Guarda gli zeri di ' + P + ': ogni zero vale un posto. Di quanti posti si sposta la virgola?' }),
-      Object.assign(numDec(ris, ['Se mancano cifre, aggiungi gli zeri necessari.'], 'Risultato: <strong>' + R + '</strong>.'), { titolo: 'Scrivi il risultato', testo: 'Scrivi il numero con la virgola nella nuova posizione.' })
+      Object.assign(numDec(ris, ['Sposta la virgola un posto alla volta: ' + (molt ? 'ogni salto scavalca una cifra verso destra.' : 'ogni salto scavalca una cifra verso sinistra.'), 'Se le cifre finiscono, nei posti vuoti si mettono degli zeri.'], 'Risultato: <strong>' + R + '</strong>.'), { titolo: 'Scrivi il risultato', testo: 'Parti da ' + F(x) + '. Sposta la virgola di ' + posti(k) + ' a ' + (molt ? 'destra' : 'sinistra') + '. Che numero diventa?' })
     ], fine: '<p class="tt-q">' + F(x) + (molt ? ' × ' : ' : ') + P + ' = ' + R + '</p><p class="mm-p">Per 10, 100, 1000 non si calcola: si <strong>sposta la virgola</strong>.</p>' }; };
     q.soluzione = function () { return solPer10(x, k, molt, ris, molt ? 'Una porzione pesa sempre uguale: per ' + P + ' porzioni si moltiplica per ' + P + '.' : 'La confezione si divide in ' + P + ' parti uguali: si divide per ' + P + '.', function (v) { return molt ? 'per ' + P + ' porzioni servono ' + v + ' g di ' + cibo + '.' : 'ogni parte pesa ' + v + ' kg.'; }); };
     q.guida = function () { TU.avvia(def, $('metodo')); }; q.def = def; return q;
@@ -404,7 +404,7 @@
     var def = function () { return { testata: html, passi: [
       Object.assign(vInt(a.n * b.n, ['Togli la virgola: ' + a.n + ' × ' + b.n + '.'], null, a.n + ' × ' + b.n + ' = <strong>' + (a.n * b.n) + '</strong>.'), { titolo: 'Senza la virgola', testo: 'Dimentica la virgola: quanto fa ' + a.n + ' × ' + b.n + '?' }),
       Object.assign(vInt(a.s + b.s, ['Conta le cifre decimali di ' + F(a) + ' e di ' + F(b) + ' e sommale.'], cif(a.s + b.s), F(a) + ' ne ha ' + a.s + ', ' + F(b) + ' ne ha ' + b.s + ': ' + a.s + ' + ' + b.s + ' = <strong>' + (a.s + b.s) + '</strong>.'), { titolo: 'Quante cifre decimali?', testo: 'Serve per sapere dove rimettere la virgola. Quante cifre dopo la virgola hanno in tutto ' + F(a) + ' e ' + F(b) + '?' }),
-      Object.assign(numDec(ris, ['Parti da ' + (a.n * b.n) + ' e metti la virgola in modo che ci siano ' + (a.s + b.s) + ' cifre decimali.'], 'Risultato: <strong>' + R + '</strong>.'), { titolo: 'Rimetti la virgola', testo: 'Scrivi ' + (a.n * b.n) + ' con ' + cif(a.s + b.s) + ' dopo la virgola.' })
+      Object.assign(numDec(ris, ['Parti da ' + (a.n * b.n) + ' e metti la virgola in modo che dopo ci ' + (a.s + b.s === 1 ? 'sia ' : 'siano ') + cif(a.s + b.s) + '.'], 'Risultato: <strong>' + R + '</strong>.'), { titolo: 'Rimetti la virgola', testo: 'Scrivi ' + (a.n * b.n) + ' con ' + cif(a.s + b.s) + ' dopo la virgola.' })
     ], fine: '<p class="tt-q">' + F(a) + ' × ' + F(b) + ' = ' + R + '</p><p class="mm-p">Si moltiplica come tra interi; la virgola si rimette contando le cifre decimali dei due fattori.</p>' }; };
     q.soluzione = function () { return solProdotto(a, b, r[0], r[1]); };
     q.guida = function () { TU.avvia(def, $('metodo')); }; q.def = def; return q;
@@ -435,9 +435,8 @@
     q.rivela = function () { return F2(nn, dd); };
     var def = function () { return { testata: html, passi: [
       Object.assign(vInt(x.s, ['Parti dalla virgola e conta verso destra.'], cif(x.s), 'Quindi sono ' + POS[x.s] + '.'), { titolo: 'Conta i decimali', testo: 'Serve per sapere quale denominatore usare. Quante cifre ci sono dopo la virgola in ' + F(x) + '?' }),
-      Object.assign(vInt(den, ['1 cifra → 10, 2 cifre → 100, 3 cifre → 1000.'], null, 'Sopra va il numero senza la virgola: ' + x.n + '/' + den + '.'), { titolo: 'Il denominatore', testo: F(x) + ' sono ' + x.n + ' ' + POS[x.s] + '. Per scriverli come frazione, quale numero va sotto: 10, 100 o 1000?', lav: M('<mn>' + F(x) + '</mn><mo>=</mo><mfrac><mn>' + x.n + '</mn><mn>' + den + '</mn></mfrac>') }),
-      Object.assign({ tipo: 'frac', verifica: function (v) { var y = T.leggiFr(v.n, v.d); if (!y) return { ok: false, msg: 'Scrivi numeri interi.' }; if (y.n === nn && y.d === dd) return { ok: true }; if (y.n * dd === nn * y.d) return { ok: false, msg: 'Il valore è giusto, ma riducila ai minimi termini.' }; return { ok: false }; }, aiuti: [g === 1 ? 'Riscrivila uguale.' : 'Dividi sopra e sotto per ' + g + '.'], rivela: function () { return F2(nn, dd); }, spiega: g === 1 ? 'Era già ai minimi termini.' : x.n + ' : ' + g + ' = ' + nn + ' e ' + den + ' : ' + g + ' = ' + dd + '.' }, { titolo: 'Riduci', testo: g === 1 ? 'Nessun numero, a parte 1, divide sia ' + x.n + ' sia ' + den + ': la frazione è già la più semplice. Riscrivi ' + x.n + '/' + den + '.' : 'Ridurre vuol dire usare numeri più piccoli senza cambiare il valore. Quale numero divide sia ' + x.n + ' sia ' + den + '? Dividi sopra e sotto, finché si può. Quanto diventa ' + x.n + '/' + den + '?' })
-    ], fine: '<p class="tt-q">' + F(x) + ' = ' + nn + '/' + dd + '</p><p class="mm-p">Un decimale finito è sempre una frazione con 10, 100, 1000… al denominatore (poi si riduce).</p>' }; };
+      Object.assign(vInt(den, ['1 cifra → 10, 2 cifre → 100, 3 cifre → 1000.'], null, 'Sopra va il numero senza la virgola: ' + x.n + '/' + den + '.'), { titolo: 'Il denominatore', testo: F(x) + ' sono ' + x.n + ' ' + POS[x.s] + '. Per scriverli come frazione, quale numero va sotto: 10, 100 o 1000?', lav: M('<mn>' + F(x) + '</mn><mo>=</mo><mfrac><mn>' + x.n + '</mn><mn>' + den + '</mn></mfrac>') })
+    ].concat(PASSI.semplifica(x.n, den)), fine: '<p class="tt-q">' + F(x) + ' = ' + nn + '/' + dd + '</p><p class="mm-p">Un decimale finito è sempre una frazione con 10, 100, 1000… al denominatore (poi si riduce).</p>' }; };
     q.soluzione = function () { return solDecfr(x); };
     q.guida = function () { TU.avvia(def, $('metodo')); }; q.def = def; return q;
   };

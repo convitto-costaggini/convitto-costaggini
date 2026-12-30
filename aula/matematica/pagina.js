@@ -168,7 +168,7 @@
 
   function avviaTutor(q, scorri) {
     var t;
-    try { t = window.FRAZIONI_TUTOR.costruisci(q); }
+    try { t = PASSI.arricchisci(window.FRAZIONI_TUTOR.costruisci(q)); }
     catch (e) {
       if (e.name !== 'ErroreFz') throw e;
       area.innerHTML = '<p class="fz-err" role="alert">' + e.message + '</p>';

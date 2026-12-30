@@ -240,19 +240,20 @@
     function eg(a, b) { return MM(a + '<mo>=</mo>' + b); }
     function un(z) { return mfr(z.n, z.d); }
     var L = [], n, d;
+    function riduci(n, d) { if (!n) { L.push(eg(mfr(n, d), mnum(r))); return; } root.PASSI.giri(n, d).forEach(function (g) { L.push('divido sopra e sotto per ' + g[0] + ': ' + eg(mfr(g[1], g[2]), g[4] === 1 ? mnum({ n: g[3], d: 1 }) : mfr(g[3], g[4]))); }); }
     if (o === '+' || o === '−') {
       var m = lcm(x.d, y.d), a = x.n * m / x.d, b = y.n * m / y.d, v = o === '+' ? 'sommano' : 'sottraggono';
       n = o === '+' ? a + b : a - b;
       if (m === 1) return ['Sono due numeri interi: il conto è quello di sempre.', [eg(mnum(x) + mo(o) + mnum(y), mnum(r))]];
       if (x.d !== m) L.push(eg(mnum(x), mfr(a, m))); if (y.d !== m) L.push(eg(mnum(y), mfr(b, m)));
-      L.push(eg(mfr(a, m) + mo(o) + mfr(b, m), mfr(n, m))); if (r.d !== m) L.push(eg(mfr(n, m), mnum(r)));
+      L.push(eg(mfr(a, m) + mo(o) + mfr(b, m), mfr(n, m))); if (r.d !== m) riduci(n, m);
       return [(x.d === y.d ? 'I denominatori sono già uguali.' : 'Serve lo stesso denominatore. Il mcm di ' + x.d + ' e ' + y.d + ' è ' + m + '.') + ' Il denominatore resta ' + m + ' e si ' + v + ' i numeratori.' + (r.d !== m ? ' Alla fine si semplifica.' : ''), L];
     }
     var w = y;
     if (o === ':') { w = { n: y.d, d: y.n }; if (x.d === 1 && y.d === 1 && r.d === 1) return ['Sono due numeri interi: il conto è quello di sempre.', [eg(mnum(x) + mo(':') + mnum(y), mnum(r))]]; L.push(eg(mnum(x) + mo(':') + mnum(y), mnum(x) + mo('×') + (w.d === 1 ? mnum(w) : un(w)))); }
     else if (x.d === 1 && y.d === 1) return ['Sono due numeri interi: il conto è quello di sempre.', [eg(mnum(x) + mo('×') + mnum(y), mnum(r))]];
     n = x.n * w.n; d = x.d * w.d;
-    L.push(eg(un(x) + mo('×') + un(w), d === 1 ? '<mn>' + n + '</mn>' : mfr(n, d))); if (d !== 1 && r.d !== d) L.push(eg(mfr(n, d), mnum(r)));
+    L.push(eg(un(x) + mo('×') + un(w), d === 1 ? '<mn>' + n + '</mn>' : mfr(n, d))); if (d !== 1 && r.d !== d) riduci(n, d);
     return [(o === ':' ? 'Per dividere si capovolge la seconda frazione. Poi si moltiplica: ' : 'Si moltiplica ') + 'sopra per sopra e sotto per sotto.' + (x.d === 1 || y.d === 1 && o === '×' || w.d === 1 ? ' Un numero intero ha 1 come denominatore.' : '') + (d !== 1 && r.d !== d ? ' Alla fine si semplifica.' : ''), L];
   }
   /* i passi della soluzione scritta, per SOLUZIONE.spiegata */
@@ -307,6 +308,11 @@
       r = applica(o, x, y);
       var dopo = sostituisci(corrente, nodo, r);
       (function (corrente, nodo, x, y, o, r, dopo, barra) {
+        var ctx = math(corrente, nodo);
+        if (barra) passi.push({ tipo: 'scelta', titolo: 'La linea di frazione grande', ctx: ctx, testo: 'Guarda la parte evidenziata. Che operazione è la linea di frazione grande?', opzioni: [['+', 'una somma'], ['×', 'una moltiplicazione'], [':', 'una divisione']], verifica: function (v) { return v === ':' ? { ok: true } : { ok: false, msg: 'Una linea di frazione vuol dire «diviso»: il numero sopra diviso il numero sotto.' }; }, aiuti: ['Pensa a 6/2: è come scrivere 6 : 2.'], rivela: function () { return 'una divisione'; }, spiega: 'Il numero sopra si divide per il numero sotto: ' + paroleFr(x) + ' : ' + paroleFr(y) + '.' });
+        if ([x.n, x.d, y.n, y.d].every(function (z) { return Math.abs(z) < 1e6; })) {
+          root.PASSI.operazione(o, x, y, r, { ctx: ctx, lav: math(dopo), sola: corrente === nodo && !barra }).forEach(function (p) { passi.push(p); }); return;
+        }
         var nome = barra ? 'la linea di frazione grande, cioè una divisione' : 'la ' + NOMEOP[o];
         passi.push({
           titolo: 'Calcola' + (barra ? ': la frazione a più piani' : ''),

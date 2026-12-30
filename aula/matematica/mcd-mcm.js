@@ -439,22 +439,24 @@
     var com = P.filter(function (p) { return F.every(function (f) { return f[p]; }); });
     var G = gcdL(nums), M = lcmL(nums), gF = fattMcd(nums), mF = fattMcm(nums), passi = [];
     nums.forEach(function (n, k) {
-      var cat = [], x = n;
-      while (x > 1) { var p = minDiv(x); cat.push(x + ' : ' + p + ' = ' + x / p); x /= p; }
-      passi.push({
-        titolo: 'Scomponi ' + n, tipo: 'esp', primi: P,
-        testo: 'Scomponi ' + n + ' in numeri primi. In ogni casella scrivi quante volte hai diviso per quel numero. Se non hai mai diviso, scrivi 0.',
-        verifica: function (v) {
-          var p = prodotto(v);
-          if (P.every(function (q) { return (v[q] || 0) === (F[k][q] || 0); })) return { ok: true };
-          return { ok: false, msg: 'Con questi esponenti il prodotto fa ' + p + ', non ' + n + '.' };
-        },
-        aiuti: ['Dividi ' + n + ' per il numero primo più piccolo che va bene. Poi dividi il risultato, e così via fino a 1. Conta quante volte hai usato ogni numero primo.', 'Le divisioni: ' + cat.join(', ') + '.'],
-        rivela: function () { return n + ' = ' + fattHtml(F[k]); },
-        spiega: 'Ogni esponente dice quante volte hai diviso per quel numero.',
-        lav: n + ' = ' + fattHtml(F[k])
-      });
+      passi.push(PASSI.scomponi(n, { testo: fattHtml(F[k]) }));
     });
+    /* quando un numero primo ha esponenti diversi, si sceglie insieme quale prendere */
+    function pot(p, e) { return p + (e > 1 ? '<sup>' + e + '</sup>' : ''); }
+    function scegliEsp(p, piccolo) {
+      var chi = nums.map(function (n, i) { return [n, F[i][p] || 0]; }).filter(function (z) { return z[1]; }), E = chi.map(function (z) { return z[1]; }).filter(function (e, i, L) { return L.indexOf(e) === i; }).sort();
+      if (E.length < 2) return;
+      var att = piccolo ? E[0] : E[E.length - 1], come = piccolo ? 'più piccolo' : 'più grande';
+      passi.push({ tipo: 'scelta', titolo: (piccolo ? 'Per il MCD' : 'Per il mcm') + ': l\'esponente del ' + p, testo: chi.map(function (z) { return 'Nel ' + z[0] + ' c\'è ' + pot(p, z[1]); }).join('. ').replace(/Nel (8|11|1)(?=\D)/g, 'Nell\'$1').replace(/Nel (8\d+)/g, 'Nell\'$1') + '. Per il ' + (piccolo ? 'MCD' : 'mcm') + ' si prende l\'esponente ' + come + '. Quale scegli?',
+        opzioni: E.map(function (e) { return [String(e), pot(p, e)]; }), verifica: function (v) { return +v === att ? { ok: true } : { ok: false, msg: 'Quello ha l\'esponente ' + (piccolo ? 'più grande' : 'più piccolo') + '. Per il ' + (piccolo ? 'MCD serve il più piccolo.' : 'mcm serve il più grande.') }; },
+        aiuti: ['L\'esponente è il numero piccolo in alto. Se non c\'è, vale 1.', 'Gli esponenti sono ' + E.join(' e ') + ': qual è il ' + come + '?'], rivela: function () { return pot(p, att); }, spiega: 'Si prende ' + pot(p, att) + '.', lav: (piccolo ? 'per il MCD: ' : 'per il mcm: ') + pot(p, att) });
+    }
+    /* «2³ = 8. Poi 8 · 3 = 24. Poi 24 · 5.»: ultimo conto lasciato al ragazzo */
+    function conti(f) {
+      var P1 = primiDi(f), V = P1.map(function (p) { return Math.pow(p, f[p]); }), R = P1.filter(function (p) { return f[p] > 1; }).map(function (p) { return pot(p, f[p]) + ' = ' + Array(f[p]).fill(p).join(' · ') + (P1.length > 1 ? ' = ' + Math.pow(p, f[p]) : ''); }), t = V[0];
+      for (var i = 1; i < V.length; i++) { R.push(t + ' · ' + V[i] + (i < V.length - 1 ? ' = ' + t * V[i] : '')); t *= V[i]; }
+      return R.length ? 'Un conto alla volta: ' + R.join('; ') + '.' : 'C\'è un fattore solo: il risultato è proprio lui.';
+    }
     passi.push({
       titolo: 'I fattori comuni', tipo: 'multi', primi: P,
       testo: 'Quali numeri primi ci sono in tutte le scomposizioni? Tocca quelli giusti. Se non ce ne sono, tocca «nessuno». Poi premi Controlla.',
@@ -469,9 +471,10 @@
       spiega: com.length ? (com.length === 1 ? 'Questo numero primo c\'è' : 'Questi numeri primi ci sono') + ' in ogni riga della lavagna.' : 'Non ci sono fattori comuni: i numeri sono primi tra loro.',
       lav: 'Fattori comuni: ' + (com.length ? com.join(', ') : 'nessuno')
     });
+    com.forEach(function (p) { scegliEsp(p, true); });
     passi.push({
-      titolo: 'Il MCD', tipo: 'num',
-      testo: com.length ? 'Ora il MCD. Prendi solo i fattori comuni, ognuno con l\'esponente più piccolo, e moltiplicali. Quanto vale?' : 'Senza fattori comuni, quanto vale il MCD?',
+      titolo: 'Il MCD', tipo: 'num', ctx: com.length ? '<p class="ri-conto">MCD = ' + fattHtml(gF) + '</p>' : '',
+      testo: com.length ? 'Il MCD è fatto solo dai fattori comuni, ognuno con l\'esponente più piccolo. Eccoli qui sotto. Quanto fa in tutto?' : 'Non ci sono fattori comuni. L\'unico numero che divide tutti è 1. Quanto vale il MCD?',
       verifica: function (v) {
         var x = intero(v);
         if (x === G) return { ok: true };
@@ -481,14 +484,15 @@
         if (nums.every(function (n) { return n % x === 0; })) return { ok: false, msg: x + ' è un divisore comune, ma non il più grande. Hai preso l\'esponente più piccolo di ogni fattore comune?' };
         return { ok: false, msg: TUTOR.nonDivide(x, nums) };
       },
-      aiuti: com.length ? ['Per ogni fattore comune guarda gli esponenti nelle righe della lavagna e prendi il più piccolo.', 'MCD = ' + fattHtml(gF) + '. Quanto fa?'] : ['Quando non ci sono fattori primi comuni, l\'unico divisore comune è 1.'],
+      aiuti: com.length ? [conti(gF)] : ['Quando non ci sono fattori primi comuni, l\'unico divisore comune è 1.'],
       rivela: function () { return String(G); },
       spiega: 'MCD(' + nums.join(', ') + ') = ' + (com.length ? fattHtml(gF) + ' = ' : '') + G + '.',
       lav: 'MCD = ' + (com.length ? fattHtml(gF) + ' = ' : '') + '<strong>' + G + '</strong>'
     });
+    P.forEach(function (p) { scegliEsp(p, false); });
     passi.push({
-      titolo: 'Il mcm', tipo: 'num',
-      testo: 'Ora il mcm. Prendi tutti i fattori, ognuno con l\'esponente più grande, e moltiplicali. Quanto vale?',
+      titolo: 'Il mcm', tipo: 'num', ctx: '<p class="ri-conto">mcm = ' + fattHtml(mF) + '</p>',
+      testo: 'Il mcm è fatto da tutti i fattori, comuni e non comuni. Ognuno si scrive una volta sola, con l\'esponente più grande. Eccoli qui sotto. Quanto fa in tutto?',
       verifica: function (v) {
         var x = intero(v);
         if (x === M) return { ok: true };
@@ -498,7 +502,7 @@
         if (nums.every(function (n) { return x % n === 0; })) return { ok: false, msg: x + ' è un multiplo comune, ma non il minimo. Hai preso ogni fattore una sola volta, con l\'esponente più grande?' };
         return { ok: false, msg: TUTOR.nonMultiplo(x, nums) + ' Hai preso anche i fattori non comuni?' };
       },
-      aiuti: ['Scrivi ogni primo che compare nella lavagna, una sola volta, con l\'esponente più grande che vedi.', 'mcm = ' + fattHtml(mF) + '. Quanto fa?'],
+      aiuti: [conti(mF)],
       rivela: function () { return String(M); },
       spiega: 'mcm(' + nums.join(', ') + ') = ' + fattHtml(mF) + ' = ' + M + '.' + (nums.length === 2 ? ' Controllo: MCD · mcm = ' + G + ' · ' + M + ' = ' + G * M + ', proprio come ' + nums[0] + ' · ' + nums[1] + '.' : ''),
       lav: 'mcm = ' + fattHtml(mF) + ' = <strong>' + M + '</strong>'

@@ -76,6 +76,9 @@
     /* semplifica una frazione (introduce un passo solo se serve) */
     function passoSempl(f, dove, titolo, parte) {
       var r = ridotta(f);
+      if (f.n !== 0n && abs(f.n) < 1000000000n && f.d < 1000000000n && PASSI.primi(Number(gcd(f.n, f.d))).length <= 6) { /* guidato: per quale numero, sopra, sotto, si può ancora? */
+        PASSI.semplifica(Number(f.n), Number(f.d)).forEach(add); return r;
+      }
       if (r.n === 0n && f.d !== 1n) { /* numeratore 0 */ }
       var g = gcd(f.n, f.d);
       add(passoFrac({
@@ -170,7 +173,7 @@
     function chiudi(f) {
       if (f.d === 1n || f.n === 0n) return f.n === 0n ? { n: 0n, d: 1n } : f;
       var g = gcd(f.n, f.d);
-      if (g > 1n) return passoSempl(f, 'risultato', 'Semplifica il risultato');
+      if (g > 1n || (abs(f.n) < 1000000000n && f.d < 1000000000n)) return passoSempl(f, 'risultato', 'Semplifica il risultato');
       add(passoScelta({
         titolo: 'Controllo finale', ctx: math(fr(f)), opzioni: [['si', 'Sì, si può semplificare'], ['no', 'No, è già ridotta']], atteso: 'no',
         testo: 'La frazione ' + txf(f) + ' si può ancora semplificare?',
@@ -188,7 +191,8 @@
       if (A.d !== B.d) {
         m = mcm(A.d, B.d);
         var kk1 = m / A.d, kk2 = m / B.d;
-        add(passoNum({
+        var pm = m < 1000000n ? PASSI.mcm(Number(A.d), Number(B.d), { ctx: intro, lav: math(eq(row(mt('mcm'), par(mn(A.d) + mo(',') + mn(B.d))), mn(m))) }) : null;
+        add(pm || passoNum({
           titolo: 'Il denominatore comune', ctx: intro, atteso: m,
           testo: 'I denominatori sono diversi: ' + A.d + ' e ' + B.d + '. Per calcolare la ' + verbo + ' devono essere uguali. Qual è il mcm di ' + A.d + ' e ' + B.d + '? È il numero più piccolo che si divide per tutti e due.',
           aiuti: ['Scrivi i multipli di ' + A.d + ' e cerca il primo che è anche multiplo di ' + B.d + '.', 'Multipli di ' + A.d + ': ' + multipli(A.d, m) + '. Multipli di ' + B.d + ': ' + multipli(B.d, m) + '. Il primo in comune è ' + m + '.'],

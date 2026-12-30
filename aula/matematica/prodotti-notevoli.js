@@ -150,20 +150,29 @@
     ];
   }
   function solSD(b) { return T.spiegata(passiSD(b), A.testoPoly(sdiff(b)), provaNum(b, 'sd'), 'Prova con un numero:'); }
+  function quadG(m, ris, tit, testoP, spiega, lav) { return PASSI.prodotto(A, [m, m], ris, { tit: tit, testo: testoP, spiega: spiega, lav: lav }); }
+  /* il doppio prodotto: numeri, lettere uguali, segno */
+  function doppioG(b, z) {
+    var K = PASSI.caselle(A, [A.M(2, {}), b.A, b.B]); K.campi[0].et = K.campi[0].et.replace('I numeri', 'I numeri davanti');
+    K.campi.push({ et: 'Il segno:', opz: [['+', 'più'], ['−', 'meno']], att: b.s > 0 ? '+' : '−', msg: 'Guarda il segno dentro la parentesi di partenza: il doppio prodotto ha lo stesso segno.' });
+    return PASSI.campi({ tit: 'Il doppio prodotto', testo: 'Il doppio prodotto è 2 per il primo termine per il secondo: ' + doppio(b) + '. Calcolalo un pezzo alla volta.', campi: K.campi, ris: A.testoMono(z.dp),
+      aiuti: ['Prima moltiplica i numeri.' + (K.uno ? ' Se davanti a una lettera non c\'è un numero, vale 1.' : ''), b.s > 0 ? 'Nel binomio c\'è il più: il doppio prodotto ha il segno più.' : 'Nel binomio c\'è il meno: il doppio prodotto ha il segno meno.'],
+      spiega: doppio(b) + ' = ' + A.testoMono(z.dpPos) + '. Nel binomio c\'è il ' + (b.s > 0 ? 'più' : 'meno') + ', quindi si scrive <strong>' + (b.s > 0 ? '+' : '') + A.testoMono(z.dp) + '</strong>.', lav: 'doppio prodotto: ' + (b.s > 0 ? '+' : '') + A.testoMono(z.dp) });
+  }
   function defQ(b) {
     var z = pezzi(b), r = quadrato(b);
     return { testata: '<p class="tt-q">Sviluppa ' + mathQ(b) + '</p>', passi: [
-      monoQ(z.a2, ['Moltiplica ' + A.testoMono(b.A) + ' per se stesso.' + (b.A.c > 1 ? ' Si eleva anche il numero davanti.' : ''), 'Le potenze si scrivono così: x^2.'], quad(b.A) + '.', 'Il quadrato del primo', 'Il primo termine è ' + A.testoMono(b.A) + '. Quanto fa ' + pp(b.A) + '²?', 'quadrato del primo: ' + A.testoMono(z.a2)),
-      monoQ(z.dp, ['Prima calcola senza pensare al segno: ' + doppio(b) + ' = ' + A.testoMono(z.dpPos) + '.', b.s > 0 ? 'Nel binomio c\'è il più: il doppio prodotto ha il segno più.' : 'Nel binomio c\'è il meno: il doppio prodotto ha il segno meno.'], doppio(b) + ' = ' + A.testoMono(z.dpPos) + '. Nel binomio c\'è il ' + (b.s > 0 ? 'più' : 'meno') + ', quindi si scrive <strong>' + (b.s > 0 ? '+' : '') + A.testoMono(z.dp) + '</strong>.', 'Il doppio prodotto', 'Calcola il doppio prodotto: 2 per il primo termine per il secondo, cioè ' + doppio(b) + '. Mettici il segno che c\'è nel binomio. Che cosa ottieni?', 'doppio prodotto: ' + (b.s > 0 ? '+' : '') + A.testoMono(z.dp)),
-      monoQ(z.b2, ['Moltiplica ' + A.testoMono(b.B) + ' per se stesso.', 'Un quadrato ha sempre il segno più.'], quad(b.B) + '. Il segno è sempre più.', 'Il quadrato del secondo', 'Il secondo termine è ' + A.testoMono(b.B) + '. Quanto fa ' + pp(b.B) + '²?', 'quadrato del secondo: +' + A.testoMono(z.b2)),
+      quadG(b.A, z.a2, 'Il quadrato del primo', 'Il primo termine è ' + A.testoMono(b.A) + '. Il quadrato vuol dire moltiplicarlo per se stesso: ' + quad(b.A).split(' = ')[0] + '.', quad(b.A) + '.', 'quadrato del primo: ' + A.testoMono(z.a2)),
+      doppioG(b, z),
+      quadG(b.B, z.b2, 'Il quadrato del secondo', 'Il secondo termine è ' + A.testoMono(b.B) + '. Moltiplicalo per se stesso: ' + quad(b.B).split(' = ')[0] + '.', quad(b.B) + '. Il segno è sempre più.', 'quadrato del secondo: +' + A.testoMono(z.b2)),
       polyQ(r, ['Guarda la lavagna: i pezzi sono tre. Scrivili in fila, nell\'ordine in cui li hai trovati.'], 'Hai messo insieme i tre pezzi.', 'Il risultato', 'Metti in fila i tre pezzi della lavagna, ognuno con il suo segno. Qual è il risultato?')
     ], fine: '<p class="tt-q">' + testoBin(b) + '² = ' + A.testoPoly(r) + '</p><p class="mm-p">Quadrato del primo, ' + (b.s > 0 ? 'più' : 'meno') + ' il doppio prodotto, più il quadrato del secondo.</p>' };
   }
   function defSD(b) {
     var z = pezzi(b), r = sdiff(b);
     return { testata: '<p class="tt-q">Sviluppa ' + mathSD(b) + '</p>', passi: [
-      monoQ(z.a2, ['Moltiplica ' + A.testoMono(b.A) + ' per se stesso.' + (b.A.c > 1 ? ' Si eleva anche il numero davanti.' : ''), 'Le potenze si scrivono così: x^2.'], quad(b.A) + '.', 'Il quadrato del primo', 'In tutte e due le parentesi il primo termine è ' + A.testoMono(b.A) + '. Quanto fa ' + pp(b.A) + '²?', 'quadrato del primo: ' + A.testoMono(z.a2)),
-      monoQ(z.b2, ['Moltiplica ' + A.testoMono(b.B) + ' per se stesso. Il segno arriva al passo dopo.'], quad(b.B) + '.', 'Il quadrato del secondo', 'Il secondo termine è ' + A.testoMono(b.B) + ', una volta con il più e una volta con il meno. Quanto fa ' + pp(b.B) + '²?', 'quadrato del secondo: ' + A.testoMono(z.b2)),
+      quadG(b.A, z.a2, 'Il quadrato del primo', 'In tutte e due le parentesi il primo termine è ' + A.testoMono(b.A) + '. Moltiplicalo per se stesso: ' + quad(b.A).split(' = ')[0] + '.', quad(b.A) + '.', 'quadrato del primo: ' + A.testoMono(z.a2)),
+      quadG(b.B, z.b2, 'Il quadrato del secondo', 'Il secondo termine è ' + A.testoMono(b.B) + ', una volta con il più e una volta con il meno. Calcola il suo quadrato: ' + quad(b.B).split(' = ')[0] + '.', quad(b.B) + '.', 'quadrato del secondo: ' + A.testoMono(z.b2)),
       polyQ(r, ['I termini di mezzo si annullano: ne restano solo due.', 'Scrivi: ' + A.testoMono(z.a2) + ', poi il segno −, poi ' + A.testoMono(z.b2) + '.'], 'I termini di mezzo si annullano.', 'Il risultato', 'Ora scrivi il primo quadrato, il segno meno e il secondo quadrato. Qual è il risultato?')
     ], fine: '<p class="tt-q">' + testoBin({ A: b.A, B: b.B, s: 1 }) + testoBin({ A: b.A, B: b.B, s: -1 }) + ' = ' + A.testoPoly(r) + '</p><p class="mm-p">Somma per differenza: primo quadrato meno secondo quadrato.</p>' };
   }

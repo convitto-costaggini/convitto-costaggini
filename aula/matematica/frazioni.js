@@ -107,6 +107,13 @@
 
     P('Il calcolo', 'Che cosa calcoliamo', 'Ecco l\'espressione, scritta come l\'hai data.', [math(espressione({ n1: n1, d1: d1, k1: k1, op: q.op, n2: n2, d2: d2, k2: k2 }), true)]);
 
+    /* la semplificazione per esteso: un numero primo alla volta (con numeri enormi si usa il MCD) */
+    function semplifica(g, titolo, f, r) {
+      var gg = gcd(f.n, f.d), S = root.PASSI && gg < 1000000n && (f.n < 0n ? -f.n : f.n) < 1000000000n && f.d < 1000000000n ? root.PASSI.giri(Number(f.n), Number(f.d)) : null;
+      if (!S || S.length > 8) { P(g, titolo, 'Il MCD di numeratore e denominatore è ' + gg + '. Dividi tutti e due per ' + gg + '.', [math(eq(fr(f), mf(num(f.n) + mo(':') + mn(gg), num(f.d) + mo(':') + mn(gg)), fr(r)), true)]); return; }
+      P(g, titolo, S.length > 1 ? 'Dividi sopra e sotto per lo stesso numero, finché si può: ' + S.map(function (z) { return 'per ' + z[0]; }).join(', poi ') + '.' : 'Sia il numero sopra sia quello sotto si dividono per ' + S[0][0] + '. Dividi tutti e due.',
+        S.map(function (z) { var p = BigInt(z[0]); return math(eq(fr({ n: BigInt(z[1]), d: BigInt(z[2]) }), mf(num(BigInt(z[1])) + mo(':') + mn(p), num(BigInt(z[2])) + mo(':') + mn(p)), fr({ n: BigInt(z[3]), d: BigInt(z[4]) })), true); }));
+    }
     /* una frazione con il suo esponente → una frazione */
     function operando(nome, g, n, d, k) {
       var f = { n: n, d: d };
@@ -116,10 +123,7 @@
         P(g, 'La frazione vale 0', 'Una frazione con numeratore 0 (e denominatore diverso da 0) vale 0.', [math(eq(fr(f), mn(0)), true)]);
         f = { n: 0n, d: 1n };
       } else if (r.d !== f.d) {
-        var gg = gcd(f.n, f.d);
-        P(g, 'Semplifica la frazione' + (conPot ? ' (conviene farlo prima della potenza)' : ''),
-          'Il MCD di numeratore e denominatore è ' + gg + '. Dividi tutti e due per ' + gg + '.',
-          [math(eq(fr(f), mf(num(f.n) + mo(':') + mn(gg), num(f.d) + mo(':') + mn(gg)), fr(r)), true)]);
+        semplifica(g, 'Semplifica la frazione' + (conPot ? ' (conviene farlo prima della potenza)' : ''), f, r);
         f = r;
       }
       if (!conPot) return f;
@@ -169,8 +173,7 @@
       var g = gcd(f.n, f.d);
       if (g > 1n) {
         var r = { n: f.n / g, d: f.d / g };
-        P(G, 'Semplifica il risultato', 'Il MCD di numeratore e denominatore è ' + g + '. Dividi tutti e due per ' + g + '.',
-          [math(eq(fr(f), mf(num(f.n) + mo(':') + mn(g), num(f.d) + mo(':') + mn(g)), fr(r)), true)]);
+        semplifica(G, 'Semplifica il risultato', f, r);
         return r;
       }
       if (f.d !== 1n) P(G, 'Controlla se si può semplificare', 'Nessun numero divide sia sopra sia sotto, a parte 1. La frazione è già ridotta ai minimi termini.');

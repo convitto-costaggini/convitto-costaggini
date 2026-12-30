@@ -770,3 +770,14 @@ math .sm{display:math;padding-bottom:.12em;margin:0 .14em}
 .gu-riga .fc-teglie{flex:1 1 auto;max-width:240px}
 @media (max-width:480px){.gu-min{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .gu-sotto{grid-template-columns:minmax(0,1fr)}
+.gu-riga2{margin-top:.55rem;font-size:1.25rem}
+.gu-col{border-collapse:collapse;font-size:1.15rem;font-weight:600;margin:.2rem 0 .6rem}
+.gu-col td{padding:.18rem .8rem;text-align:right}
+.gu-col td+td{border-left:3px solid var(--bosco,#2C3E2D);text-align:left}
+.gu-col .ora td{color:#7a5b00}
+.gu-campi{display:grid;gap:.6rem;width:100%}
+.gu-campo{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem}
+.gu-campo label{font-weight:600;font-size:1.05rem}
+.gu-campo input,.gu-campo select{width:6.5rem;min-height:44px;padding:.4rem .6rem;border:2px solid #7d8a7e;border-radius:10px;font:inherit;background:#fff}
+.gu-campo .si{border-color:#2c7a4b;border-style:solid}
+.gu-campo .no{border-color:#8a2b20;border-style:dashed}

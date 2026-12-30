@@ -726,3 +726,5 @@ html:not(.cr-chiuso) .cr-porta{display:none}
 .ri-conto{display:block;margin-top:.3rem;font-weight:600;color:var(--txt,#1A1A18)}
 .fz-es-sol .mm-sol-passi{list-style:lower-alpha}.fz-es-sol .mm-sol-ris{margin:.3rem 0}.fz-es-sol>li{break-inside:avoid;margin-bottom:1.1rem}
 #al-spiegazione .mm-sol-passi .ri-conto,#mi-spiegazione .mm-sol-passi .ri-conto{font-size:1.15rem}
+/* niente barretta verticale accanto alle frazioni */
+.tt-ctx{overflow-y:hidden;padding-block:.35rem}

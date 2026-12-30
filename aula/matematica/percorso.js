@@ -8,7 +8,8 @@ window.PERCORSO = (function () {
   var BLOCCHI = [
     { id: 'numeri', titolo: 'I numeri', sot: 'Le basi che servono a tutto il resto.' },
     { id: 'espressioni', titolo: 'Le espressioni', sot: 'Mettere insieme le operazioni, nell\'ordine giusto.' },
-    { id: 'lettere', titolo: 'Il calcolo letterale', sot: 'Quando al posto dei numeri compaiono le lettere.' }
+    { id: 'lettere', titolo: 'Il calcolo letterale', sot: 'Quando al posto dei numeri compaiono le lettere.' },
+    { id: 'cucina', titolo: 'Matematica in cucina', sot: 'I conti che si fanno davvero in laboratorio. Si può fare anche da sola.' }
   ];
   var TAPPE = [
     { id: 'mcd-mcm', b: 'numeri', ico: '⏲️', t: 'Numeri primi, MCD e mcm', d: 'I timer del forno, le mattonelle della dispensa e l\'albero dei fattori.', url: 'aula/matematica/mcd-mcm.html' },
@@ -21,7 +22,8 @@ window.PERCORSO = (function () {
     { id: 'monomi', b: 'lettere', ico: '🟩', t: 'Dalle lettere ai monomi', d: 'Le tessere colorate: grado, monomi simili.', url: 'aula/matematica/monomi.html' },
     { id: 'monomi-operazioni', b: 'lettere', ico: '✖️', t: 'Operazioni con i monomi', d: 'Somma dei simili, prodotto, quoziente e potenza.', url: 'aula/matematica/monomi-operazioni.html' },
     { id: 'polinomi', b: 'lettere', ico: '🧱', t: 'I polinomi', d: 'Sommare e moltiplicare: il prodotto come area di un rettangolo.', url: 'aula/matematica/polinomi.html' },
-    { id: 'prodotti-notevoli', b: 'lettere', ico: '✨', t: 'I prodotti notevoli', d: 'Quadrato di un binomio e somma per differenza, da vedere e da toccare.', url: 'aula/matematica/prodotti-notevoli.html' }
+    { id: 'prodotti-notevoli', b: 'lettere', ico: '✨', t: 'I prodotti notevoli', d: 'Quadrato di un binomio e somma per differenza, da vedere e da toccare.', url: 'aula/matematica/prodotti-notevoli.html' },
+    { id: 'ricetta', b: 'cucina', ico: '👩‍🍳', t: 'La ricetta da 4 a 35 persone', d: 'Cambiare le dosi, grammi e chili, resa e scarto.', url: 'aula/matematica/ricetta.html' }
   ];
   function leggi() { try { return JSON.parse(localStorage.getItem(CH) || '{}') || {}; } catch (e) { return {}; } }
   function fatta(id) { return !!leggi()[id]; }

@@ -1,0 +1,180 @@
+/* ════════════════════════════════════════════════════════════
+   AULA · Matematica in cucina · Tappa «La ricetta da 4 a 35 persone»
+   Dosi per persona, proporzioni, grammi e chili, pezzi interi, resa e scarto.
+   Tutti i pesi sono in grammi interi; i numeri delle ricette sono inventati per esercitarsi.
+   Nessun invio: in localStorage solo «tappa fatta» e ripasso, come nelle altre tappe.
+   ════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var ID = 'ricetta', URL = 'aula/matematica/ricetta.html';
+  var T = window.TB, $ = T.$, rnd = T.rnd, pesca = T.pesca, Q = T.Q;
+
+  /* ── scrittura dei numeri ── */
+  function it(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }          // 11200 → 11.200
+  function kg(g) { var s = (g / 1000).toFixed(3).replace(/0+$/, '').replace(/\.$/, ''); return s.replace('.', ','); }
+  function peso(g) { return it(g) + ' g'; }
+  function pesoKg(g) { return g >= 1000 ? peso(g) + ' = ' + kg(g) + ' kg' : peso(g); }
+
+  /* ════════ DOMANDA LAMPO ════════ */
+  (function () {
+    var A = $('ri-lampo'), FB = {
+      piu: ['no', 'Hai aggiunto 31 grammi: neanche un grammo a testa per 31 persone! Le persone in più vogliono una porzione intera.'],
+      per: ['no', '320 g bastano già per 4 persone. Se moltiplichi 320 per 35, dai a ognuno la pasta di quattro.'],
+      ok: ['si', 'Esatto! 320 : 4 = 80 g a testa, e 80 × 35 = 2.800 g, cioè 2,8 kg.']
+    };
+    A.innerHTML = '<p class="tt-q">Una ricetta per 4 persone usa 320 g di pasta. Stasera siete in 35. Quanta pasta serve?</p><div class="tt-sc" role="group" aria-label="Scegli la risposta"><button type="button" class="fz-btn sec" data-v="piu">351 g</button><button type="button" class="fz-btn sec" data-v="ok">2.800 g</button><button type="button" class="fz-btn sec" data-v="per">11.200 g</button></div><p class="fz-fb" id="ri-lampo-fb" role="status"></p>';
+    A.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-v]'); if (!b) return;
+      var r = FB[b.dataset.v], f = $('ri-lampo-fb'); f.className = 'fz-fb ' + r[0]; f.textContent = r[1];
+    });
+  })();
+
+  /* ════════ SCOPRI 1 · la ricetta che cresce ════════ */
+  var RICETTA = [['Pasta', 320], ['Pomodori pelati', 400], ['Cipolla', 80], ['Olio', 40]];
+  var GR = (function () {
+    var n = 4, A = $('ri-cresce');
+    function disegna() {
+      $('ri-n').textContent = n + (n === 1 ? ' persona' : ' persone');
+      $('ri-tab').innerHTML = '<table class="ri-tab"><caption class="vh">Dosi della pasta al pomodoro</caption><thead><tr><th scope="col">Ingrediente</th><th scope="col">Per 4</th><th scope="col">Per 1</th><th scope="col">Per ' + n + '</th></tr></thead><tbody>' + RICETTA.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + peso(r[1]) + '</td><td>' + peso(r[1] / 4) + '</td><td><strong>' + peso(r[1] / 4 * n) + '</strong></td></tr>'; }).join('') + '</tbody></table>';
+      $('ri-frase').innerHTML = 'Pasta: 320 : 4 = 80 g a testa. Poi 80 × ' + n + ' = <strong>' + pesoKg(80 * n) + '</strong>.';
+      Array.prototype.forEach.call(A.querySelectorAll('[data-n]'), function (b) { b.setAttribute('aria-pressed', String(+b.dataset.n === n)); });
+      A.querySelector('[data-d="-1"]').disabled = n <= 1; A.querySelector('[data-d="1"]').disabled = n >= 60;
+    }
+    A.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.n) n = +b.dataset.n; else if (b.dataset.d) n = Math.max(1, Math.min(60, n + (+b.dataset.d))); else return;
+      disegna();
+    });
+    disegna();
+    return { n: function () { return n; } };
+  })();
+
+  /* ════════ SCOPRI 2 · dal sacco alla pentola ════════ */
+  (function () {
+    var s = $('ri-scarto');
+    function disegna() {
+      var p = +s.value, netto = 1000 - 10 * p;
+      $('ri-scarto-v').textContent = p + '%';
+      s.setAttribute('aria-valuetext', 'scarto ' + p + ' per cento');
+      $('ri-barra').innerHTML = '<span class="ri-netto" style="width:' + (100 - p) + '%"></span><span class="ri-butto" style="width:' + p + '%"></span>';
+      $('ri-barra').setAttribute('aria-label', 'Su 1.000 grammi, ' + netto + ' sono puliti e ' + (1000 - netto) + ' sono scarto');
+      $('ri-pesi').innerHTML = '<strong>Lordo:</strong> 1.000 g &nbsp;·&nbsp; <strong>Scarto:</strong> ' + peso(10 * p) + ' &nbsp;·&nbsp; <strong>Netto:</strong> ' + peso(netto) + ' &nbsp;·&nbsp; <strong>Resa:</strong> ' + (100 - p) + '%';
+    }
+    s.addEventListener('input', disegna); disegna();
+  })();
+
+  /* ════════ PROBLEMI ════════ */
+  /* [ingrediente con articolo, grammi a persona possibili] */
+  var DOSI = [['di pasta', [70, 80, 90]], ['di riso', [60, 70, 80]], ['di patate', [150, 180, 200]], ['di pomodori', [100, 120, 150]], ['di farina', [30, 40, 50]], ['di zucchine', [120, 150]]];
+  var VERDURE = ['di patate', 'di carote', 'di zucchine', 'di carciofi', 'di cipolle', 'di finocchi'];
+  var PEZZI = [['uova', 'f'], ['limoni', 'm'], ['cipolle', 'f']];
+
+  function pDose(liv) {
+    var d = pesca(DOSI), u = pesca(d[1]), b = liv === 1 ? pesca([2, 4, 10]) : liv === 2 ? pesca([4, 6, 8]) : pesca([4, 6, 8, 12]), n;
+    if (liv === 1) n = b * rnd(2, 5);
+    else do { n = liv === 2 ? rnd(10, 30) : rnd(25, 60); } while (n % b === 0);
+    return { t: 'dose', cosa: d[0], u: u, b: b, n: n, base: u * b, tot: u * n };
+  }
+  function pScarto(liv) {
+    return { t: 'netto', cosa: pesca(VERDURE), s: liv === 1 ? pesca([10, 20, 50]) : liv === 2 ? pesca([15, 20, 25, 30, 40]) : pesca([12, 15, 18, 22, 35, 45]), l: 100 * (liv === 1 ? 10 * rnd(1, 4) : liv === 2 ? 5 * rnd(3, 12) : rnd(21, 79)) };
+  }
+  function chiudiScarto(p) { p.via = p.l / 100 * p.s; p.net = p.l - p.via; p.r = 100 - p.s; return p; }
+
+  /* ════════ IL METODO ════════ */
+  function passo(titolo, testo, att, aiuti, spiega, lav) {
+    return { tipo: 'num', titolo: titolo, testo: testo, aiuti: aiuti, spiega: spiega, lav: lav, rivela: function () { return it(att); },
+      verifica: function (v) { var x = T.intero(v); return x === null ? { ok: false, msg: 'Scrivi un numero intero, senza unità di misura.' } : { ok: x === att }; } };
+  }
+  function passoKg(g) {
+    return { tipo: 'num', testo_libero: true, titolo: 'Passa ai chili', testo: 'Quanti chili sono ' + peso(g) + '?', aiuti: ['1 kg = 1.000 g.', 'Dividi per 1.000: la virgola va a sinistra di 3 posti.'], spiega: peso(g) + ' = <strong>' + kg(g) + ' kg</strong>.', lav: peso(g) + ' = ' + kg(g) + ' kg', rivela: function () { return kg(g) + ' kg'; },
+      verifica: function (v) { var x = T.leggiDec(v); return x ? { ok: T.ugualiDec(x, T.leggiDec(kg(g))) } : { ok: false, msg: 'Scrivi un numero con la virgola, per esempio 2,5.' }; } };
+  }
+  function testo(p) {
+    if (p.t === 'dose') return 'Una ricetta per ' + p.b + ' persone usa ' + peso(p.base) + ' ' + p.cosa + '. Quanti grammi servono per ' + p.n + ' persone?';
+    if (p.t === 'netto') return 'Hai ' + peso(p.l) + ' ' + p.cosa + ' da pulire. Lo scarto è il ' + p.s + '%. Quanti grammi restano puliti?';
+    return 'Ti servono ' + peso(p.net) + ' ' + p.cosa + ' già pulite, ma lo scarto è il ' + p.s + '%. Quanti grammi devi comprare?';
+  }
+  function pulite(p) { return testo(p).replace(/(di (?:carciofi|finocchi)) già pulite/, '$1 già puliti'); }
+  function def(p) {
+    var passi, fine;
+    if (p.t === 'dose') {
+      passi = [
+        passo('Una persona', 'Quanti grammi servono per una persona sola?', p.u, ['Dividi la dose della ricetta per le sue persone.', p.base + ' : ' + p.b], peso(p.base) + ' : ' + p.b + ' = <strong>' + peso(p.u) + '</strong> a testa.', it(p.base) + ' : ' + p.b + ' = ' + p.u + ' g a testa'),
+        passo('Tutte le persone', 'E per ' + p.n + ' persone?', p.tot, ['Moltiplica la dose di una persona per tutte le persone.', p.u + ' × ' + p.n], p.u + ' × ' + p.n + ' = <strong>' + peso(p.tot) + '</strong>.', p.u + ' × ' + p.n + ' = ' + peso(p.tot))
+      ];
+      if (p.tot >= 1000) passi.push(passoKg(p.tot));
+      fine = '<p class="tt-q">Servono ' + pesoKg(p.tot) + '.</p><p class="mm-p">Con la proporzione: ' + p.b + ' : ' + p.n + ' = ' + it(p.base) + ' : x, quindi x = ' + p.n + ' × ' + it(p.base) + ' : ' + p.b + ' = ' + it(p.tot) + '.</p>';
+    } else if (p.t === 'netto') {
+      passi = [
+        passo('L\'1%', 'Quanto è l\'1% di ' + peso(p.l) + '?', p.l / 100, ['1% vuol dire una parte su cento.', p.l + ' : 100'], it(p.l) + ' : 100 = <strong>' + peso(p.l / 100) + '</strong>.', '1% = ' + peso(p.l / 100)),
+        passo('Lo scarto', 'Quanti grammi sono di scarto (il ' + p.s + '%)?', p.via, ['Se l\'1% è ' + peso(p.l / 100) + ', il ' + p.s + '% è ' + p.s + ' volte tanto.'], (p.l / 100) + ' × ' + p.s + ' = <strong>' + peso(p.via) + '</strong>.', 'scarto = ' + peso(p.via)),
+        passo('Il peso netto', 'Quanti grammi restano puliti?', p.net, ['Togli lo scarto dal peso lordo.'], it(p.l) + ' − ' + it(p.via) + ' = <strong>' + peso(p.net) + '</strong>.', 'netto = ' + peso(p.net))
+      ];
+      fine = '<p class="tt-q">Restano ' + pesoKg(p.net) + '.</p>';
+    } else {
+      passi = [
+        passo('La resa', 'Se lo scarto è il ' + p.s + '%, qual è la resa in percentuale?', p.r, ['Tutto il prodotto è il 100%.', '100 − ' + p.s], '100 − ' + p.s + ' = <strong>' + p.r + '%</strong>: è la parte pulita.', 'resa = ' + p.r + '%'),
+        passo('L\'1%', 'I ' + peso(p.net) + ' puliti sono il ' + p.r + '% di quello che compri. Quanto è l\'1%?', p.l / 100, ['Dividi il peso netto per la resa.', p.net + ' : ' + p.r], it(p.net) + ' : ' + p.r + ' = <strong>' + peso(p.l / 100) + '</strong>.', '1% = ' + peso(p.l / 100)),
+        passo('Quanto comprare', 'E il 100%, cioè tutto quello che devi comprare?', p.l, ['Moltiplica l\'1% per 100.'], (p.l / 100) + ' × 100 = <strong>' + peso(p.l) + '</strong>.', 'lordo = ' + peso(p.l))
+      ];
+      fine = '<p class="tt-q">Devi comprare ' + pesoKg(p.l) + '.</p><p class="mm-p">Prova: il ' + p.s + '% di ' + it(p.l) + ' è ' + it(p.via) + ', e ' + it(p.l) + ' − ' + it(p.via) + ' = ' + it(p.net) + '.</p>';
+    }
+    return { testata: '<p class="tt-q">' + pulite(p) + '</p>', passi: passi, fine: fine };
+  }
+  function problema(t, liv) { if (t === 'dose') return pDose(liv); var p = chiudiScarto(pScarto(liv)); p.t = t; return p; }
+  var TU = TUTOR.crea($('tt-area'), { altro: nuovoTutor, allenati: URL + '#allenati' });
+  function nuovoTutor() { TU.avvia(def(problema($('tu-tipo').value, +$('tu-liv').value))); }
+  $('tu-nuovo').addEventListener('click', nuovoTutor);
+  ['tu-tipo', 'tu-liv'].forEach(function (id) { $(id).addEventListener('change', nuovoTutor); });
+  nuovoTutor();
+
+  /* ════════ ALLENATI ════════ */
+  function dom(t) { return '<p class="tt-q">' + t + '</p>'; }
+  function daProblema(p, att, aiuti, dopo) {
+    return Q.num(att, { html: dom(pulite(p)), formato: 'Scrivi i grammi, solo il numero.', aiuti: aiuti, dopo: dopo, p: p, rivela: function () { return peso(att); }, guida: function () { TU.avvia(def(p), $('metodo')); } });
+  }
+  var Gen = {
+    dose: function (l) { var p = pDose(l); return daProblema(p, p.tot, ['Prima trova la dose per una persona.', it(p.base) + ' : ' + p.b + ' = ' + p.u + ' g a testa.'], p.u + ' g a testa × ' + p.n + ' = ' + pesoKg(p.tot) + '.'); },
+    netto: function (l) { var p = problema('netto', l); return daProblema(p, p.net, ['Trova l\'1%: dividi per 100.', 'Lo scarto è ' + peso(p.via) + '. Ora toglilo.'], it(p.l) + ' − ' + it(p.via) + ' = ' + pesoKg(p.net) + '.'); },
+    lordo: function (l) { var p = problema('lordo', l); return daProblema(p, p.l, ['Il peso pulito non è il 100%: è il ' + p.r + '%.', it(p.net) + ' : ' + p.r + ' × 100'], it(p.net) + ' : ' + p.r + ' × 100 = ' + pesoKg(p.l) + '.'); },
+    resa: function (l) {
+      var p = problema('netto', l);
+      return Q.num(p.r, { html: dom('Da ' + peso(p.l) + ' ' + p.cosa + ' ne restano ' + peso(p.net) + ' da usare. Qual è la resa in percentuale?'), formato: 'Scrivi solo il numero, senza %.', p: p, aiuti: ['Resa = netto : lordo × 100.', 'L\'1% di ' + it(p.l) + ' è ' + it(p.l / 100) + '. Quante volte sta in ' + it(p.net) + '?'], dopo: it(p.net) + ' : ' + it(p.l) + ' × 100 = ' + p.r + '%.', rivela: function () { return p.r + '%'; } });
+    },
+    kg: function (l) {
+      var g = l === 1 ? 500 * rnd(1, 9) : l === 2 ? 50 * pesca([3, 7, 11, 17, 25, 33, 47, 71, 93]) : pesca([45, 75, 1005, 2040, 3075, 12050]) + 5 * rnd(0, 5);
+      return Q.dec(kg(g), { html: dom('Quanti chili sono ' + peso(g) + '?'), formato: 'Usa la virgola, per esempio 2,5.', g: g, aiuti: ['1 kg = 1.000 g.', 'Dividi per 1.000: la virgola va a sinistra di 3 posti.'], dopo: peso(g) + ' = ' + kg(g) + ' kg.', rivela: function () { return kg(g) + ' kg'; } });
+    },
+    pezzi: function (l) {
+      var c = pesca(PEZZI), b = 4, k = pesca([1, 3, 5]), n;
+      do { n = l === 1 ? rnd(5, 15) : l === 2 ? rnd(16, 35) : rnd(36, 60); } while (k * n % b === 0);
+      var att = Math.ceil(k * n / b), es = T.scriviDec(k * n / b);
+      var cosa = k === 1 ? { uova: '1 uovo', limoni: '1 limone', cipolle: '1 cipolla' }[c[0]] : k + ' ' + c[0];
+      return Q.num(att, { html: dom('Per ' + b + ' persone la ricetta vuole ' + cosa + '. ' + (c[1] === 'f' ? 'Quante ' + c[0] + ' intere' : 'Quanti ' + c[0] + ' interi') + ' prendi per ' + n + ' persone, perché bastino?'), formato: 'Scrivi un numero intero.', d: { k: k, n: n, b: b }, aiuti: ['Calcola ' + k + ' × ' + n + ' : ' + b + '.', 'Viene ' + es + '. Con ' + Math.floor(k * n / b) + ' non bastano.'], dopo: k + ' × ' + n + ' : ' + b + ' = ' + es + ': si sale a ' + att + '.' });
+    }
+  };
+  var TIPI = ['dose', 'kg', 'pezzi', 'netto', 'lordo', 'resa'];
+  function genera(t, l) { if (t === 'tutto') t = pesca(TIPI); return Gen[t](l); }
+  T.allenati({ area: 'ex-area', conta: 'ex-conta', cambia: ['ex-tipo', 'ex-liv'], genera: function () { return genera($('ex-tipo').value, +$('ex-liv').value); }, guida: function (q) { q.guida(); } });
+  T.scheda({ titolo: 'La ricetta da 4 a 35 persone', genera: genera });
+
+  /* ════════ MISSIONE ════════ */
+  function m(q, intro, hint, dopo) { q.intro = intro; q.hint = hint; q.dopo = dopo; return q; }
+  var MI = [
+    m(Q.num(2800, { formato: 'In grammi, solo il numero.' }), 'La ricetta per <strong>4 persone</strong> usa <strong>320 g di pasta</strong>. Quanti grammi per <strong>35 persone</strong>?', 'Prima la dose per una persona: 320 : 4.', '320 : 4 = 80 g; 80 × 35 = 2.800 g.'),
+    m(Q.dec('2,8', { formato: 'In chili, con la virgola.' }), 'Sul foglio della spesa si scrive in chili. Quanti <strong>kg</strong> sono <strong>2.800 g</strong>?', 'Dividi per 1.000.', '2.800 g = 2,8 kg.'),
+    m(Q.num(27, { formato: 'Scrivi un numero intero.' }), 'Per il dolce servono <strong>3 uova ogni 4 persone</strong>. Quante uova intere prendi per <strong>35 persone</strong>, perché bastino?', 'Calcola 3 × 35 : 4. Se non viene un numero intero, pensa: con quello più piccolo bastano?', '3 × 35 : 4 = 26,25: con 26 non bastano, ne servono 27.'),
+    m(Q.num(4250, { formato: 'In grammi, solo il numero.' }), 'In dispensa ci sono <strong>5.000 g di patate</strong>. Lo scarto è il <strong>15%</strong>. Quanti grammi restano puliti?', 'L\'1% di 5.000 è 50. Trova il 15% e toglilo.', '50 × 15 = 750 g di scarto; 5.000 − 750 = 4.250 g.'),
+    m(Q.num(3000, { formato: 'In grammi, solo il numero.' }), 'Servono <strong>2.400 g di zucchine pulite</strong> e lo scarto è il <strong>20%</strong>. Quanti grammi compri?', 'I 2.400 g sono l\'80% di quello che compri.', '2.400 : 80 × 100 = 3.000 g. Prova: il 20% di 3.000 è 600, e 3.000 − 600 = 2.400.')
+  ];
+  T.missione({ area: 'mi-area', id: ID, titolo: 'La ricetta da 4 a 35 persone', icona: '👩‍🍳', items: MI, url: URL, rip: [
+    { d: 'Per 4 persone servono 200 g di riso. Quanti per 10?', r: '500 g', s: '200 : 4 = 50 g a testa; 50 × 10 = 500 g.' },
+    { d: 'Quanti chili sono 750 g?', r: '0,75 kg', s: 'Si divide per 1.000.' },
+    { d: 'Compri 1.000 g di carote e lo scarto è il 20%. Quanto resta pulito?', r: '800 g', s: 'Il 20% di 1.000 è 200; 1.000 − 200 = 800.' }
+  ] });
+
+  T.lim('mt-lim');
+  if (window.RIPASSO) RIPASSO.invito($('mt-ripasso'), 'mate-' + ID);
+  if (window.PERCORSO) PERCORSO.vicine($('mt-tappe-nav'), ID);
+  window.RICETTA = { Gen: Gen, TIPI: TIPI, problema: problema, def: def, MI: MI, kg: kg };
+})();

@@ -20,7 +20,8 @@
     'monomi': 'Dalle lettere ai monomi',
     'monomi-operazioni': 'Operazioni con i monomi',
     'polinomi': 'I polinomi',
-    'prodotti-notevoli': 'I prodotti notevoli'
+    'prodotti-notevoli': 'I prodotti notevoli',
+    'ricetta': 'La ricetta da 4 a 35 persone'
   };
 
   /* [id, parola, tappe, che cosa vuol dire, esempio] */
@@ -84,7 +85,14 @@
     ['prodotto-notevole', 'Prodotto notevole', ['prodotti-notevoli'], 'Una moltiplicazione che capita spesso e ha una regola veloce.', '(a + b)² = a² + 2ab + b²'],
     ['quadrato-binomio', 'Quadrato di un binomio', ['prodotti-notevoli'], 'Il primo termine al quadrato, più il doppio prodotto, più il secondo termine al quadrato.', '(x + 3)² = x² + 6x + 9'],
     ['doppio-prodotto', 'Doppio prodotto', ['prodotti-notevoli'], 'Due volte il prodotto dei due termini del binomio: è il termine di mezzo del quadrato.', 'In (x + 3)² il doppio prodotto è 2 · x · 3 = 6x.'],
-    ['somma-differenza', 'Somma per differenza', ['prodotti-notevoli'], 'La somma di due termini per la loro differenza: viene il quadrato del primo meno il quadrato del secondo.', '(x + 4)(x − 4) = x² − 16']
+    ['somma-differenza', 'Somma per differenza', ['prodotti-notevoli'], 'La somma di due termini per la loro differenza: viene il quadrato del primo meno il quadrato del secondo.', '(x + 4)(x − 4) = x² − 16'],
+
+    ['proporzione', 'Proporzione', ['ricetta'], 'Quattro numeri in cui i primi due stanno fra loro come gli altri due.', '4 : 35 = 320 : 2.800'],
+    ['percentuale', 'Percentuale', ['ricetta'], 'Quante parti su cento.', '20% vuol dire 20 su 100.'],
+    ['peso-lordo', 'Peso lordo', ['ricetta'], 'Il peso di quello che compri, prima di pulirlo.', '1.000 g di patate con la buccia.'],
+    ['scarto', 'Scarto', ['ricetta'], 'La parte che si butta: bucce, gambi, foglie rovinate.', '200 g di bucce su 1.000 g: scarto 20%.'],
+    ['peso-netto', 'Peso netto', ['ricetta'], 'Il peso che resta dopo la pulizia, quello che usi davvero.', '1.000 g − 200 g di scarto = 800 g.'],
+    ['resa', 'Resa', ['ricetta'], 'La parte che usi, in percentuale. Resa e scarto insieme fanno 100%.', 'Scarto 20%, resa 80%.']
   ];
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

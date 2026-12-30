@@ -171,7 +171,7 @@
   function aiutiCalcolo(o, x, y) {
     if (o === '+' || o === '−') {
       var m = lcm(x.d, y.d), a = x.n * m / x.d, b = y.n * m / y.d;
-      if (x.d === y.d) return x.d === 1 ? ['Sono due numeri interi: fai il conto come al solito.'] : ['I denominatori sono già uguali.', 'Il denominatore resta ' + m + '. ' + (o === '+' ? 'Somma' : 'Sottrai') + ' solo i numeratori. Poi, se si può, semplifica.'];
+      if (x.d === y.d) return x.d === 1 ? ['Sono due numeri interi: fai il conto come al solito.'] : ['I denominatori sono già uguali: restano così. Calcola solo i numeratori.', 'Il denominatore resta ' + m + '. ' + (o === '+' ? 'Somma' : 'Sottrai') + ' solo i numeratori. Poi, se si può, semplifica.'];
       return ['Servono denominatori uguali: prendi il mcm dei denominatori (' + x.d + ' e ' + y.d + ').',
         'Il mcm è ' + m + ': ' + paroleFr(x) + ' = ' + a + '/' + m + ' e ' + paroleFr(y) + ' = ' + b + '/' + m + '. Ora ' + (o === '+' ? 'somma' : 'sottrai') + ' i numeratori e riduci.'];
     }
@@ -208,7 +208,7 @@
       if ((o === '+' || o === '−') && n === (o === '+' ? x.n + y.n : x.n - y.n) && d === x.d * y.d) return 'Il denominatore va bene, ma hai lasciato i numeratori di prima. Se moltiplichi sotto, devi moltiplicare anche sopra.';
       if (o === ':' ) { var senza = applica('×', x, y); if (n * senza.d === senza.n * d) return 'Hai moltiplicato senza capovolgere. Prima capovolgi la seconda frazione, poi moltiplica.'; }
       if (o === '×' && (n === x.n * y.d && d === x.d * y.n)) return 'Hai capovolto la seconda frazione: si fa solo nella divisione. Qui moltiplica sopra per sopra e sotto per sotto.';
-      return 'Non ancora: ricontrolla il calcolo.';
+      return 'Non ancora. ' + aiutiCalcolo(o, x, y)[0];
     };
   }
   function parte(t, nodo) { return t === nodo; }

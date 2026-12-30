@@ -225,7 +225,7 @@
     if (!vuoleMcd && x === q.nums.reduce(function (a, b) { return a * b; }, 1)) return { ok: false, cls: 'mezzo', msg: x + ' è un multiplo comune (è il prodotto), ma non il minimo.' };
     if (vuoleMcd && x && q.nums.every(function (n) { return n % x === 0; })) return { ok: false, cls: 'mezzo', msg: x + ' divide tutti i numeri, ma non è il più grande divisore comune.' };
     if (!vuoleMcd && x && q.nums.every(function (n) { return x % n === 0; })) return { ok: false, cls: 'mezzo', msg: x + ' è un multiplo comune, ma non il minimo.' };
-    return { ok: false, cls: 'no', msg: '' };
+    return { ok: false, cls: 'no', msg: !x ? 'Scrivi un numero maggiore di 0.' : vuoleMcd ? TUTOR.nonDivide(x, q.nums) : TUTOR.nonMultiplo(x, q.nums) };
   }
   function giudicaServe(q, scelta) {
     if (scelta === q.serve) return { ok: true };
@@ -479,7 +479,7 @@
         if (x === M) return { ok: false, msg: 'Questo è il mcm! Per il MCD servono solo i fattori comuni, con l\'esponente più piccolo.' };
         if (x > nums[0]) return { ok: false, msg: 'Troppo grande: il MCD non può superare il numero più piccolo, ' + nums[0] + '.' };
         if (nums.every(function (n) { return n % x === 0; })) return { ok: false, msg: x + ' è un divisore comune, ma non il più grande. Hai preso l\'esponente più piccolo di ogni fattore comune?' };
-        return { ok: false, msg: x + ' non divide tutti i numeri.' };
+        return { ok: false, msg: TUTOR.nonDivide(x, nums) };
       },
       aiuti: com.length ? ['Per ogni fattore comune guarda gli esponenti nelle righe della lavagna e prendi il più piccolo.', 'MCD = ' + fattHtml(gF) + '. Quanto fa?'] : ['Quando non ci sono fattori primi comuni, l\'unico divisore comune è 1.'],
       rivela: function () { return String(G); },
@@ -496,7 +496,7 @@
         if (x === G) return { ok: false, msg: 'Questo è il MCD! Per il mcm servono tutti i fattori, con l\'esponente più grande.' };
         if (x < nums[nums.length - 1]) return { ok: false, msg: 'Troppo piccolo: il mcm non può essere minore del numero più grande, ' + nums[nums.length - 1] + '.' };
         if (nums.every(function (n) { return x % n === 0; })) return { ok: false, msg: x + ' è un multiplo comune, ma non il minimo. Hai preso ogni fattore una sola volta, con l\'esponente più grande?' };
-        return { ok: false, msg: x + ' non è multiplo di tutti i numeri. Hai preso anche i fattori non comuni?' };
+        return { ok: false, msg: TUTOR.nonMultiplo(x, nums) + ' Hai preso anche i fattori non comuni?' };
       },
       aiuti: ['Scrivi ogni primo che compare nella lavagna, una sola volta, con l\'esponente più grande che vedi.', 'mcm = ' + fattHtml(mF) + '. Quanto fa?'],
       rivela: function () { return String(M); },

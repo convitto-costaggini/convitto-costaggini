@@ -150,7 +150,7 @@ window.TB = (function () {
       var q = S.q, r = q.verifica(raw);
       if (r.ok) { S.ok = true; S.n++; C.textContent = 'Esercizi risolti in questa visita: ' + S.n; disegna('Esatto! ' + (q.dopo || '') + ' ' + (q.rivela ? '' : ''), 'si'); var nb = A.querySelector('#al-nuovo'); if (nb) nb.focus(); return; }
       S.tent++;
-      var msg = r.msg || (S.tent >= 2 && q.aiuti ? 'Non ancora. Prova con il suggerimento.' : 'Non ancora: ricontrolla.');
+      var msg = r.msg || 'Non ancora. ' + (q.aiuti && q.aiuti[0] ? q.aiuti[0] : 'Ricontrolla il calcolo.');
       var keep = null; if (q.tipo !== 'scelta') { keep = leggi(A, q); }
       disegna(msg, r.quasi ? 'mezzo' : 'no');
       if (keep != null && q.tipo !== 'scelta') {

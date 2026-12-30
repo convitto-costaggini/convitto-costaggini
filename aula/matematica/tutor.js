@@ -60,7 +60,7 @@ window.TUTOR = (function () {
       if (r.ok) { chiudi(p, TT.usato, 'Esatto! ' + (p.spiega || ''), 'si'); return; }
       TT.tent++;
       var fb = area.querySelector('#tt-fb'); fb.className = 'fz-fb no';
-      fb.innerHTML = (r.msg || 'Non ancora.') + (TT.tent >= 2 && p.aiuti && p.aiuti.length ? ' Prova con il suggerimento.' : '');
+      fb.innerHTML = (r.msg || 'Non ancora. ' + (p.aiuti && p.aiuti[0] ? p.aiuti[0] : 'Ricontrolla il calcolo.')) + (TT.tent >= 2 && p.aiuti && p.aiuti.length ? ' Prova con il suggerimento.' : '');
     }
     area.addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -99,7 +99,30 @@ window.TUTOR = (function () {
     function errore(msg) { TT = null; area.innerHTML = '<p class="fz-err" role="alert">' + esc(msg) + '</p>'; }
     return { avvia: avvia, errore: errore, stato: function () { return TT; } };
   }
-  return { crea: crea };
+  /* perché un numero non va: «16 divide 16 (16 : 16 = 1), ma non divide 8: 8 è più piccolo di 16.» */
+  function divisione(n, r) { n = Math.abs(Number(n)); r = Number(r); return n < r ? n + ' è più piccolo di ' + r : n + ' : ' + r + ' = ' + Math.floor(n / r) + (n % r ? ' con resto ' + n % r : ''); }
+  function elenca(L) { return L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1]; }
+  function nessuno(L) { return L.length < 2 ? L.join('') : L.map(function (n) { return 'né ' + n; }).join(' '); }
+  function nonDivide(r, nums) {
+    r = Number(r); nums = nums.map(function (n) { return Math.abs(Number(n)); }).filter(function (n, i, L) { return L.indexOf(n) === i; });
+    if (r <= 0) return 'Scrivi un numero maggiore di 0.';
+    var si = nums.filter(function (n) { return n % r === 0; }), no = nums.filter(function (n) { return n % r; });
+    return r + (si.length ? ' divide ' + elenca(si.map(function (n) { return n + ' (' + divisione(n, r) + ')'; })) + ', ma' : '') + ' non divide ' + nessuno(no) + ': ' + no.map(function (n) { return divisione(n, r); }).join('; ') + '.';
+  }
+  /* «12 si divide per 4 (12 : 4 = 3), ma non si divide per 8: 12 : 8 = 1 con resto 4.» */
+  function nonMultiplo(r, nums) {
+    r = Number(r); nums = nums.map(function (n) { return Math.abs(Number(n)); }).filter(function (n, i, L) { return L.indexOf(n) === i; });
+    if (r <= 0) return 'Scrivi un numero maggiore di 0.';
+    var si = nums.filter(function (n) { return r % n === 0; }), no = nums.filter(function (n) { return r % n; });
+    return r + (si.length ? ' si divide per ' + elenca(si.map(function (n) { return n + ' (' + divisione(r, n) + ')'; })) + ', ma' : '') + ' non si divide ' + (no.length < 2 ? 'per ' + no[0] : no.map(function (n) { return 'né per ' + n; }).join(' ')) + ': ' + no.map(function (n) { return divisione(r, n); }).join('; ') + '.';
+  }
+  /* il suggerimento per «il numero più grande che li divide»: si parte dai divisori del più piccolo */
+  function aiutoDivisori(x, y) {
+    x = Math.abs(Number(x)); y = Math.abs(Number(y)); var a = Math.min(x, y), b = Math.max(x, y), L = [];
+    for (var i = 1; i <= a; i++) if (a % i === 0) L.push(i);
+    return 'Parti dal numero più piccolo, ' + a + '. Si divide per: ' + L.join(', ') + '. Quali di questi dividono anche ' + b + '? Prendi il più grande.';
+  }
+  return { crea: crea, nonDivide: nonDivide, nonMultiplo: nonMultiplo, aiutoDivisori: aiutoDivisori };
 })();
 
 /* ════════════════════════════════════════════════════════════

@@ -249,7 +249,7 @@
     if (r.ok) { chiudiPasso(p, TT.tent > 0 && TT.usato, 'Esatto! ' + p.spiega, 'si'); return; }
     TT.tent++;
     fb.className = 'fz-fb no';
-    fb.textContent = (r.msg || 'Non ancora.') + (TT.tent >= 2 && !r.msg ? ' Prova con il suggerimento.' : (r.msg ? '' : ' Riprova.'));
+    fb.textContent = (r.msg || 'Non ancora. ' + (p.aiuti && p.aiuti[0] ? p.aiuti[0] : 'Ricontrolla il calcolo.')) + (TT.tent >= 2 && p.aiuti && p.aiuti.length ? ' Prova con il suggerimento.' : '');
     var f = area.querySelector('#tt-r') || area.querySelector('#tt-n');
     if (f) { f.focus(); try { f.select(); } catch (e) {} }
   }

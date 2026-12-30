@@ -20,6 +20,7 @@
     s = String(s === undefined || s === null ? '' : s).trim().replace(/[−–]/g, '-');
     return /^-?\d+$/.test(s) ? BigInt(s) : null;
   }
+  var TUT = root.TUTOR;
   var tx = function (b) { return String(b).replace('-', '−'); };
   var txf = function (f) { return f.d === 1n ? tx(f.n) : tx(f.n) + '/' + f.d; };
 
@@ -80,7 +81,7 @@
       add(passoFrac({
         titolo: titolo, ctx: math(fr(f)), ridotta: true, atteso: r,
         testo: 'La frazione ' + txf(f) + ' si può semplificare. Scrivila ridotta ai minimi termini.',
-        aiuti: ['Cerca un numero che divida sia il numeratore sia il denominatore.', 'Dividi numeratore e denominatore per ' + g + ' (è il massimo numero che li divide entrambi).'],
+        aiuti: ['Cerca un numero che divida sia il numeratore sia il denominatore.', 'Dividi numeratore e denominatore per ' + g + ' (è il numero più grande che li divide tutti e due).'],
         spiega: 'Dividendo sopra e sotto per ' + g + ' la frazione resta equivalente ma più semplice: ' + txf(r) + '.',
         diag: function (v) { return 'Il valore è cambiato: per semplificare si divide numeratore e denominatore per lo stesso numero, senza alterare la frazione.'; },
         lav: math(eq(fr(f), fr(r)))
@@ -137,7 +138,7 @@
           spiega: 'L\'esponente ' + e + ' è ' + (pari ? 'pari: un numero pari di segni meno dà un risultato positivo.' : 'dispari: un numero dispari di segni meno dà un risultato negativo.')
         }));
       }
-      var mis = function (base) { return function (r) { return r === base * e ? 'Hai moltiplicato la base per l\'esponente. L\'esponente dice quante volte moltiplicare la base per sé stessa: ' + base + ' · ' + base + (e > 2n ? ' · …' : '') + '.' : null; }; };
+      var mis = function (base) { return function (r) { return r === base * e ? 'Hai moltiplicato la base per l\'esponente. L\'esponente dice quante volte moltiplicare la base per sé stessa: ' + Array(Number(e)).fill(base < 0n ? '(' + tx(base) + ')' : String(base)).join(' · ') + '.' : null; }; };
       if (b.d === 1n) {
         add(passoNum({
           titolo: cap + ': la potenza', ctx: math(potFr(b, e)), atteso: R.n,
@@ -175,7 +176,7 @@
         testo: 'La frazione ' + txf(f) + ' si può ancora semplificare?',
         aiuti: ['Cerca un numero maggiore di 1 che divida sia ' + tx(f.n) + ' sia ' + f.d + '.', 'Non ce n\'è nessuno: numeratore e denominatore non hanno fattori in comune.'],
         spiega: 'Numeratore e denominatore non hanno fattori in comune: la frazione è ridotta ai minimi termini.',
-        diag: function (r) { return r === 'si' ? 'Prova a cercare un numero che divida entrambi: se non lo trovi, la frazione è già ridotta.' : null; }
+        diag: function (r) { return r === 'si' ? 'Nessun numero maggiore di 1 divide sia ' + abs(f.n) + ' sia ' + f.d + ': la frazione è già ridotta.' : null; }
       }));
       return f;
     }
@@ -196,7 +197,7 @@
             if (r <= 0n) return 'Deve essere un numero positivo.';
             var a = r % A.d === 0n, b = r % B.d === 0n;
             if (a && b) return r === A.d * B.d && r !== m ? 'Va bene come denominatore comune, ma non è il più piccolo: cerca un numero minore, i calcoli saranno più facili.' : 'È un denominatore comune, ma non il più piccolo: ne esiste uno minore.';
-            return 'Deve essere divisibile sia per ' + A.d + ' sia per ' + B.d + ' (' + (!a && !b ? 'questo non è divisibile per nessuno dei due' : a ? 'non è divisibile per ' + B.d : 'non è divisibile per ' + A.d) + ').';
+            return TUT.nonMultiplo(r, [A.d, B.d]);
           },
           lav: math(eq(row(mt('mcm'), par(mn(A.d) + mo(',') + mn(B.d))), mn(m)))
         }));
@@ -243,12 +244,12 @@
         add(passoNum({
           titolo: 'Semplifica in croce', ctx: ctx, atteso: g,
           testo: 'Prima di moltiplicare rendi i numeri più piccoli. Guarda il ' + nx + ', ' + tx(x) + ', e il ' + ny + ', ' + y + '. Qual è il numero più grande che li divide tutti e due?',
-          aiuti: ['Cerca un numero maggiore di 1 che divida sia ' + abs(x) + ' sia ' + y + '.', 'Il numero è ' + g + ': ' + tx(x) + ' : ' + g + ' = ' + tx(x / g) + ' e ' + y + ' : ' + g + ' = ' + y / g + '.'],
+          aiuti: [TUT.aiutoDivisori(x, y), 'Il numero è ' + g + ': ' + tx(x) + ' : ' + g + ' = ' + tx(x / g) + ' e ' + y + ' : ' + g + ' = ' + y / g + '.'],
           spiega: 'Dividendo ' + abs(x) + ' e ' + y + ' per ' + g + ' le frazioni diventano più semplici e il prodotto non cambia.',
           diag: function (r) {
             if (r === 1n) return 'Dividere per 1 non cambia niente: cerca un numero maggiore di 1.';
-            if (r > 0n && x % r === 0n && y % r === 0n) return 'Si può dividere per ' + r + ', ma anche per un numero più grande: cerca il massimo.';
-            return 'Quel numero non divide entrambi.';
+            if (r > 0n && x % r === 0n && y % r === 0n) return r + ' li divide tutti e due, ma c\'è un numero più grande che ci riesce. Cercalo.';
+            return TUT.nonDivide(r, [x, y]);
           }
         }));
         return g;

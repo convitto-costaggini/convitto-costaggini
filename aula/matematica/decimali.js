@@ -45,17 +45,17 @@
     var A = $('dc-caso');
     var D = [
       { a: { n: 5, s: 1 }, b: { n: 25, s: 2 }, t: 'Il cuoco chiede <strong>0,5 kg</strong> di burro. Il garzone ne porta <strong>0,25 kg</strong>, perché «25 è più di 5». Chi ha ragione: il garzone porta più burro o meno burro di quello chiesto?',
-        o: [['meno', 'Meno burro del richiesto'], ['piu', 'Più burro del richiesto'], ['uguale', 'Lo stesso']], g: 'meno',
+        o: [['meno', 'Meno burro del richiesto'], ['piu', 'Più burro del richiesto'], ['uguale', 'Lo stesso']], u: ' kg', max: 1, g: 'meno',
         s: '0,5 kg sono 5 decimi, cioè 500 g. 0,25 kg sono 25 centesimi, cioè 250 g. Il garzone ha portato <strong>metà</strong> del burro: i numeri dopo la virgola non si leggono come numeri interi.' },
-      { a: { n: 3, s: 1 }, b: { n: 30, s: 2 }, t: 'Sul bancone leggi <strong>3,5</strong> e sul display della bilancia <strong>3,50</strong>. Quel «0» in più cambia il peso?',
-        o: [['cambia', 'Sì, pesa di più'], ['uguale', 'No, è lo stesso peso'], ['meno', 'Sì, pesa di meno']], g: 'uguale',
+      { a: { n: 35, s: 1 }, b: { n: 350, s: 2 }, t: 'Sul bancone leggi <strong>3,5</strong> e sul display della bilancia <strong>3,50</strong>. Quel «0» in più cambia il peso?',
+        o: [['cambia', 'Sì, pesa di più'], ['uguale', 'No, è lo stesso peso'], ['meno', 'Sì, pesa di meno']], u: '', max: 4, g: 'uguale',
         s: 'Uno zero <strong>in fondo</strong>, dopo la virgola, non cambia niente: 3,5 = 3,50 = 3,500. È come dire «3 euro e 50» o «3 euro e 5 decimi di euro». Lo zero che conta è quello nel <em>mezzo</em>: 3,05 è un altro numero.' },
-      { a: { n: 19, s: 1 }, b: { n: 11, s: 1 }, t: 'Due vaschette di panna: una da <strong>1,9 L</strong> e una da <strong>1,10 L</strong>. Quale contiene più panna?',
-        o: [['a', '1,9 L'], ['b', '1,10 L'], ['uguale', 'Hanno la stessa quantità']], g: 'a',
+      { a: { n: 19, s: 1 }, b: { n: 110, s: 2 }, t: 'Due vaschette di panna: una da <strong>1,9 L</strong> e una da <strong>1,10 L</strong>. Quale contiene più panna?',
+        o: [['a', '1,9 L'], ['b', '1,10 L'], ['uguale', 'Hanno la stessa quantità']], u: ' L', max: 2, g: 'a',
         s: '1,10 L = 1,1 L: un litro e un decimo. 1,9 L è un litro e nove decimi. Per non sbagliare, porta i due numeri allo stesso numero di cifre: 1,90 contro 1,10.' }
     ];
     var i = 0, fatto = 0;
-    function barra(x, et) { var v = x.n / P10[x.s]; return '<div class="db-riga"><span class="db-et">' + et + '</span><div class="db-barra" role="img" aria-label="' + et + ': ' + F(x) + '"><i style="width:' + Math.min(100, v / (v > 2 ? 2.5 : 1) * 100) + '%"></i></div></div>'; }
+    function barra(x, et, max) { /* max: stessa scala per le due barre */ var v = x.n / P10[x.s]; return '<div class="db-riga"><span class="db-et">' + et + '</span><div class="db-barra" role="img" aria-label="' + et + ': ' + F(x) + '"><i style="width:' + (v / max * 100) + '%"></i></div></div>'; }
     function disegna(ris) {
       if (i >= D.length) {
         A.innerHTML = '<div class="tt-fine"><p class="tt-et">Caso chiuso</p><p class="tt-q">Il numero dopo la virgola ha un «peso» che dipende dal posto.</p><p class="tt-stat">Hai indovinato ' + fatto + ' su ' + D.length + '. Qui sotto c\'è la bilancia che mostra perché: ogni cifra vale dieci volte meno di quella alla sua sinistra.</p><div class="fz-azioni"><button type="button" class="fz-btn sec" id="dc-rifai">Rifai il caso</button></div></div>';
@@ -63,7 +63,7 @@
       }
       var d = D[i], h = '<div class="tt-prog"><span>Domanda ' + (i + 1) + ' di ' + D.length + '</span></div><p class="tt-q">' + d.t + '</p>';
       if (!ris) h += '<div class="tt-sc" role="group" aria-label="Scegli la risposta">' + d.o.map(function (o) { return '<button type="button" class="fz-btn sec" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
-      else h += '<div class="db-barre">' + (i === 1 ? barra(d.a, '3,5') + barra(d.b.n === 30 ? { n: 350, s: 2 } : d.b, '3,50') : i === 0 ? barra(d.a, '0,5 kg') + barra(d.b, '0,25 kg') : barra(d.a, '1,9 L') + barra(d.b, '1,10 L')) + '</div><p class="fz-fb ' + (ris.ok ? 'si' : 'mezzo') + '" role="status">' + (ris.ok ? 'Esatto! ' : 'Quasi: ') + d.s + '</p><div class="fz-azioni"><button type="button" class="fz-btn" id="dc-avanti">' + (i + 1 >= D.length ? 'Chiudi il caso' : 'Avanti') + '</button></div>';
+      else h += '<div class="db-barre">' + barra(d.a, F(d.a) + d.u, d.max) + barra(d.b, F(d.b) + d.u, d.max) + '</div><p class="fz-fb ' + (ris.ok ? 'si' : 'mezzo') + '" role="status">' + (ris.ok ? 'Esatto! ' : 'Quasi: ') + d.s + '</p><div class="fz-azioni"><button type="button" class="fz-btn" id="dc-avanti">' + (i + 1 >= D.length ? 'Chiudi il caso' : 'Avanti') + '</button></div>';
       A.innerHTML = h;
       if (ris) A.querySelector('#dc-avanti').focus();
     }

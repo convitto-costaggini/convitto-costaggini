@@ -75,7 +75,9 @@ input[type=number],input[type=text],select{box-sizing:border-box;width:100%;min-
 .tt-bar i{display:block;height:100%;background:var(--bosco,#2C3E2D)}
 .tt-lav{border:2px dashed var(--av3,#e4dccb);border-radius:14px;padding:.6rem 1rem;margin:.6rem 0;overflow-x:auto}
 .tt-lav math{font-size:1.3em;display:block math;margin:.1rem 0} /* «block» da solo spegne la matematica e impila i pezzi */
-.tt-lav mtd{text-align:right}
+.lav-col{display:table;margin:.2rem auto;text-align:right;font-size:1.3em;line-height:1.4;font-variant-numeric:tabular-nums}
+.lav-col span{display:block}
+.fz-grande .lav-col{font-size:1.6em}
 .tt-card{border:2px solid var(--bosco,#2C3E2D);border-radius:16px;padding:1rem 1.1rem 1.1rem;margin-top:.7rem;background:#fff}
 .tt-n{font:800 .72rem var(--fu,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--oro-txt,#7A5A10);margin:0 0 .4rem}
 .tt-q{font-size:1.08rem;line-height:1.6;color:var(--txt,#222);margin:0 0 .5rem;font-weight:600}

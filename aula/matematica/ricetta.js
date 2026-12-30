@@ -17,18 +17,24 @@
   function peso(g) { return it(g) + ' g'; }
   function pesoKg(g) { return g >= 1000 ? peso(g) + ' = ' + kg(g) + ' kg' : peso(g); }
 
-  /* ════════ DOMANDA LAMPO ════════ */
+  /* ════════ ORA PROVA TU (dopo le regole) ════════ */
   (function () {
-    var A = $('ri-lampo'), FB = {
-      piu: ['no', 'Hai aggiunto 31 grammi: neanche un grammo a testa per 31 persone! Le persone in più vogliono una porzione intera.'],
-      per: ['no', '320 g bastano già per 4 persone. Se moltiplichi 320 per 35, dai a ognuno la pasta di quattro.'],
-      ok: ['si', 'Esatto! 320 : 4 = 80 g a testa, e 80 × 35 = 2.800 g, cioè 2,8 kg.']
-    };
-    A.innerHTML = '<p class="tt-q">Una ricetta per 4 persone usa 320 g di pasta. Stasera siete in 35. Quanta pasta serve?</p><div class="tt-sc" role="group" aria-label="Scegli la risposta"><button type="button" class="fz-btn sec" data-v="piu">351 g</button><button type="button" class="fz-btn sec" data-v="ok">2.800 g</button><button type="button" class="fz-btn sec" data-v="per">11.200 g</button></div><p class="fz-fb" id="ri-lampo-fb" role="status"></p>';
-    A.addEventListener('click', function (ev) {
-      var b = ev.target.closest('[data-v]'); if (!b) return;
-      var r = FB[b.dataset.v], f = $('ri-lampo-fb'); f.className = 'fz-fb ' + r[0]; f.textContent = r[1];
-    });
+    function piatti(n, et) { return '<div class="gu-piatti' + (n > 10 ? ' tanti' : '') + '" role="img" aria-label="' + n + (n === 1 ? ' porzione' : ' porzioni') + ' da 80 grammi">' + ('<span>' + et + '</span>').repeat(n) + '</div>'; }
+    var sp = SOLUZIONE.sp;
+    GUIDATA($('ri-lampo'), [
+      { d: 'Una ricetta per 4 persone usa 320 g di pasta. Stasera siete in 35. Quanta pasta serve?', f: 'Quanta pasta serve per 35 persone?', o: ['351 g', '2.800 g', '11.200 g'], g: 1,
+        si: '2.800 g sono 2,8 kg.',
+        no: { 0: 'Hai aggiunto 31 grammi, uno per ogni persona in più. Ma ogni persona in più mangia una porzione intera.', 2: '320 g bastano già per 4 persone. Con 320 × 35 dai a ogni persona la pasta di quattro.' },
+        passi: [
+          { t: 'La pasta della ricetta', x: 'La ricetta usa 320 g di pasta per 4 persone. Dividi la pasta in 4 piatti uguali.', b: 'Dividi in 4 piatti', fig: function () { return piatti(4, '80 g'); }, dopo: '320 : 4 = 80. Ogni persona mangia 80 g di pasta.' },
+          { t: 'I piatti di stasera', x: 'Stasera siete in 35. Prepara 35 piatti, tutti da 80 g.', b: 'Prepara 35 piatti', fig: function () { return piatti(35, '80'); }, dopo: 'Sono 35 piatti da 80 g. Per sapere quanta pasta serve, calcola 80 × 35.' }
+        ],
+        sol: function () { return SOLUZIONE.spiegata([
+          sp('Trova la dose per 1 persona', 'La ricetta è per 4 persone: dividi la pasta per 4.', '320 : 4 = 80 g'),
+          sp('Moltiplica per le persone', 'Ogni persona mangia 80 g. Le persone sono 35.', '80 × 35 = 2.800 g'),
+          sp('Scrivi in chili', '1.000 g sono 1 kg: dividi per 1.000.', '2.800 : 1.000 = 2,8 kg')
+        ], 'servono 2.800 g di pasta, cioè 2,8 kg', 'torna indietro. 2.800 : 35 = 80 g a persona, come nella ricetta.'); } }
+    ]);
   })();
 
   /* ════════ SCOPRI 1 · la ricetta che cresce ════════ */

@@ -136,3 +136,68 @@ window.SOLUZIONE = (function () {
   function spiegata(lista, risposta, prova, et) { return passi('', lista, risposta, prova ? '<strong>' + (et || 'Prova:') + '</strong> ' + prova : ''); }
   return { passi: passi, mostra: mostra, sp: sp, spiegata: spiegata };
 })();
+
+/* ════════════════════════════════════════════════════════════
+   AULA · Matematica · «Ora prova tu»: una domanda risolta con i disegni, dopo la lezione.
+   GUIDATA(box, domande) — domanda: { d, passi, o: [risposte], g: indice giusto, no: { indice: spiegazione }, sol: () => html }
+   passo: { t: titolo, x: che cosa fare, fig: sel => disegno, dopo: che cosa si vede }
+     · con n: si toccano n pezzi qualsiasi · con giusti: si toccano proprio quei pezzi (gli altri: sbaglio(k))
+     · con b: si preme un pulsante e compare il disegno
+   I disegni già fatti restano sullo schermo fino alla risposta.
+   ════════════════════════════════════════════════════════════ */
+window.GUIDATA = function (box, domande) {
+  'use strict';
+  var S, i = 0;
+  function nuova() { S = { p: 0, fatto: false, sel: [], fine: [], msg: '', cls: '', ok: false, err: {}, sol: false }; }
+  function quanti() { return S.sel.filter(Boolean).length; }
+  function testaPasso(p, k) { return '<p class="tt-n">Passo ' + (k + 1) + ' di ' + domande[i].passi.length + ' · ' + p.t + '</p>'; }
+  function disegna(fuoco) {
+    var q = domande[i], h = '<div data-ascolta><p class="tt-q">' + q.d + '</p></div>', P = q.passi;
+    P.slice(0, S.p).forEach(function (p, k) { if (S.fine[k] !== undefined) h += '<div class="gu-p fatto" data-ascolta>' + testaPasso(p, k) + '<div class="vo-no">' + S.fine[k] + '</div>' + '<p class="mm-p">' + p.dopo + '</p></div>'; });
+    if (S.p < P.length) {
+      var p = P[S.p];
+      h += '<div class="gu-p" data-ascolta>' + testaPasso(p, S.p) + '<p class="mm-p">' + p.x + '</p>' + (p.b && !S.fatto ? '' : '<div class="vo-no">' + p.fig(S.sel, !S.fatto) + '</div>');
+      if (S.fatto) h += '<p class="fz-fb si" role="status">' + p.dopo + '</p><div class="fz-azioni"><button type="button" class="fz-btn" data-g="avanti">Avanti</button></div>';
+      else h += '<p class="fz-fb ' + S.cls + '" role="status">' + S.msg + '</p>' + (p.b ? '<div class="fz-azioni"><button type="button" class="fz-btn" data-g="fai">' + p.b + '</button></div>' : '');
+      h += '</div>';
+      if (!S.p && !S.fatto) h += '<div class="fz-azioni"><button type="button" class="fz-btn sec" data-g="salta">Salto i disegni e rispondo</button></div>';
+    } else {
+      h += '<div class="gu-p" data-ascolta><p class="tt-n">Ora rispondi</p><p class="mm-p"><strong>' + (q.f || q.d) + '</strong></p><div class="tt-sc" role="group" aria-label="Risposte">' + q.o.map(function (o, k) { return '<button type="button" class="fz-btn sec' + (S.ok && k === q.g ? ' giusta' : S.err[k] ? ' sbagliata' : '') + '" data-l="' + k + '"' + (S.ok || S.err[k] ? ' disabled' : '') + '>' + o + '</button>'; }).join('') + '</div><p class="fz-fb ' + S.cls + '" role="status">' + S.msg + '</p><div class="fz-azioni">';
+      if (S.ok || S.msg) h += '<button type="button" class="fz-btn sec" data-g="sol"' + (S.sol ? ' hidden' : '') + '>Spiegami la soluzione</button>';
+      if (!S.ok && S.fine.length < P.length) h += '<button type="button" class="fz-btn sec" data-g="disegni">Fammi vedere con i disegni</button>';
+      if (S.ok) h += domande.length > 1 ? '<button type="button" class="fz-btn" data-g="altra">Un\'altra domanda</button>' : '<button type="button" class="fz-btn sec" data-g="altra">Rifai da capo</button>';
+      h += '</div><div class="gu-sol vo-no" hidden></div></div>';
+    }
+    box.innerHTML = h;
+    if (fuoco) { var e = box.querySelector(fuoco); if (e) e.focus(); }
+  }
+  function primo() { return S.p < domande[i].passi.length ? '.gu-p:not(.fatto) [data-k],[data-g="fai"]' : '[data-l]'; }
+  function tocca(k) {
+    var p = domande[i].passi[S.p]; if (S.fatto) return;
+    if (p.giusti && p.giusti.indexOf(k) < 0) { S.msg = p.sbaglio(k); S.cls = 'no'; return disegna('[data-k="' + k + '"]'); }
+    S.sel[k] = p.giusti ? true : !S.sel[k]; S.msg = ''; S.cls = '';
+    var n = quanti(), tot = p.giusti ? p.giusti.length : p.n;
+    if (n === tot) { S.fatto = true; return disegna('[data-g="avanti"]'); }
+    if (n) S.msg = n + ' su ' + tot + ': continua.';
+    disegna('[data-k="' + k + '"]');
+  }
+  box.addEventListener('click', function (ev) {
+    var c = ev.target.closest('[data-k]'); if (c && box.contains(c)) return tocca(+c.dataset.k);
+    var b = ev.target.closest('button'); if (!b) return;
+    var q = domande[i], p = q.passi[S.p], a = b.dataset.g;
+    if (a === 'fai') { S.fatto = true; return disegna('[data-g="avanti"]'); }
+    if (a === 'avanti') { S.fine[S.p] = (p.ordine || p.fig)(S.sel, false); S.p++; S.fatto = false; S.sel = []; S.msg = ''; S.cls = ''; return disegna(primo()); }
+    if (a === 'salta') { S.p = q.passi.length; return disegna(primo()); }
+    if (a === 'disegni') { nuova(); return disegna(primo()); }
+    if (a === 'altra') { i = (i + 1) % domande.length; nuova(); return disegna(primo()); }
+    if (a === 'sol') { S.sol = true; b.hidden = true; SOLUZIONE.mostra(box.querySelector('.gu-sol'), q.sol()); return; }
+    if (b.dataset.l !== undefined) {
+      var k = +b.dataset.l; S.sol = false;
+      if (k === q.g) { S.ok = true; S.cls = 'si'; S.msg = 'Esatto! ' + (q.si || ''); return disegna('[data-g="sol"]'); }
+      S.err[k] = 1; S.cls = 'no'; S.msg = 'Non ancora. ' + q.no[k]; disegna('[data-l]:not([disabled])');
+    }
+  });
+  box.addEventListener('keydown', function (ev) { var c = ev.target.closest('[data-k]'); if (c && c.localName !== 'button' && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); tocca(+c.dataset.k); } });
+  nuova(); disegna();
+  return { stato: function () { return S; }, domande: domande };
+};

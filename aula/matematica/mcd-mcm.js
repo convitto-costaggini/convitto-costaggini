@@ -1,6 +1,6 @@
 /* ════════════════════════════════════════════════════════════
    AULA · Matematica · Tappa 1: numeri primi, MCD e mcm
-   Domanda lampo, i due timer (mcm), le mattonelle (MCD), la colonna delle
+   Ora prova tu, i due timer (mcm), le mattonelle (MCD), la colonna delle
    divisioni, il metodo passo passo, l'allenamento, la missione e la scheda.
    Tutto avviene nel dispositivo: nessun invio. In localStorage restano solo
    il segno «tappa fatta» (percorso.js) e le domande del ripasso (ripasso.js).
@@ -243,27 +243,60 @@
     $('main').classList.toggle('fz-grande', on);
   });
 
-  /* ════════ DOMANDA LAMPO ════════ */
-  var LAMPO = [
-    { d: 'Due timer partono insieme: uno suona ogni 6 minuti, l\'altro ogni 8. Dopo quanti minuti suonano di nuovo insieme?', o: ['14 minuti', '24 minuti', '48 minuti'], g: 1, s: 'Il primo suona a 6, 12, 18, <strong>24</strong>…; il secondo a 8, 16, <strong>24</strong>… Il 48 è un momento in cui suonano insieme, ma non il primo. 14 è solo la somma. Il 24 è il <strong>minimo comune multiplo</strong> di 6 e 8.' },
-    { d: 'Hai 12 cornetti e 18 bomboloni. Vuoi vassoi tutti uguali, il maggior numero possibile, senza avanzi. Quanti vassoi?', o: ['3', '6', '36'], g: 1, s: 'Con 6 vassoi metti 2 cornetti e 3 bomboloni in ognuno. Con 3 vassoi va bene, ma se ne possono fare di più; 36 vassoi non si possono riempire. Il 6 è il <strong>massimo comune divisore</strong> di 12 e 18.' },
-    { d: 'Qual è l\'unico numero primo pari?', o: ['1', '2', '4'], g: 1, s: 'Il <strong>2</strong>: si divide solo per 1 e per sé stesso. Ogni altro numero pari si divide anche per 2, quindi non è primo. L\'1 non è primo: ha un solo divisore.' }
-  ];
-  var lampoI = 0;
-  function lampo() {
-    var q = LAMPO[lampoI];
-    $('mm-lampo').innerHTML = '<p class="tt-q">' + q.d + '</p><div class="tt-sc" role="group" aria-label="Risposte">' + q.o.map(function (o, i) { return '<button type="button" class="fz-btn sec" data-l="' + i + '">' + o + '</button>'; }).join('') + '</div><div id="lp-esito"></div>';
-  }
-  $('mm-lampo').addEventListener('click', function (ev) {
-    var b = ev.target.closest('button'); if (!b) return;
-    if (b.id === 'lp-altra') { lampoI = (lampoI + 1) % LAMPO.length; lampo(); return; }
-    if (b.dataset.l === undefined) return;
-    var q = LAMPO[lampoI], ok = +b.dataset.l === q.g;
-    Array.prototype.forEach.call($('mm-lampo').querySelectorAll('[data-l]'), function (x) { x.disabled = true; if (+x.dataset.l === q.g) x.classList.add('giusta'); });
-    if (!ok) b.classList.add('sbagliata');
-    $('lp-esito').innerHTML = '<p class="fz-fb ' + (ok ? 'si' : 'mezzo') + '">' + (ok ? 'Esatto!' : 'Non è questa, ma è un buon inizio.') + '</p><p class="tt-aiuto">' + q.s + '</p><div class="fz-azioni"><a class="fz-btn" href="aula/matematica/mcd-mcm.html#scopri" style="text-decoration:none;display:inline-flex;align-items:center">Scopri perché ↓</a><button type="button" class="fz-btn sec" id="lp-altra">Un\'altra domanda</button></div>';
-  });
-  lampo();
+  /* ════════ ORA PROVA TU (dopo le regole) ════════ */
+  (function () {
+    function mult(a, N) { var L = []; for (var i = a; i <= N; i += a) L.push(i); return L; }
+    /* i minuti da 1 a 30: A e B sono i minuti già segnati per i due timer */
+    function minuti(A, B, clic) {
+      var h = '<div class="mm-griglia gu-min" role="group" aria-label="I minuti da 1 a 30">';
+      for (var i = 1; i <= 30; i++) { var a = A.indexOf(i) >= 0, b = B.indexOf(i) >= 0, t = clic ? 'button' : 'span'; h += '<' + t + (clic ? ' type="button" data-k="' + i + '" aria-label="Minuto ' + i + (a ? ', suona il primo' : '') + (b ? ', suona il secondo' : '') + '"' : '') + ' class="mm-cella' + (a ? ' a' : '') + (b ? ' b' : '') + '">' + i + '<span aria-hidden="true">' + (a ? '<i class="mm-pa"></i>' : '') + (b ? '<i class="mm-pb"></i>' : '') + '</span></' + t + '>'; }
+      return h + '</div><p class="mm-leg"><span><i class="mm-pa"></i> primo timer</span><span><i class="mm-pb"></i> secondo timer</span></p>';
+    }
+    function scelti(s) { var L = []; s.forEach(function (v, k) { if (v) L.push(k); }); return L; }
+    function vassoi(n, c, b) { var h = '<div class="gu-vassoi">'; for (var i = 0; i < n; i++) h += '<div class="gu-vas" role="img" aria-label="Vassoio ' + (i + 1) + ': ' + c + ' cornetti e ' + b + ' bomboloni"><span>' + '🥐'.repeat(c) + '</span><span>' + '🍩'.repeat(b) + '</span></div>'; return h + '</div>'; }
+    function punti(L) { return '<div class="gu-due">' + L.map(function (x) { return '<div class="gu-fig"><p class="gu-et">' + (x[0] === 1 ? '1 fila' : x[0] + ' file') + ' da ' + x[1] + '</p><div class="gu-punti" style="grid-template-columns:repeat(' + x[1] + ',1.3rem)">' + '<i></i>'.repeat(x[0] * x[1]) + '</div></div>'; }).join('') + '</div>'; }
+    var sp = SOLUZIONE.sp;
+    GUIDATA($('mm-lampo'), [
+      { d: 'Due timer partono insieme: uno suona ogni 6 minuti, l\'altro ogni 8. Dopo quanti minuti suonano di nuovo insieme?', f: 'Dopo quanti minuti suonano di nuovo insieme?', o: ['14 minuti', '24 minuti', '48 minuti'], g: 1,
+        si: '24 è il <strong>minimo comune multiplo</strong> di 6 e 8.',
+        no: { 0: '14 è la somma di 6 e 8. Al minuto 14 non suona nessuno dei due.', 2: 'Al minuto 48 suonano insieme, ma non è la prima volta. Cerca un minuto più piccolo.' },
+        passi: [
+          { t: 'Il primo timer', x: 'Il primo timer suona ogni 6 minuti. Tocca tutti i minuti in cui suona, fino a 30: conta di 6 in 6.', giusti: mult(6, 30), sbaglio: function (k) { return 'Al minuto ' + k + ' il primo timer non suona. Conta di 6 in 6: 6, 12…'; }, fig: function (s, c) { return minuti(scelti(s), [], c); }, dopo: 'Il primo timer suona ai minuti 6, 12, 18, 24 e 30: sono i multipli di 6.' },
+          { t: 'Il secondo timer', x: 'Il secondo timer suona ogni 8 minuti. Tocca tutti i minuti in cui suona, fino a 30: conta di 8 in 8.', giusti: mult(8, 30), sbaglio: function (k) { return 'Al minuto ' + k + ' il secondo timer non suona. Conta di 8 in 8: 8, 16…'; }, fig: function (s, c) { return minuti(mult(6, 30), scelti(s), c); }, dopo: 'Il secondo timer suona ai minuti 8, 16 e 24: sono i multipli di 8. Cerca la casella con due pallini.' }
+        ],
+        sol: function () { return SOLUZIONE.spiegata([
+          sp('Scrivi quando suona il primo', 'Conta di 6 in 6.', '6, 12, 18, <strong>24</strong>, 30…'),
+          sp('Scrivi quando suona il secondo', 'Conta di 8 in 8.', '8, 16, <strong>24</strong>, 32…'),
+          sp('Cerca il primo numero uguale', 'È il primo minuto in cui suonano tutti e due. Si chiama minimo comune multiplo.', 'mcm(6, 8) = 24')
+        ], '24 minuti', '24 : 6 = 4 e 24 : 8 = 3. Nessuna delle due divisioni ha resto.'); } },
+      { d: 'Hai 12 cornetti e 18 bomboloni. Vuoi vassoi tutti uguali, il maggior numero possibile, senza avanzi. Quanti vassoi?', f: 'Qual è il maggior numero di vassoi uguali, senza avanzi?', o: ['3', '6', '36'], g: 1,
+        si: '6 è il <strong>massimo comune divisore</strong> di 12 e 18.',
+        no: { 0: 'Con 3 vassoi non avanza niente, ma se ne possono fare di più.', 2: 'Hai 12 cornetti: con 36 vassoi non ne basta neanche uno per vassoio.' },
+        passi: [
+          { t: 'Prova con 3 vassoi', x: 'Dividi i cornetti e i bomboloni in 3 vassoi.', b: 'Riempi 3 vassoi', fig: function () { return vassoi(3, 4, 6); }, dopo: '12 : 3 = 4 cornetti e 18 : 3 = 6 bomboloni in ogni vassoio. Non avanza niente.' },
+          { t: 'Prova con 6 vassoi', x: 'Si possono fare più vassoi? Prova con 6.', b: 'Riempi 6 vassoi', fig: function () { return vassoi(6, 2, 3); }, dopo: '12 : 6 = 2 cornetti e 18 : 6 = 3 bomboloni in ogni vassoio. Non avanza niente.' },
+          { t: 'Prova con 12 vassoi', x: 'E con 12 vassoi? Metti prima i cornetti, poi i bomboloni.', b: 'Riempi 12 vassoi', fig: function () { return vassoi(12, 1, 1) + '<p class="mm-p">Avanzano: ' + '🍩'.repeat(6) + '</p>'; }, dopo: 'C\'è 1 cornetto per vassoio, ma avanzano 6 bomboloni: 18 non si divide per 12.' }
+        ],
+        sol: function () { return SOLUZIONE.spiegata([
+          sp('Trova i divisori di 12', 'Sono i numeri che dividono 12 senza resto: tanti vassoi possibili per i cornetti.', '1, 2, 3, 4, <strong>6</strong>, 12'),
+          sp('Trova i divisori di 18', 'Fai lo stesso per i bomboloni.', '1, 2, 3, <strong>6</strong>, 9, 18'),
+          sp('Prendi il più grande in comune', 'Deve essere in tutte e due le righe. Si chiama massimo comune divisore.', 'MCD(12, 18) = 6')
+        ], '6 vassoi', 'in ogni vassoio ci sono 2 cornetti e 3 bomboloni. 2 · 6 = 12 e 3 · 6 = 18.'); } },
+      { d: 'Qual è l\'unico numero primo pari?', o: ['1', '2', '4'], g: 1,
+        si: '2 si divide solo per 1 e per 2.',
+        no: { 0: '1 è dispari, e non è primo: ha un solo divisore.', 2: '4 è pari, ma si divide anche per 2: non è primo.' },
+        passi: [
+          { t: 'Il numero 2', x: 'Un numero è primo se ha solo due divisori: 1 e sé stesso. Con i puntini vuol dire che puoi fare una fila sola. Prova con 2 puntini.', b: 'Disponi 2 puntini', fig: function () { return punti([[1, 2]]); }, dopo: 'Con 2 puntini si fa una fila sola: 2 si divide solo per 1 e per 2.' },
+          { t: 'Il numero 4', x: 'Adesso prova con 4 puntini. Si possono fare più file uguali?', b: 'Disponi 4 puntini', fig: function () { return punti([[1, 4], [2, 2]]); }, dopo: 'Si possono fare anche 2 file da 2: 4 si divide per 1, per 4 e anche per 2. Non è primo.' },
+          { t: 'Il numero 6', x: 'Prova un altro numero pari: 6 puntini.', b: 'Disponi 6 puntini', fig: function () { return punti([[1, 6], [2, 3]]); }, dopo: 'Anche qui si fanno 2 file uguali. Con un numero pari più grande di 2 succede sempre.' }
+        ],
+        sol: function () { return SOLUZIONE.spiegata([
+          sp('Ricorda che cos\'è un numero primo', 'Ha solo due divisori: 1 e sé stesso.', ''),
+          sp('Ricorda che cos\'è un numero pari', 'Si divide per 2.', '2, 4, 6, 8…'),
+          sp('Metti insieme le due cose', 'Dal 4 in poi, un numero pari ha almeno tre divisori: 1, 2 e sé stesso. Quindi non è primo. Resta solo il 2.', 'divisori di 2: 1 e 2<br>divisori di 4: 1, 2 e 4')
+        ], '2', 'i divisori di 2 sono due, 1 e 2: è primo. E 2 è pari.'); } }
+    ]);
+  })();
 
   /* ════════ I DUE TIMER (mcm) ════════ */
   var TM = { a: 6, b: 8, fatto: false };

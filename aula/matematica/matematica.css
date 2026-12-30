@@ -78,7 +78,7 @@ input[type=number],input[type=text],select{box-sizing:border-box;width:100%;min-
 .lav-col{display:table;margin:.2rem auto;text-align:right;font-size:1.3em;line-height:1.4;font-variant-numeric:tabular-nums}
 .lav-col span{display:block}
 .fz-grande .lav-col{font-size:1.6em}
-.tt-card{border:2px solid var(--bosco,#2C3E2D);border-radius:16px;padding:1rem 1.1rem 1.1rem;margin-top:.7rem;background:#fff}
+.tt-card,.gu-card{border:2px solid var(--bosco,#2C3E2D);border-radius:16px;padding:1rem 1.1rem 1.1rem;margin-top:.7rem;background:#fff}
 .tt-n{font:800 .72rem var(--fu,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--oro-txt,#7A5A10);margin:0 0 .4rem}
 .tt-q{font-size:1.08rem;line-height:1.6;color:var(--txt,#222);margin:0 0 .5rem;font-weight:600}
 .tt-ctx{overflow-x:auto;margin:.2rem 0 .6rem}
@@ -742,3 +742,31 @@ math .sm{display:math;padding-bottom:.12em;margin:0 .14em}
 .fz-es{grid-template-columns:minmax(0,1fr)}
 @media screen{.fz-es p,.fz-es .sc-q{overflow-x:auto;overflow-y:hidden}}
 @media screen and (max-width:420px){.fz-es-sol math{font-size:1em}}
+/* «Ora prova tu»: la domanda risolta con i disegni */
+.gu-p{margin-top:1rem;padding-top:.9rem;border-top:1px dashed var(--av3,#e4dccb)}
+.gu-p .fc-teglie{margin:.3rem 0}
+.gu-et{margin:0 0 .3rem;font:700 1rem var(--fu,sans-serif);color:var(--bosco,#2C3E2D)}
+.gu-fig{display:inline-block;min-width:min(100%,240px)}
+.gu-fig .fc-svg{width:240px;max-width:100%}
+.gu-riga{display:flex;align-items:center;gap:1rem}
+.gu-riga .fc-teglie{flex:0 1 240px;min-width:0}
+.gu-riga .fc-grande{margin:0}
+.gu-fig .fc-grande math{font-size:1.9em}
+.gu-due{display:flex;flex-wrap:wrap;gap:1rem 2rem}
+.gu-sotto{display:grid;gap:.8rem;justify-items:start}
+.gu-vassoi{display:flex;flex-wrap:wrap;gap:.6rem;margin:.5rem 0}
+.gu-vas{display:grid;gap:.2rem;padding:.5rem .7rem;border:2px solid var(--bosco,#2C3E2D);border-radius:10px;background:#fff;font-size:1.2rem;line-height:1.3}
+.gu-punti{display:grid;gap:.4rem}
+.gu-punti i{width:1.3rem;height:1.3rem;border-radius:50%;background:var(--bosco,#2C3E2D)}
+.gu-piatti{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}
+.gu-piatti span{display:grid;place-items:center;width:4.2rem;height:4.2rem;border:3px solid var(--bosco,#2C3E2D);border-radius:50%;background:#f6dcb0;color:#1f2d20;font:700 1rem var(--fu,sans-serif)}
+.gu-piatti.tanti span{width:2.7rem;height:2.7rem;border-width:2px;font-size:.95rem}
+.gu-min{grid-template-columns:repeat(10,minmax(0,1fr));max-width:38rem;gap:.25rem}
+.gu-min .mm-cella{min-width:0;padding-left:0;padding-right:0;text-align:center}
+.gu-min span.mm-cella{cursor:default;padding-top:.35rem}
+.gu-p .mm-leg{margin-top:.5rem}
+.gu-p>.vo-no{clear:both;padding-top:.4rem}
+.gu-fig{width:320px;max-width:100%}
+.gu-riga .fc-teglie{flex:1 1 auto;max-width:240px}
+@media (max-width:480px){.gu-min{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.gu-sotto{grid-template-columns:minmax(0,1fr)}

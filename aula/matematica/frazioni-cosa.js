@@ -92,27 +92,56 @@
     $('main').classList.toggle('fz-grande', on);
   });
 
-  /* ════════ DOMANDA LAMPO ════════ */
-  var LAMPO = [
-    { d: 'Tu mangi 2 fette di una teglia tagliata in 8. Il tuo amico mangia 1 fetta di una teglia uguale, tagliata in 4. Chi ha mangiato di più?', o: ['Tu', 'Il tuo amico', 'Uguale'], g: 2, s: '2/8 e 1/4 sono la stessa porzione. Se tagli in due una fetta da 1/4, ottieni 2 fette da 1/8. Sono frazioni <strong>equivalenti</strong>.' },
-    { d: 'Quale porzione di torta è più grande: 1/6 o 1/8?', o: ['1/6', '1/8', 'Sono uguali'], g: 0, s: 'Più fette si fanno, più sono piccole: 1/6 è più grande di 1/8 anche se 6 è minore di 8.' },
-    { d: 'Quante frazioni ci sono uguali a 1/2?', o: ['Una sola', 'Dieci', 'Infinite'], g: 2, s: '1/2 = 2/4 = 3/6 = 50/100 = …: basta moltiplicare sopra e sotto per lo stesso numero, e i numeri non finiscono mai.' }
-  ];
-  var lampoI = 0;
-  function lampo() {
-    var q = LAMPO[lampoI];
-    $('fc-lampo').innerHTML = '<p class="tt-q">' + q.d + '</p><div class="tt-sc" role="group" aria-label="Risposte">' + q.o.map(function (o, i) { return '<button type="button" class="fz-btn sec" data-l="' + i + '">' + o + '</button>'; }).join('') + '</div><div id="lp-esito"></div>';
-  }
-  $('fc-lampo').addEventListener('click', function (ev) {
-    var b = ev.target.closest('button'); if (!b) return;
-    if (b.id === 'lp-altra') { lampoI = (lampoI + 1) % LAMPO.length; lampo(); return; }
-    if (b.dataset.l === undefined) return;
-    var q = LAMPO[lampoI], ok = +b.dataset.l === q.g;
-    Array.prototype.forEach.call($('fc-lampo').querySelectorAll('[data-l]'), function (x) { x.disabled = true; if (+x.dataset.l === q.g) x.classList.add('giusta'); });
-    if (!ok) b.classList.add('sbagliata');
-    $('lp-esito').innerHTML = '<p class="fz-fb ' + (ok ? 'si' : 'mezzo') + '">' + (ok ? 'Esatto!' : 'Non è questa, ma è un buon inizio.') + '</p><p class="tt-aiuto">' + q.s + '</p><div class="fz-azioni"><a class="fz-btn" href="' + URL + '#scopri" style="text-decoration:none;display:inline-flex;align-items:center">Scopri perché ↓</a><button type="button" class="fz-btn sec" id="lp-altra">Un\'altra domanda</button></div>';
-  });
-  lampo();
+  /* ════════ ORA PROVA TU (dopo le regole) ════════ */
+  (function () {
+    function f1(d, sel, clic, str) { return figura(d, sel, { interi: 1, clic: clic, strisce: str }); }
+    function con(et, fig, n, d) { return '<div class="gu-fig"><p class="gu-et">' + et + '</p><div class="gu-riga">' + fig + (n ? '<div class="fc-grande">' + F(n, d) + '</div>' : '') + '</div></div>'; }
+    function due(a, b) { return '<div class="gu-due">' + a + b + '</div>'; }
+    function pass(et, d, n, str) { return { fig: function (s, clic) { return con(et, f1(d, s, clic, str), clic ? 0 : n, d); }, ordine: function () { return con(et, f1(d, primeN(n, d, 1), false, str), n, d); } }; }
+    function P(o, x) { for (var k in x) o[k] = x[k]; return o; }
+    var sp = function (t, perche, fig) { return [t, '<p class="mm-p">' + perche + '</p>' + fig]; };
+    GUIDATA($('fc-lampo'), [
+      { d: 'Tu mangi 2 fette di una teglia tagliata in 8. Il tuo amico mangia 1 fetta di una teglia uguale, tagliata in 4. Chi ha mangiato di più?', f: 'Chi ha mangiato di più?', o: ['Tu', 'Il tuo amico', 'Uguale'], g: 2,
+        si: 'La parte colorata è la stessa: 2/8 e 1/4 sono frazioni <strong>equivalenti</strong>.',
+        no: { 0: 'Tu hai preso più fette, ma le tue fette sono più piccole. Guarda quanta teglia è colorata.', 1: 'Le fette del tuo amico sono più grandi, ma ne ha presa una sola. Guarda quanta teglia è colorata.' },
+        passi: [
+          P(pass('La tua teglia', 8, 2), { t: 'La tua teglia', x: 'La tua teglia è tagliata in 8 fette uguali. Tocca le 2 fette che mangi.', n: 2, dopo: 'Hai mangiato 2 fette su 8: è la frazione 2/8.' }),
+          P(pass('La teglia del tuo amico', 4, 1), { t: 'La teglia del tuo amico', x: 'La teglia del tuo amico è grande come la tua, ma è tagliata in 4 fette. Tocca la fetta che mangia.', n: 1, dopo: 'Ha mangiato 1 fetta su 4: è la frazione 1/4.' }),
+          { t: 'Fette della stessa grandezza', x: 'Per confrontare servono fette della stessa grandezza. Taglia in due ogni fetta del tuo amico: la teglia avrà 8 fette, come la tua.', b: '✂️ Taglia in due ogni fetta', fig: function () { return due(con('La tua', f1(8, primeN(2, 8, 1)), 2, 8), con('Del tuo amico', f1(8, primeN(2, 8, 1)), 2, 8)); }, dopo: 'La sua fetta è diventata 2 fette più piccole. Non ha mangiato di più: è la stessa porzione, tagliata in due.' }
+        ],
+        sol: function () { return SOLUZIONE.spiegata([
+          sp('Scrivi le due frazioni', 'Tu hai preso 2 fette su 8. Il tuo amico 1 fetta su 4.', due(con('Tu', f1(8, primeN(2, 8, 1)), 2, 8), con('Il tuo amico', f1(4, primeN(1, 4, 1)), 1, 4))),
+          sp('Usa fette della stessa grandezza', 'Taglia in due ogni fetta del tuo amico. Le fette diventano il doppio, e anche quelle mangiate.', '<p class="ri-conto">' + M(mfr(1, 4) + '<mo>=</mo>' + mfr('1 · 2', '4 · 2') + '<mo>=</mo>' + mfr(2, 8)) + '</p>'),
+          sp('Confronta', 'Adesso le fette sono uguali: 2 per te e 2 per lui.', '<p class="ri-conto">' + M(mfr(2, 8) + '<mo>=</mo>' + mfr(2, 8)) + '</p>')
+        ], 'avete mangiato uguale', 'semplifica la tua frazione. 2 : 2 = 1 e 8 : 2 = 4, quindi 2/8 = 1/4.'); } },
+      { d: 'Quale porzione di torta è più grande: 1/6 o 1/8?', o: ['1/6', '1/8', 'Sono uguali'], g: 0,
+        si: 'Con 6 fette, ogni fetta è più grande.',
+        no: { 1: '8 è più grande di 6, ma qui 8 è il numero delle fette. Più fette fai, più sono piccole.', 2: 'Prendi una fetta sola in tutti e due i casi, ma le fette non sono grandi uguali. Guarda i disegni.' },
+        passi: [
+          P(pass('Torta tagliata in 6', 6, 1, [6, 1]), { t: 'La prima torta', x: 'Questa torta è tagliata in 6 fette uguali. Tocca 1 fetta.', n: 1, dopo: 'Hai preso 1 fetta su 6: è la frazione 1/6.' }),
+          P(pass('Torta tagliata in 8', 8, 1, [8, 1]), { t: 'La seconda torta', x: 'Questa torta è grande come la prima, ma è tagliata in 8 fette. Tocca 1 fetta.', n: 1, dopo: 'Hai preso 1 fetta su 8: è la frazione 1/8.' }),
+          { t: 'Il confronto', x: 'Metti le due torte una sotto l\'altra e guarda quanto è larga la fetta colorata.', b: 'Metti le torte una sotto l\'altra', fig: function () { return '<div class="gu-sotto">' + con('6 fette', f1(6, primeN(1, 6, 1), false, [6, 1])) + con('8 fette', f1(8, primeN(1, 8, 1), false, [8, 1])) + '</div>'; }, dopo: 'Una fetta colorata è più larga dell\'altra: guarda quale.' }
+        ],
+        sol: function () { return SOLUZIONE.spiegata([
+          sp('Guarda il numero sotto', 'Il numero sotto dice in quante fette tagli la torta: 6 nel primo caso, 8 nel secondo.', '<p class="ri-conto">1/6 → 6 fette<br>1/8 → 8 fette</p>'),
+          sp('Pensa alla grandezza', 'La torta è la stessa. Se fai più fette, ogni fetta è più piccola.', '<div class="gu-sotto">' + con('6 fette', f1(6, primeN(1, 6, 1), false, [6, 1])) + con('8 fette', f1(8, primeN(1, 8, 1), false, [8, 1])) + '</div>'),
+          sp('Confronta', 'Prendi una fetta sola in tutti e due i casi. Vince la fetta più grande.', '<p class="ri-conto">' + M(mfr(1, 6) + '<mo>&gt;</mo>' + mfr(1, 8)) + '</p>')
+        ], '1/6', 'usa lo stesso denominatore. 1/6 = 4/24 e 1/8 = 3/24: 4 parti sono più di 3.'); } },
+      { d: 'Quante frazioni ci sono uguali a 1/2?', o: ['Una sola', 'Dieci', 'Infinite'], g: 2,
+        si: 'Puoi sempre tagliare ancora: le frazioni uguali a 1/2 non finiscono mai.',
+        no: { 0: 'Ce ne sono altre: per esempio 2/4 e 4/8 valgono come 1/2.', 1: 'Dopo la decima puoi tagliare ancora, e ne trovi un\'altra.' },
+        passi: [
+          P(pass('Metà teglia', 2, 1), { t: 'Metà teglia', x: 'La teglia è tagliata in 2 fette uguali. Tocca una fetta.', n: 1, dopo: 'Hai preso metà teglia: è la frazione 1/2.' }),
+          { t: 'Taglia ogni fetta in due', x: 'Taglia in due ogni fetta. La parte colorata cambia?', b: '✂️ Taglia', fig: function () { return con('4 fette', f1(4, primeN(2, 4, 1), false, [2, 2]), 2, 4); }, dopo: 'Le fette sono il doppio, ma la parte colorata è la stessa: 1/2 = 2/4.' },
+          { t: 'Taglia ancora', x: 'Taglia di nuovo in due ogni fetta.', b: '✂️ Taglia ancora', fig: function () { return con('8 fette', f1(8, primeN(4, 8, 1), false, [2, 4]), 4, 8); }, dopo: 'È sempre metà teglia: 1/2 = 2/4 = 4/8. Pensa: puoi tagliare ancora?' }
+        ],
+        sol: function () { return SOLUZIONE.spiegata([
+          sp('Trova una frazione uguale', 'Moltiplica il numero sopra e quello sotto per 2. La parte colorata non cambia.', '<p class="ri-conto">' + M(mfr(1, 2) + '<mo>=</mo>' + mfr('1 · 2', '2 · 2') + '<mo>=</mo>' + mfr(2, 4)) + '</p>'),
+          sp('Trovane altre', 'Puoi moltiplicare anche per 3, per 4, per 50.', '<p class="ri-conto">' + M(mfr(1, 2) + '<mo>=</mo>' + mfr(3, 6) + '<mo>=</mo>' + mfr(4, 8) + '<mo>=</mo>' + mfr(50, 100)) + '</p>'),
+          sp('Chiediti se finiscono', 'I numeri per cui puoi moltiplicare non finiscono mai. Quindi non finiscono neanche le frazioni.', '')
+        ], 'infinite', 'moltiplica 1 e 2 per un numero che scegli tu. Trovi sempre una frazione uguale a 1/2.'); } }
+    ]);
+  })();
 
   /* ════════ TAGLIA E PRENDI ════════ */
   var TP = { d: 4, sel: [], forma: 'teglia', sfida: 0 };

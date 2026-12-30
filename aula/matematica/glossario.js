@@ -133,8 +133,8 @@
   function tappa(k) {
     /* prima le parole nate in questa tappa, nell'ordine in cui le spiega; poi quelle riprese dalle tappe di prima */
     var qui = VOCI.filter(function (v) { return v[2][0] === k; }).concat(VOCI.filter(function (v) { return v[2][0] !== k && v[2].indexOf(k) >= 0; }));
-    /* in cima a «Scopri»; dove non c'è, nella prima sezione dopo la «Domanda lampo» */
-    var sez = document.getElementById('scopri') || document.querySelector('main section.au-sez:not(.fz-hero):not(#lampo)'), tit = sez && sez.querySelector('h2');
+    /* in cima a «Scopri»; dove non c'è, nella prima sezione */
+    var sez = document.getElementById('scopri') || document.querySelector('main section.au-sez:not(.fz-hero)'), tit = sez && sez.querySelector('h2');
     if (!qui.length || !tit || document.getElementById('gl-box')) return;
     var d = document.createElement('details'); d.className = 'gl-box no-stampa'; d.id = 'gl-box';
     d.innerHTML = '<summary><span aria-hidden="true">📖</span> Le parole di questa tappa (' + qui.length + ')</summary>' +

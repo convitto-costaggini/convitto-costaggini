@@ -718,3 +718,8 @@ html:not(.cr-chiuso) .cr-porta{display:none}
 .gl-box[open]{padding-bottom:.8rem}
 .gl-box .gl-voce{background:#fbfaf6}
 .gl-tutto{margin:.4rem 0 0;font-weight:700}
+
+/* soluzioni spiegate passo per passo (cfg.spiega in tappa-base.js) */
+.ri-conto{display:block;margin-top:.3rem;font-weight:600;color:var(--txt,#1A1A18)}
+.fz-es-sol .mm-sol-passi{list-style:lower-alpha}.fz-es-sol .mm-sol-ris{margin:.3rem 0}.fz-es-sol>li{break-inside:avoid;margin-bottom:1.1rem}
+#al-spiegazione .mm-sol-passi .ri-conto,#mi-spiegazione .mm-sol-passi .ri-conto{font-size:1.15rem}

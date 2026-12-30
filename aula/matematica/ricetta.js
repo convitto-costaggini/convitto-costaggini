@@ -205,7 +205,7 @@
   };
   var TIPI = ['dose', 'kg', 'pezzi', 'netto', 'lordo', 'resa'];
   function genera(t, l) { if (t === 'tutto') t = pesca(TIPI); return Gen[t](l); }
-  T.allenati({ area: 'ex-area', conta: 'ex-conta', cambia: ['ex-tipo', 'ex-liv'], genera: function () { return genera($('ex-tipo').value, +$('ex-liv').value); }, guida: function (q) { q.guida(); }, spiega: true });
+  T.allenati({ area: 'ex-area', conta: 'ex-conta', cambia: ['ex-tipo', 'ex-liv'], genera: function () { return genera($('ex-tipo').value, +$('ex-liv').value); }, guida: function (q) { $('tu-tipo').value = q.p.t; $('tu-liv').value = $('ex-liv').value; q.guida(); }, spiega: true });
   T.scheda({ titolo: 'La ricetta da 4 a 35 persone', genera: genera, spiega: true });
 
   /* ════════ MISSIONE ════════ */

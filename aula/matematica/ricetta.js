@@ -12,6 +12,7 @@
   /* ── scrittura dei numeri ── */
   function it(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }          // 11200 → 11.200
   function kg(g) { var s = (g / 1000).toFixed(3).replace(/0+$/, '').replace(/\.$/, ''); return s.replace('.', ','); }
+  function art(n) { return (n === 8 || n === 11 || (n >= 80 && n < 90) ? 'l\'' : 'il ') + n; }   // il 20, l'80
   function peso(g) { return it(g) + ' g'; }
   function pesoKg(g) { return g >= 1000 ? peso(g) + ' = ' + kg(g) + ' kg' : peso(g); }
 
@@ -94,8 +95,8 @@
   }
   function testo(p) {
     if (p.t === 'dose') return 'Una ricetta per ' + p.b + ' persone usa ' + peso(p.base) + ' ' + p.cosa + '. Quanti grammi servono per ' + p.n + ' persone?';
-    if (p.t === 'netto') return 'Hai ' + peso(p.l) + ' ' + p.cosa + ' da pulire. Lo scarto è il ' + p.s + '%. Quanti grammi restano puliti?';
-    return 'Ti servono ' + peso(p.net) + ' ' + p.cosa + ' già pulite, ma lo scarto è il ' + p.s + '%. Quanti grammi devi comprare?';
+    if (p.t === 'netto') return 'Hai ' + peso(p.l) + ' ' + p.cosa + ' da pulire. Lo scarto è ' + art(p.s) + '%. Quanti grammi restano puliti?';
+    return 'Ti servono ' + peso(p.net) + ' ' + p.cosa + ' già pulite, ma lo scarto è ' + art(p.s) + '%. Quanti grammi devi comprare?';
   }
   function pulite(p) { return testo(p).replace(/(di (?:carciofi|finocchi)) già pulite/, '$1 già puliti'); }
   function def(p) {
@@ -110,17 +111,17 @@
     } else if (p.t === 'netto') {
       passi = [
         passo('Trova l\'1%', 'Per calcolare lo scarto partiamo dall\'1%, cioè una parte su cento.', 'Quanto è l\'1% di ' + peso(p.l) + '?', p.l / 100, ' g', ['1% vuol dire una parte su cento: dividi per 100.', it(p.l) + ' : 100'], it(p.l) + ' : 100 = ' + (p.l / 100), '1% = ' + peso(p.l / 100)),
-        passo('Trova lo scarto', 'Lo scarto è il ' + p.s + '%, cioè ' + p.s + ' volte l\'1%.', 'Quanti grammi si buttano?', p.via, ' g', ['L\'1% è ' + peso(p.l / 100) + '. Moltiplicalo per ' + p.s + '.', (p.l / 100) + ' × ' + p.s], (p.l / 100) + ' × ' + p.s + ' = ' + it(p.via), 'scarto = ' + peso(p.via)),
+        passo('Trova lo scarto', 'Lo scarto è ' + art(p.s) + '%, cioè ' + p.s + ' volte l\'1%.', 'Quanti grammi si buttano?', p.via, ' g', ['L\'1% è ' + peso(p.l / 100) + '. Moltiplicalo per ' + p.s + '.', (p.l / 100) + ' × ' + p.s], (p.l / 100) + ' × ' + p.s + ' = ' + it(p.via), 'scarto = ' + peso(p.via)),
         passo('Trova il peso netto', 'Il peso netto è quello che resta dopo aver tolto lo scarto.', 'Quanti grammi restano puliti?', p.net, ' g', ['Togli lo scarto dal peso di partenza.', it(p.l) + ' − ' + it(p.via)], it(p.l) + ' − ' + it(p.via) + ' = ' + it(p.net), 'netto = ' + peso(p.net))
       ];
       fine = '<p class="tt-q">Restano ' + pesoKg(p.net) + '.</p>';
     } else {
       passi = [
-        passo('Trova la resa', 'Tutto quello che compri è il 100%. La resa è la parte che usi davvero.', 'Se lo scarto è il ' + p.s + '%, quanto è la resa?', p.r, '%', ['Togli lo scarto da 100.', '100 − ' + p.s], '100 − ' + p.s + ' = ' + p.r, 'resa = ' + p.r + '%'),
-        passo('Trova l\'1%', 'I ' + peso(p.net) + ' puliti sono il ' + p.r + '% di quello che compri. Da qui troviamo l\'1%, cioè una parte su cento.', 'Quanti grammi sono l\'1%?', p.l / 100, ' g', ['Dividi il peso pulito per la resa.', it(p.net) + ' : ' + p.r], it(p.net) + ' : ' + p.r + ' = ' + (p.l / 100), '1% = ' + peso(p.l / 100)),
+        passo('Trova la resa', 'Tutto quello che compri è il 100%. La resa è la parte che usi davvero.', 'Se lo scarto è ' + art(p.s) + '%, quanto è la resa?', p.r, '%', ['Togli lo scarto da 100.', '100 − ' + p.s], '100 − ' + p.s + ' = ' + p.r, 'resa = ' + p.r + '%'),
+        passo('Trova l\'1%', 'I ' + peso(p.net) + ' puliti sono ' + art(p.r) + '% di quello che compri. Da qui troviamo l\'1%, cioè una parte su cento.', 'Quanti grammi sono l\'1%?', p.l / 100, ' g', ['Dividi il peso pulito per la resa.', it(p.net) + ' : ' + p.r], it(p.net) + ' : ' + p.r + ' = ' + (p.l / 100), '1% = ' + peso(p.l / 100)),
         passo('Quanto comprare', 'Quello che compri è il 100%, cioè 100 volte l\'1%.', 'Quanti grammi devi comprare?', p.l, ' g', ['L\'1% è ' + peso(p.l / 100) + '. Moltiplicalo per 100.', (p.l / 100) + ' × 100'], (p.l / 100) + ' × 100 = ' + it(p.l), 'da comprare: ' + peso(p.l))
       ];
-      fine = '<p class="tt-q">Devi comprare ' + pesoKg(p.l) + '.</p><p class="mm-p">Prova: il ' + p.s + '% di ' + it(p.l) + ' è ' + it(p.via) + ', e ' + it(p.l) + ' − ' + it(p.via) + ' = ' + it(p.net) + '.</p>';
+      fine = '<p class="tt-q">Devi comprare ' + pesoKg(p.l) + '.</p><p class="mm-p">Prova: ' + art(p.s) + '% di ' + it(p.l) + ' è ' + it(p.via) + ', e ' + it(p.l) + ' − ' + it(p.via) + ' = ' + it(p.net) + '.</p>';
     }
     return { testata: '<p class="tt-q">' + pulite(p) + '</p>', passi: passi, fine: fine };
   }
@@ -131,46 +132,92 @@
   ['tu-tipo', 'tu-liv'].forEach(function (id) { $(id).addEventListener('change', nuovoTutor); });
   nuovoTutor();
 
+  /* ════════ LE SOLUZIONI SPIEGATE ════════
+     ogni passo: che cosa si fa, perché, e il conto su una riga a parte; in fondo la risposta e una prova */
+  function sp(titolo, perche, c) { return [titolo, '<p class="mm-p">' + perche + '</p><p class="ri-conto">' + c + '</p>']; }
+  function spiegata(lista, risposta, prova) { return SOLUZIONE.passi('', lista, risposta, prova ? '<strong>Prova:</strong> ' + prova : ''); }
+  function anche(g) { return g >= 1000 ? ', cioè ' + kg(g) + ' kg' : ''; }
+  function solDose(p) {
+    return spiegata([
+      sp('Trova la dose per una persona', 'La ricetta usa ' + peso(p.base) + ' ' + p.cosa + ' per ' + p.b + ' persone. Per sapere quanto tocca a una sola, si divide in ' + p.b + ' parti uguali.', it(p.base) + ' : ' + p.b + ' = ' + p.u + ' g a testa'),
+      sp('Moltiplica per tutte le persone', 'Ognuna delle ' + p.n + ' persone riceve la stessa dose, ' + peso(p.u) + '. Quindi si moltiplica per ' + p.n + '.', p.u + ' × ' + p.n + ' = ' + peso(p.tot))
+    ], 'per ' + p.n + ' persone servono ' + peso(p.tot) + ' ' + p.cosa + anche(p.tot) + '.', 'dividi ' + it(p.tot) + ' per ' + p.n + ' persone: torna ' + peso(p.u) + ' a testa, come nella ricetta.');
+  }
+  function solNetto(p) {
+    return spiegata([
+      sp('Trova l\'1%', 'L\'1% è una parte su cento: si divide il peso di partenza per 100.', it(p.l) + ' : 100 = ' + peso(p.l / 100)),
+      sp('Trova lo scarto', 'Lo scarto è ' + art(p.s) + '%, cioè ' + p.s + ' volte l\'1%. Questa è la parte che si butta.', (p.l / 100) + ' × ' + p.s + ' = ' + peso(p.via)),
+      sp('Togli lo scarto', 'Dal peso di partenza si toglie quello che si butta: resta la parte pulita.', it(p.l) + ' − ' + it(p.via) + ' = ' + peso(p.net))
+    ], 'restano puliti ' + peso(p.net) + ' ' + p.cosa + anche(p.net) + '.', 'pulito e scarto insieme fanno il peso di partenza: ' + it(p.net) + ' + ' + it(p.via) + ' = ' + it(p.l) + '.');
+  }
+  function solLordo(p) {
+    return spiegata([
+      sp('Trova la resa', 'Quello che compri è il 100%. Se ' + art(p.s) + '% si butta, il resto è la parte che usi.', '100 − ' + p.s + ' = ' + p.r + '%'),
+      sp('Trova l\'1%', 'I ' + peso(p.net) + ' puliti sono ' + art(p.r) + '% di quello che compri, non il 100%. Dividendo per ' + p.r + ' si trova l\'1%.', it(p.net) + ' : ' + p.r + ' = ' + peso(p.l / 100)),
+      sp('Arriva al 100%', 'Quello che compri è il 100%, cioè 100 volte l\'1%.', (p.l / 100) + ' × 100 = ' + peso(p.l))
+    ], 'devi comprare ' + peso(p.l) + ' ' + p.cosa + anche(p.l) + '.', '' + art(p.s) + '% di ' + it(p.l) + ' è ' + it(p.via) + '; ' + it(p.l) + ' − ' + it(p.via) + ' = ' + it(p.net) + ', proprio il pulito che ti serve.');
+  }
+  function solResa(p) {
+    return spiegata([
+      sp('Trova l\'1%', 'Il peso di partenza è il 100%. L\'1% si trova dividendo per 100.', it(p.l) + ' : 100 = ' + peso(p.l / 100)),
+      sp('Conta quante volte sta nel pulito', 'Ogni ' + peso(p.l / 100) + ' sono l\'1%. Contiamo quante volte ' + (p.l / 100) + ' sta in ' + it(p.net) + ': quel numero è la resa.', it(p.net) + ' : ' + (p.l / 100) + ' = ' + p.r)
+    ], 'la resa è ' + art(p.r) + '%: su 100 g che compri ne usi ' + p.r + '.', 'lo scarto è ' + it(p.l) + ' − ' + it(p.net) + ' = ' + peso(p.via) + ', cioè ' + art(p.s) + '%; ' + p.r + ' + ' + p.s + ' = 100.');
+  }
+  function solKg(g) {
+    return spiegata([
+      sp('Ricorda quanto vale un chilo', 'Un chilo è fatto di mille grammi.', '1 kg = 1.000 g'),
+      sp('Dividi per 1.000', 'Per passare dai grammi ai chili si divide per 1.000: la virgola va a sinistra di 3 posti.' + (g < 1000 ? ' I grammi sono meno di 1.000, quindi il risultato è più piccolo di 1.' : ''), it(g) + ' : 1.000 = ' + kg(g) + ' kg')
+    ], peso(g) + ' sono ' + kg(g) + ' kg.', kg(g) + ' × 1.000 = ' + it(g) + '.');
+  }
+  function solPezzi(k, n, b, nome, tanti) {
+    var giu = Math.floor(k * n / b), su = giu + 1, es = T.scriviDec(k * n / b);
+    return spiegata([
+      sp('Moltiplica per le persone', 'La ricetta vuole ' + k + ' ' + nome + ' ogni ' + b + ' persone. Si comincia moltiplicando ' + k + ' per ' + n + ' persone.', k + ' × ' + n + ' = ' + (k * n)),
+      sp('Dividi per ' + b, 'La quantità della ricetta basta per ' + b + ' persone, non per una sola: quindi si divide per ' + b + '.', (k * n) + ' : ' + b + ' = ' + es),
+      sp('Sali al numero intero', 'Non si può prendere una parte: con ' + giu + ' non bastano per tutti, quindi si sale a ' + su + '.', giu + ' &lt; ' + es + ' &lt; ' + su)
+    ], 'per ' + n + ' persone prendi ' + su + ' ' + tanti + '.', 'con ' + giu + ' ne manca un pezzo; con ' + su + ' bastano per tutti.');
+  }
+
   /* ════════ ALLENATI ════════ */
   function dom(t) { return '<p class="tt-q">' + t + '</p>'; }
   function daProblema(p, att, aiuti, dopo) {
-    return Q.num(att, { html: dom(pulite(p)), formato: 'Scrivi i grammi, solo il numero.', aiuti: aiuti, dopo: dopo, p: p, rivela: function () { return peso(att); }, guida: function () { TU.avvia(def(p), $('metodo')); } });
+    return Q.num(att, { html: dom(pulite(p)), formato: 'Scrivi i grammi, solo il numero.', aiuti: aiuti, dopo: dopo, p: p, rivela: function () { return peso(att); }, soluzione: function () { return p.t === 'dose' ? solDose(p) : p.t === 'netto' ? solNetto(p) : solLordo(p); }, guida: function () { TU.avvia(def(p), $('metodo')); } });
   }
   var Gen = {
     dose: function (l) { var p = pDose(l); return daProblema(p, p.tot, ['Prima trova la dose per una persona.', it(p.base) + ' : ' + p.b + ' = ' + p.u + ' g a testa.'], p.u + ' g a testa × ' + p.n + ' = ' + pesoKg(p.tot) + '.'); },
     netto: function (l) { var p = problema('netto', l); return daProblema(p, p.net, ['Trova l\'1%: dividi per 100.', 'Lo scarto è ' + peso(p.via) + '. Ora toglilo.'], it(p.l) + ' − ' + it(p.via) + ' = ' + pesoKg(p.net) + '.'); },
-    lordo: function (l) { var p = problema('lordo', l); return daProblema(p, p.l, ['Il peso pulito non è il 100%: è il ' + p.r + '%.', it(p.net) + ' : ' + p.r + ' × 100'], it(p.net) + ' : ' + p.r + ' × 100 = ' + pesoKg(p.l) + '.'); },
+    lordo: function (l) { var p = problema('lordo', l); return daProblema(p, p.l, ['Il peso pulito non è il 100%: è ' + art(p.r) + '%.', it(p.net) + ' : ' + p.r + ' × 100'], it(p.net) + ' : ' + p.r + ' × 100 = ' + pesoKg(p.l) + '.'); },
     resa: function (l) {
       var p = problema('netto', l);
-      return Q.num(p.r, { html: dom('Da ' + peso(p.l) + ' ' + p.cosa + ' ne restano ' + peso(p.net) + ' da usare. Qual è la resa in percentuale?'), formato: 'Scrivi solo il numero, senza %.', p: p, aiuti: ['Resa = netto : lordo × 100.', 'L\'1% di ' + it(p.l) + ' è ' + it(p.l / 100) + '. Quante volte sta in ' + it(p.net) + '?'], dopo: it(p.net) + ' : ' + it(p.l) + ' × 100 = ' + p.r + '%.', rivela: function () { return p.r + '%'; } });
+      return Q.num(p.r, { html: dom('Da ' + peso(p.l) + ' ' + p.cosa + ' ne restano ' + peso(p.net) + ' da usare. Qual è la resa in percentuale?'), formato: 'Scrivi solo il numero, senza %.', p: p, aiuti: ['Resa = netto : lordo × 100.', 'L\'1% di ' + it(p.l) + ' è ' + it(p.l / 100) + '. Quante volte sta in ' + it(p.net) + '?'], dopo: it(p.net) + ' : ' + it(p.l) + ' × 100 = ' + p.r + '%.', rivela: function () { return p.r + '%'; }, soluzione: function () { return solResa(p); } });
     },
     kg: function (l) {
       var g = l === 1 ? 500 * rnd(1, 9) : l === 2 ? 50 * pesca([3, 7, 11, 17, 25, 33, 47, 71, 93]) : pesca([45, 75, 1005, 2040, 3075, 12050]) + 5 * rnd(0, 5);
-      return Q.dec(kg(g), { html: dom('Quanti chili sono ' + peso(g) + '?'), formato: 'Usa la virgola, per esempio 2,5.', g: g, aiuti: ['1 kg = 1.000 g.', 'Dividi per 1.000: la virgola va a sinistra di 3 posti.'], dopo: peso(g) + ' = ' + kg(g) + ' kg.', rivela: function () { return kg(g) + ' kg'; } });
+      return Q.dec(kg(g), { html: dom('Quanti chili sono ' + peso(g) + '?'), formato: 'Usa la virgola, per esempio 2,5.', g: g, aiuti: ['1 kg = 1.000 g.', 'Dividi per 1.000: la virgola va a sinistra di 3 posti.'], dopo: peso(g) + ' = ' + kg(g) + ' kg.', rivela: function () { return kg(g) + ' kg'; }, soluzione: function () { return solKg(g); } });
     },
     pezzi: function (l) {
       var c = pesca(PEZZI), b = 4, k = pesca([1, 3, 5]), n;
       do { n = l === 1 ? rnd(5, 15) : l === 2 ? rnd(16, 35) : rnd(36, 60); } while (k * n % b === 0);
       var att = Math.ceil(k * n / b), es = T.scriviDec(k * n / b);
       var cosa = k === 1 ? { uova: '1 uovo', limoni: '1 limone', cipolle: '1 cipolla' }[c[0]] : k + ' ' + c[0];
-      return Q.num(att, { html: dom('Per ' + b + ' persone la ricetta vuole ' + cosa + '. ' + (c[1] === 'f' ? 'Quante ' + c[0] + ' intere' : 'Quanti ' + c[0] + ' interi') + ' prendi per ' + n + ' persone, perché bastino?'), formato: 'Scrivi un numero intero.', d: { k: k, n: n, b: b }, aiuti: ['Calcola ' + k + ' × ' + n + ' : ' + b + '.', 'Viene ' + es + '. Con ' + Math.floor(k * n / b) + ' non bastano.'], dopo: k + ' × ' + n + ' : ' + b + ' = ' + es + ': si sale a ' + att + '.' });
+      return Q.num(att, { html: dom('Per ' + b + ' persone la ricetta vuole ' + cosa + '. ' + (c[1] === 'f' ? 'Quante ' + c[0] + ' intere' : 'Quanti ' + c[0] + ' interi') + ' prendi per ' + n + ' persone, perché bastino?'), formato: 'Scrivi un numero intero.', soluzione: function () { return solPezzi(k, n, b, k === 1 ? cosa.slice(2) : c[0], c[0]); }, aiuti: ['Calcola ' + k + ' × ' + n + ' : ' + b + '.', 'Viene ' + es + '. Con ' + Math.floor(k * n / b) + ' non bastano.'], dopo: k + ' × ' + n + ' : ' + b + ' = ' + es + ': si sale a ' + att + '.' });
     }
   };
   var TIPI = ['dose', 'kg', 'pezzi', 'netto', 'lordo', 'resa'];
   function genera(t, l) { if (t === 'tutto') t = pesca(TIPI); return Gen[t](l); }
-  T.allenati({ area: 'ex-area', conta: 'ex-conta', cambia: ['ex-tipo', 'ex-liv'], genera: function () { return genera($('ex-tipo').value, +$('ex-liv').value); }, guida: function (q) { q.guida(); } });
-  T.scheda({ titolo: 'La ricetta da 4 a 35 persone', genera: genera });
+  T.allenati({ area: 'ex-area', conta: 'ex-conta', cambia: ['ex-tipo', 'ex-liv'], genera: function () { return genera($('ex-tipo').value, +$('ex-liv').value); }, guida: function (q) { q.guida(); }, spiega: true });
+  T.scheda({ titolo: 'La ricetta da 4 a 35 persone', genera: genera, spiega: true });
 
   /* ════════ MISSIONE ════════ */
-  function m(q, intro, hint, dopo) { q.intro = intro; q.hint = hint; q.dopo = dopo; return q; }
+  function m(q, intro, hint, dopo, s) { q.intro = intro; q.hint = hint; q.dopo = dopo; q.soluzione = s; return q; }
   var MI = [
-    m(Q.num(2800, { formato: 'In grammi, solo il numero.' }), 'La ricetta per <strong>4 persone</strong> usa <strong>320 g di pasta</strong>. Quanti grammi per <strong>35 persone</strong>?', 'Prima la dose per una persona: 320 : 4.', '320 : 4 = 80 g; 80 × 35 = 2.800 g.'),
-    m(Q.dec('2,8', { formato: 'In chili, con la virgola.' }), 'Sul foglio della spesa si scrive in chili. Quanti <strong>kg</strong> sono <strong>2.800 g</strong>?', 'Dividi per 1.000.', '2.800 g = 2,8 kg.'),
-    m(Q.num(27, { formato: 'Scrivi un numero intero.' }), 'Per il dolce servono <strong>3 uova ogni 4 persone</strong>. Quante uova intere prendi per <strong>35 persone</strong>, perché bastino?', 'Calcola 3 × 35 : 4. Se non viene un numero intero, pensa: con quello più piccolo bastano?', '3 × 35 : 4 = 26,25: con 26 non bastano, ne servono 27.'),
-    m(Q.num(4250, { formato: 'In grammi, solo il numero.' }), 'In dispensa ci sono <strong>5.000 g di patate</strong>. Lo scarto è il <strong>15%</strong>. Quanti grammi restano puliti?', 'L\'1% di 5.000 è 50. Trova il 15% e toglilo.', '50 × 15 = 750 g di scarto; 5.000 − 750 = 4.250 g.'),
-    m(Q.num(3000, { formato: 'In grammi, solo il numero.' }), 'Servono <strong>2.400 g di zucchine pulite</strong> e lo scarto è il <strong>20%</strong>. Quanti grammi compri?', 'I 2.400 g sono l\'80% di quello che compri.', '2.400 : 80 × 100 = 3.000 g. Prova: il 20% di 3.000 è 600, e 3.000 − 600 = 2.400.')
+    m(Q.num(2800, { formato: 'In grammi, solo il numero.' }), 'La ricetta per <strong>4 persone</strong> usa <strong>320 g di pasta</strong>. Quanti grammi per <strong>35 persone</strong>?', 'Prima la dose per una persona: 320 : 4.', '320 : 4 = 80 g; 80 × 35 = 2.800 g.', function () { return solDose({ cosa: 'di pasta', u: 80, b: 4, n: 35, base: 320, tot: 2800 }); }),
+    m(Q.dec('2,8', { formato: 'In chili, con la virgola.' }), 'Sul foglio della spesa si scrive in chili. Quanti <strong>kg</strong> sono <strong>2.800 g</strong>?', 'Dividi per 1.000.', '2.800 g = 2,8 kg.', function () { return solKg(2800); }),
+    m(Q.num(27, { formato: 'Scrivi un numero intero.' }), 'Per il dolce servono <strong>3 uova ogni 4 persone</strong>. Quante uova intere prendi per <strong>35 persone</strong>, perché bastino?', 'Calcola 3 × 35 : 4. Se non viene un numero intero, pensa: con quello più piccolo bastano?', '3 × 35 : 4 = 26,25: con 26 non bastano, ne servono 27.', function () { return solPezzi(3, 35, 4, 'uova', 'uova'); }),
+    m(Q.num(4250, { formato: 'In grammi, solo il numero.' }), 'In dispensa ci sono <strong>5.000 g di patate</strong>. Lo scarto è il <strong>15%</strong>. Quanti grammi restano puliti?', 'L\'1% di 5.000 è 50. Trova il 15% e toglilo.', '50 × 15 = 750 g di scarto; 5.000 − 750 = 4.250 g.', function () { return solNetto(chiudiScarto({ cosa: 'di patate', s: 15, l: 5000 })); }),
+    m(Q.num(3000, { formato: 'In grammi, solo il numero.' }), 'Servono <strong>2.400 g di zucchine pulite</strong> e lo scarto è il <strong>20%</strong>. Quanti grammi compri?', 'I 2.400 g sono l\'80% di quello che compri.', '2.400 : 80 × 100 = 3.000 g. Prova: il 20% di 3.000 è 600, e 3.000 − 600 = 2.400.', function () { return solLordo(chiudiScarto({ cosa: 'di zucchine', s: 20, l: 3000 })); })
   ];
-  T.missione({ area: 'mi-area', id: ID, titolo: 'La ricetta da 4 a 35 persone', icona: '👩‍🍳', items: MI, url: URL, rip: [
+  T.missione({ area: 'mi-area', id: ID, titolo: 'La ricetta da 4 a 35 persone', icona: '👩‍🍳', items: MI, url: URL, spiega: true, rip: [
     { d: 'Per 4 persone servono 200 g di riso. Quanti per 10?', r: '500 g', s: '200 : 4 = 50 g a testa; 50 × 10 = 500 g.' },
     { d: 'Quanti chili sono 750 g?', r: '0,75 kg', s: 'Si divide per 1.000.' },
     { d: 'Compri 1.000 g di carote e lo scarto è il 20%. Quanto resta pulito?', r: '800 g', s: 'Il 20% di 1.000 è 200; 1.000 − 200 = 800.' }

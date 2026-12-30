@@ -107,9 +107,11 @@ window.TB = (function () {
       if (!S.ok) {
         if (q.aiuti && q.aiuti.length) h += '<button type="button" class="fz-btn sec" id="al-aiuto-b">Suggerimento</button>';
         if (q.guida) h += '<button type="button" class="fz-btn sec" id="al-guida">Guidami passo passo</button>';
-        h += '<button type="button" class="fz-btn sec" id="al-sol">Mostra il risultato</button>';
+        if (!cfg.spiega) h += '<button type="button" class="fz-btn sec" id="al-sol">Mostra il risultato</button>';
       }
-      h += '<button type="button" class="fz-btn' + (S.ok ? '' : ' sec') + '" id="al-nuovo">Un altro esercizio</button></div>';
+      /* cfg.spiega: soluzione spiegata un passo alla volta, dopo il primo errore o a esercizio fatto */
+      if (cfg.spiega && q.soluzione && (S.ok || S.tent)) h += '<button type="button" class="fz-btn sec" id="al-spiega">Spiegami la soluzione</button>';
+      h += '<button type="button" class="fz-btn' + (S.ok ? '' : ' sec') + '" id="al-nuovo">Un altro esercizio</button></div>' + (cfg.spiega ? '<div id="al-spiegazione" hidden></div>' : '');
       A.innerHTML = h;
     }
     function nuovo(focus) {
@@ -135,6 +137,7 @@ window.TB = (function () {
       if (b.id === 'al-nuovo') { nuovo(true); return; }
       if (b.id === 'al-aiuto-b') { var q = S.q, k = Math.min(S.k, q.aiuti.length - 1); $('al-aiuto').innerHTML = 'Suggerimento ' + (k + 1) + ': ' + q.aiuti[k]; S.k++; if (S.k >= q.aiuti.length) { b.disabled = true; b.textContent = 'Hai visto tutti i suggerimenti'; } else b.textContent = 'Un altro suggerimento'; return; }
       if (b.id === 'al-sol') { var qq = S.q; var keep = qq.tipo === 'scelta' ? null : leggi(A, qq); disegna('La risposta è ' + qq.rivela() + '.' + (qq.guida ? ' Vuoi vedere come si arriva? Premi «Guidami passo passo».' : ''), 'mezzo'); return; }
+      if (b.id === 'al-spiega') { b.hidden = true; SOLUZIONE.mostra($('al-spiegazione'), S.q.soluzione()); return; }
       if (b.id === 'al-guida') { cfg.guida(S.q); return; }
     });
     (cfg.cambia || []).forEach(function (id) { var e = $(id); if (e) e.addEventListener('change', function () { nuovo(false); }); });
@@ -156,9 +159,10 @@ window.TB = (function () {
       }
       var q = I[S.i], h = '<div class="tt-prog"><span>Problema ' + (S.i + 1) + ' di ' + n + '</span><div class="tt-bar" role="img" aria-label="Fatti ' + S.i + ' problemi su ' + n + '"><i style="width:' + Math.round(100 * S.i / n) + '%"></i></div></div>';
       h += '<p class="mm-pr">' + (q.intro || '') + '</p>' + (q.html ? '<div class="tt-ctx">' + q.html + '</div>' : '');
-      if (!S.fatto) h += '<form class="mm-tf tb-f" novalidate>' + campo(q, 'mi') + '</form><div class="fz-azioni"><button type="button" class="fz-btn sec" id="mi-aiuto">Suggerimento</button></div>';
+      if (!S.fatto) h += '<form class="mm-tf tb-f" novalidate>' + campo(q, 'mi') + '</form><div class="fz-azioni"><button type="button" class="fz-btn sec" id="mi-aiuto">Suggerimento</button>' + (cfg.spiega && q.soluzione ? '<button type="button" class="fz-btn sec" id="mi-spiega" hidden>Spiegami la soluzione</button>' : '') + '</div>';
       h += '<p class="fz-fb ' + (cls || '') + '" id="mi-fb" role="status" aria-live="polite">' + (msg || '') + '</p>';
-      if (S.fatto) h += '<div class="fz-azioni"><button type="button" class="fz-btn" id="mi-avanti">' + (S.i + 1 >= n ? 'Concludi' : 'Avanti') + '</button></div>';
+      if (S.fatto) h += '<div class="fz-azioni"><button type="button" class="fz-btn" id="mi-avanti">' + (S.i + 1 >= n ? 'Concludi' : 'Avanti') + '</button>' + (cfg.spiega && q.soluzione ? '<button type="button" class="fz-btn sec" id="mi-spiega">Spiegami la soluzione</button>' : '') + '</div>';
+      if (cfg.spiega) h += '<div id="mi-spiegazione" hidden></div>';
       A.innerHTML = h;
       if (S.fatto) A.querySelector('#mi-avanti').focus();
     }
@@ -166,6 +170,7 @@ window.TB = (function () {
       var q = I[S.i], r = q.verifica(raw), f = $('mi-fb');
       if (r.ok) { S.fatto = true; disegna('Esatto! ' + (q.dopo || ''), 'si'); return; }
       S.err += r.quasi ? 0 : 1; f.className = 'fz-fb ' + (r.quasi ? 'mezzo' : 'no'); f.textContent = r.msg || 'Non ancora: rileggi il problema con calma.';
+      var sp = $('mi-spiega'); if (sp && $('mi-spiegazione').hidden) sp.hidden = false;
     }
     A.addEventListener('submit', function (ev) { ev.preventDefault(); if (!S.fatto) controlla(leggi(A, I[S.i])); });
     A.addEventListener('click', function (ev) {
@@ -173,6 +178,7 @@ window.TB = (function () {
       if (b.dataset.v !== undefined && !S.fatto) { controlla(b.dataset.v); return; }
       if (b.id === 'mi-ricomincia') { S = { i: 0, fatto: false, err: 0 }; disegna(); return; }
       if (b.id === 'mi-avanti') { S.i++; S.fatto = false; disegna(); var x = primoCampo(A) || A.querySelector('button'); if (x) x.focus(); return; }
+      if (b.id === 'mi-spiega') { b.hidden = true; SOLUZIONE.mostra($('mi-spiegazione'), I[S.i].soluzione()); return; }
       if (b.id === 'mi-aiuto') { var f = $('mi-fb'); f.className = 'fz-fb mezzo'; f.textContent = I[S.i].hint || 'Rileggi il problema e scrivi che cosa ti serve.'; }
     });
     disegna();
@@ -285,7 +291,7 @@ window.TB = (function () {
       file.forEach(function (f) {
         var L = esercizi(n); pochi = Math.min(pochi, L.length); var tit = esc(cfg.titolo) + (f ? ' · Fila ' + f : '');
         h += '<div class="fz-pag' + (h ? ' fz-sol-pag' : '') + '"><h2 class="fz-foglio-t">' + tit + '</h2><p class="fz-foglio-i">Nome ______________________ Classe ________ Data ____________</p><p class="fz-foglio-c">Svolgi gli esercizi scrivendo i passaggi.</p><ol class="fz-es">' + L.map(voce).join('') + '</ol></div>';
-        sol += '<h3 class="fz-sottit">' + tit + '</h3><ol class="fz-es fz-es-sol">' + L.map(function (q) { var r = ''; try { r = q.rivela(); } catch (e) { r = '—'; } return '<li>' + r + '</li>'; }).join('') + '</ol>';
+        sol += '<h3 class="fz-sottit">' + tit + '</h3><ol class="fz-es fz-es-sol">' + L.map(function (q) { var r = ''; try { r = cfg.spiega && q.soluzione ? q.soluzione() : q.rivela(); } catch (e) { r = '—'; } return '<li>' + r + '</li>'; }).join('') + '</ol>';
       });
       if ($('sc-sol').checked) h += '<div class="fz-pag fz-sol-pag no-voce"><h2 class="fz-foglio-t">Soluzioni</h2>' + sol + '</div>';
       O.className = 'fz-foglio' + ($('sc-dsa').checked ? ' vf-grande sc-grande' : '');

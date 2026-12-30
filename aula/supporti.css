@@ -85,7 +85,7 @@ html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .mt-tappe{grid-template-columns:minmax(
 /* formulario: schede larghe quanto lo schermo, le espressioni lunghe scorrono */
 html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .fo-griglia{grid-template-columns:minmax(0,1fr)}
 @media (min-width:860px){html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .fo-griglia:not(.fo-una){grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media screen{html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .fo-card :where(p,li){overflow-x:auto;overflow-y:hidden}}
+@media screen{html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .fo-card p{overflow-x:auto;overflow-y:hidden}}
 html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .fo-card{overflow-x:auto}
 @media (max-width:560px){html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .fo-card .vo-btn{float:none;display:flex;width:max-content;margin:0 0 .5rem auto}}
 /* frazioni: il modulo con le due frazioni e l'operazione */

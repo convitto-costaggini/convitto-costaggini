@@ -11,6 +11,34 @@
   function norma(t) { return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   var testi = carte.map(function (c) { return norma(c.textContent); });
 
+  /* sul telefono una catena di uguaglianze non ci sta su una riga: va a capo prima di tutto davanti
+     all'uguale e, solo se un pezzo è ancora troppo lungo, davanti a un + o a un −. Se lo spazio c'è
+     non cambia nulla. Le parole lette dalla voce restano le stesse. */
+  Array.prototype.forEach.call(document.querySelectorAll('.fo-card math'), function (m) {
+    var k = Array.prototype.slice.call(m.children), prof = 0, evid = m.getAttribute('display') === 'block';
+    function segno(x) { return x && x.localName === 'mo' ? x.textContent.trim() : ''; }
+    if (!k.some(function (x, i) { return i && segno(x) === '='; })) return;
+    var tutto = document.createElement('span'), pezzo = null, mat = null;
+    tutto.className = evid ? 'fo-f fo-f-ev' : 'fo-f';
+    k.forEach(function (x, i) {
+      var s = segno(x), uguale = i && s === '=';
+      if (/^[(\[{]$/.test(s)) prof++; else if (/^[)\]}]$/.test(s)) prof--;
+      if (!pezzo || uguale) {
+        if (pezzo) tutto.appendChild(document.createElement('wbr'));
+        pezzo = document.createElement('span'); pezzo.className = 'fo-pz'; tutto.appendChild(pezzo); mat = null;
+      }
+      var prima = segno(k[i - 1]), somma = !prof && mat && /^[+−-]$/.test(s) && (!prima || /^[)\]}]$/.test(prima));
+      if (!mat || somma) {
+        if (mat) pezzo.appendChild(document.createElement('wbr'));
+        mat = m.cloneNode(false); mat.removeAttribute('display'); if (evid) mat.setAttribute('displaystyle', 'true');
+        pezzo.appendChild(mat);
+        if (uguale || somma) x.setAttribute('form', 'infix');
+      }
+      mat.appendChild(x);
+    });
+    m.replaceWith(tutto);
+  });
+
   /* le spunte */
   Array.prototype.forEach.call(document.querySelectorAll('[data-mio]'), function (x) {
     x.checked = !!mio[x.dataset.mio];

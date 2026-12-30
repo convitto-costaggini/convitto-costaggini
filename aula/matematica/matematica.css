@@ -503,13 +503,16 @@ html:not(.cr-chiuso) .cr-porta{display:none}
 .fo-tappa{margin:0 0 2rem}
 .fo-tappa h3{font-family:var(--fd,serif);font-weight:400;font-size:1.5rem;color:var(--bosco,#2C3E2D);margin:0 0 .8rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem .9rem}
 .fo-vai{font:700 .85rem var(--fu,sans-serif);color:var(--bosco,#2C3E2D);display:inline-flex;align-items:center;min-height:32px}
-.fo-griglia{display:grid;grid-template-columns:1fr;gap:.9rem}
-@media (min-width:860px){.fo-griglia{grid-template-columns:1fr 1fr}.fo-griglia.fo-una{grid-template-columns:1fr}}
+.fo-griglia{display:grid;grid-template-columns:minmax(0,1fr);gap:.9rem}
+@media (min-width:860px){.fo-griglia{grid-template-columns:repeat(2,minmax(0,1fr))}.fo-griglia.fo-una{grid-template-columns:minmax(0,1fr)}}
 .fo-card{background:#fff;border:1.5px solid var(--av3,#e4dccb);border-radius:16px;padding:1rem 1.1rem;box-shadow:0 2px 10px rgba(44,62,45,.05);font-size:1rem;line-height:1.6;color:#1A1A18}
 .fo-card h4{font:800 1.05rem var(--fu,sans-serif);color:var(--bosco,#2C3E2D);margin:0 0 .5rem}
 .fo-card p{margin:0 0 .55rem}
 .fo-card math{font-size:1.2em}
 .fo-card math[display="block"]{font-size:1.45em;margin:.5rem 0 .7rem}
+.fo-card .fo-f-ev math{font-size:1.45em}
+.fo-f-ev{display:block;text-align:center;margin:.5rem 0 .7rem}
+.fo-pz{display:inline-block;max-width:100%}
 .fo-lista{margin:0 0 .6rem;padding-left:1.3rem}
 .fo-lista li{margin:.2rem 0}
 .fo-es{background:#f7f3ea;border-radius:10px;padding:.55rem .75rem}
@@ -524,6 +527,13 @@ html:not(.cr-chiuso) .cr-porta{display:none}
 .fo-tp td{padding:0;border:1px solid #d9d9d2}
 .fo-tp button{display:block;width:2.6rem;height:2.4rem;border:0;background:#fff;color:#1A1A18;font:700 .95rem var(--fu,sans-serif);cursor:pointer}
 .fo-tp button:focus-visible{outline:3px solid #B8922A;outline-offset:-3px}
+/* le intestazioni restano ferme se la tavola scorre; sul telefono la tavola intera sta nello schermo */
+.fo-tp tr>th:first-child{position:sticky;left:0;z-index:1}
+@media screen and (max-width:560px){.fo-card{padding:16px 14px}
+html:not(.sup-z1):not(.sup-z2):not(.sup-z3) main:not(.fz-grande) .fo-tp-box{margin:0 -10px}
+html:not(.sup-z1):not(.sup-z2):not(.sup-z3) main:not(.fz-grande) .fo-tp{width:100%;table-layout:fixed}
+html:not(.sup-z1):not(.sup-z2):not(.sup-z3) main:not(.fz-grande) .fo-tp :is(th,button){min-width:0;width:100%;padding:0;font-size:13px;letter-spacing:0}
+html:not(.sup-z1):not(.sup-z2):not(.sup-z3) main:not(.fz-grande) .fo-tp th{width:auto}}
 .fo-tp td.croce button{background:#fff1b8}
 .fo-tp td.on button{background:var(--bosco,#2C3E2D);color:#fff}
 .fo-tp-out{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin:.6rem 0}
@@ -533,6 +543,7 @@ html:not(.cr-chiuso) .cr-porta{display:none}
 .fo-qc caption{text-align:left;font-weight:800;color:var(--bosco,#2C3E2D);margin-bottom:.3rem}
 .fo-qc th,.fo-qc td{border:1px solid #d9d9d2;padding:.25rem .7rem;text-align:right}
 .fo-qc thead th{background:#eef2ee;color:var(--bosco,#2C3E2D)}
+@media screen and (max-width:560px){.fo-qc-box{overflow-x:auto}.fo-qc+.fo-qc{font-size:min(1em,4.1vw)}.fo-qc th,.fo-qc td{padding:.25rem .4rem;letter-spacing:0;word-spacing:0}}
 .fz-grande .fo-card{font-size:1.3rem}
 .fz-grande .fo-card math{font-size:1.5em}
 .solo-stampa{display:none}

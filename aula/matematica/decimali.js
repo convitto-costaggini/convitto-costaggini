@@ -292,7 +292,7 @@
         ? sp('Guarda il denominatore', 'Per scrivere un decimale serve un denominatore 10, 100 o 1000. Qui è già ' + P + '.', num + '/' + d)
         : sp('Porta il denominatore a ' + P, 'Per scrivere un decimale serve un denominatore 10, 100 o 1000. Da ' + d + ' si arriva a ' + P + ' moltiplicando per ' + f + '.', d + ' × ' + f + ' = ' + P)
     ].concat(f === 1 ? [] : [sp('Moltiplica anche il numeratore', 'Sopra e sotto si moltiplica per lo stesso numero: così la frazione vale sempre uguale.', num + ' × ' + f + ' = ' + ris.n)]).concat([
-      sp('Scrivi con la virgola', 'Il denominatore ' + P + ' ha ' + (k === 1 ? '1 zero' : k + ' zeri') + ': servono ' + cif(k) + ' dopo la virgola.', ris.n + '/' + P + ' = ' + F(ris) + (z.s < k ? ', cioè ' + F(z) : ''))
+      sp('Scrivi con la virgola', 'Il denominatore ' + P + ' ha ' + (k === 1 ? '1 zero' : k + ' zeri') + ': ' + (k === 1 ? 'serve ' : 'servono ') + cif(k) + ' dopo la virgola.', ris.n + '/' + P + ' = ' + F(ris) + (z.s < k ? ', cioè ' + F(z) : ''))
     ]), num + '/' + d + ' = ' + F(z) + '.', 'con la calcolatrice, ' + num + ' : ' + d + ' = ' + F(z) + '.');
   }
   function solDecfr(x) {

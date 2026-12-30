@@ -66,6 +66,38 @@ html.sup-sp.sup-z3 body>*:not(#sup-pann):not(#sup-btn):not(#sup-toast):not(#sup-
 html.sup-sp.sup-z3 main :where(p,li){margin-bottom:1em}
 html.sup-sp.sup-z3 math{letter-spacing:0;word-spacing:0}
 
+/* ───── niente testo tagliato a destra: con il testo grande o più spaziato le colonne non
+   possono superare lo schermo, e quello che non ci sta va a capo o scorre dentro il suo riquadro.
+   Vale solo con questi supporti accesi: l'aspetto normale delle pagine non cambia. ───── */
+/* home di Matematica: titolo e lavagna */
+html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .mh-griglia{grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .mh-griglia{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+@media (max-width:480px){html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .mh-testo h1{font-size:min(2.4rem,12vw)}}
+html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .mh-gessi{grid-template-columns:repeat(2,minmax(0,1fr))}
+html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .mh-gessi li{white-space:normal}
+@media (max-width:480px){html:is(.sup-z2,.sup-z3) .mh-gessi{grid-template-columns:minmax(0,1fr)}}
+/* le tappe: numero, icona e testo; il testo si stringe */
+html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .mt-int{min-width:0}
+html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .mt-tappe{grid-template-columns:minmax(0,1fr)}
+@media (min-width:700px){html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .mt-tappe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){html:is(.sup-z2,.sup-z3) .mt-int{flex-wrap:wrap;align-items:center}html:is(.sup-z2,.sup-z3) .mt-int>div{flex:1 1 100%}}
+@media (min-width:700px){html:is(.sup-z2,.sup-z3) .mt-come{grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))}}
+/* formulario: schede larghe quanto lo schermo, le espressioni lunghe scorrono */
+html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .fo-griglia{grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .fo-griglia:not(.fo-una){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media screen{html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .fo-card :where(p,li){overflow-x:auto;overflow-y:hidden}}
+html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .fo-card{overflow-x:auto}
+@media (max-width:560px){html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .fo-card .vo-btn{float:none;display:flex;width:max-content;margin:0 0 .5rem auto}}
+/* frazioni: il modulo con le due frazioni e l'operazione */
+@media (max-width:819px){html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .fz-grid{grid-template-columns:minmax(0,1fr)}}
+html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .fz-ops{min-width:0}
+@media (max-width:480px){html:is(.sup-z2,.sup-z3) .fz-ops{grid-template-columns:minmax(0,1fr)}}
+html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .fz-risp-r input{min-width:0;flex-basis:min(12rem,100%)}
+/* riquadri con icona, testo e invito sulla stessa riga: l'invito va sotto */
+@media (max-width:560px){html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .sx-demo,html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) main a.lg-card[style*="display:flex"]{flex-wrap:wrap}}
+/* Lingue: titolo e barra delle sezioni */
+@media (max-width:480px){html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .lg-hero h1{font-size:min(2rem,7.6vw)}html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .lg-nav .lg-nav-in{flex-wrap:wrap;justify-content:center}html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .hm-amb a,html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) #hm-amb a{min-width:0}html:is(.sup-z2,.sup-z3) #hm-amb{grid-template-columns:minmax(0,1fr)}html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .dl-b{min-width:0}html:is(.sup-z2,.sup-z3) .dl-t{flex-wrap:wrap}html:is(.sup-z2,.sup-z3) .dl-t>span:first-child{flex:1 1 100%}}
+
 /* ───── colori: una velina trasparente che tinge la pagina (il bianco accecante sparisce) ───── */
 #sup-tinta{position:fixed;inset:0;z-index:2147483000;pointer-events:none;mix-blend-mode:multiply;background:transparent}
 html.sup-cr #sup-tinta{background:#ffefc2}

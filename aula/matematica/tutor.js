@@ -86,7 +86,7 @@ window.TUTOR = (function () {
         if (TT.aiuto >= p.aiuti.length) { b.textContent = 'Hai visto tutti i suggerimenti'; b.disabled = true; } else b.textContent = 'Un altro suggerimento';
         return;
       }
-      if (b.id === 'tt-mostra' && p) { chiudi(p, true, 'La risposta è ' + p.rivela() + '. ' + (p.spiega || ''), 'mezzo'); return; }
+      if (b.id === 'tt-mostra' && p) { chiudi(p, true, (TT.i + 1 < TT.t.passi.length ? 'La risposta di questo passo è ' : 'La risposta è ') + p.rivela() + '. ' + (p.spiega || ''), 'mezzo'); return; }
       if (b.id === 'tt-avanti') { TT.i++; TT.ok = false; TT.tent = 0; TT.aiuto = 0; TT.usato = false; TT.sel = []; disegna(false); return; }
       if (b.id === 'tt-altro' && opz.altro) { opz.altro(); return; }
       if (b.id === 'tt-rifai') { avvia(TT.def, false); return; }

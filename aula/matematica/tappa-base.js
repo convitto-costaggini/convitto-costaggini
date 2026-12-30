@@ -21,7 +21,7 @@ window.TB = (function () {
   function F(n, d) { return M(d === 1 ? '<mn>' + n + '</mn>' : mfr(n, d)); }
 
   /* ── lettura delle risposte ── */
-  function intero(s) { s = String(s == null ? '' : s).replace(/[\s.']/g, ''); return /^-?\d+$/.test(s) ? parseInt(s, 10) : null; }
+  function intero(s) { s = String(s == null ? '' : s).replace(/(\d)\s*(cifr[ae]|post[oi]|zer[oi])\s*$/i, '$1').replace(/[\s.']/g, '').replace(/[−–]/g, '-'); return /^-?\d+$/.test(s) ? parseInt(s, 10) : null; }
   function leggiFr(n, d) {
     var a = intero(n), b = String(d).trim() === '' ? 1 : intero(d);
     return a === null || b === null || b === 0 ? null : { n: a, d: b };
@@ -40,20 +40,33 @@ window.TB = (function () {
     return t.replace('.', ',');
   }
 
+  /* «3,5 kg» va bene come «3,5», se l'unità è quella giusta; con un'altra unità lo si dice */
+  var UNITA = { grammi: 'g', grammo: 'g', gr: 'g', chili: 'kg', chilo: 'kg', litri: 'l', litro: 'l', euro: '€' };
+  function unita(s) { var m = /\d\s*([a-zà-ù€%]+)\.?\s*$/i.exec(String(s == null ? '' : s).replace(/<[^>]*>/g, '')); if (!m) return ''; m = m[1].toLowerCase(); return UNITA[m] || m; }
+  function pulita(v, q) { /* → { v } oppure { msg } */
+    var u = unita(v); if (!u) return { v: v };
+    var att = q && q.rivela ? unita(q.rivela()) : '';
+    if (att && att !== u) return { msg: 'Controlla l\'unità di misura: qui la risposta è in ' + att + '.' };
+    if (!att && /^(g|kg|l|ml|cl|dl|cm|m|€|%)$/.test(u)) return { msg: 'Scrivi solo il numero, senza unità di misura.' };
+    return { v: String(v).replace(/\s*[a-zà-ù€%]+\.?\s*$/i, '') };
+  }
+
   /* ── costruttori di domande ── */
   var Q = {
     num: function (att, o) {
       o = o || {};
       return Object.assign({ tipo: 'num', att: att, verifica: function (v) {
-        var x = intero(v);
+        var p = pulita(v, this), x = intero(p.v);
+        if (p.msg) return { ok: false, msg: p.msg };
         if (x === null) return { ok: false, msg: 'Scrivi un numero intero.' };
         return { ok: x === att };
-      }, rivela: function () { return String(att); } }, o);
+      }, rivela: function () { return String(att).replace('-', '−'); } }, o);
     },
     dec: function (att, o) { /* att: stringa decimale, es. '3,25' */
       o = o || {}; var A = leggiDec(att);
       return Object.assign({ tipo: 'dec', att: att, verifica: function (v) {
-        var x = leggiDec(v);
+        var p = pulita(v, this), x = leggiDec(p.v);
+        if (p.msg) return { ok: false, msg: p.msg };
         if (!x) return { ok: false, msg: 'Scrivi un numero decimale, con la virgola (per esempio 3,25).' };
         return { ok: ugualiDec(x, A) };
       }, rivela: function () { return esc(att); } }, o);
@@ -78,7 +91,7 @@ window.TB = (function () {
     var b = '<button type="submit" class="fz-btn">' + (q.bottone || 'Controlla') + '</button>';
     if (q.tipo === 'scelta') return '<div class="tt-sc" role="group" aria-label="Scegli la risposta">' + q.opzioni.map(function (o) { return '<button type="button" class="fz-btn sec" data-v="' + esc(o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
     if (q.tipo === 'frac') return '<div class="tt-fi"><label for="' + p + '-n">Numeratore</label><input id="' + p + '-n" data-r="n" type="text" inputmode="numeric" autocomplete="off"/><span class="fz-barra" aria-hidden="true"></span><label for="' + p + '-d">Denominatore</label><input id="' + p + '-d" data-r="d" type="text" inputmode="numeric" autocomplete="off"/></div>' + b;
-    var im = q.tipo === 'dec' ? 'decimal' : q.tipo === 'testo' ? 'text' : 'numeric';
+    var im = q.segno ? 'text' : q.tipo === 'dec' ? 'decimal' : q.tipo === 'testo' ? 'text' : 'numeric';
     return '<div class="tt-num tb-num"><label for="' + p + '-r">' + (q.etichetta || 'La tua risposta') + '</label><input id="' + p + '-r" data-r="r" type="text" inputmode="' + im + '" autocomplete="off" autocapitalize="off" spellcheck="false"' + (q.formato ? ' aria-describedby="' + p + '-fmt"' : '') + '/>' + (q.formato ? '<span class="tb-fmt" id="' + p + '-fmt">' + esc(q.formato) + '</span>' : '') + '</div>' + b;
   }
   function leggi(area, q) {
@@ -86,6 +99,21 @@ window.TB = (function () {
     var i = area.querySelector('[data-r=r]'); return i ? i.value : '';
   }
   function primoCampo(area) { return area.querySelector('input') || area.querySelector('[data-v]'); }
+
+  /* ── soluzioni commentate, uguali in tutte le tappe ──
+     sp(titolo, perché, conto): un passo; il conto sta da solo, su una riga a parte.
+     spiegata(passi, risposta, prova, etichetta): tutta la soluzione, con la prova in fondo. */
+  function sp(titolo, perche, conto) { return [titolo, '<p class="mm-p">' + perche + '</p>' + (conto ? '<p class="ri-conto">' + conto + '</p>' : '')]; }
+  function spiegata(lista, risposta, prova, et) { return SOLUZIONE.passi('', lista, risposta, prova ? '<strong>' + (et || 'Prova:') + '</strong> ' + prova : ''); }
+  /* quanti(1, 'cifra', 'cifre') → «1 cifra» */
+  function quanti(n, uno, tanti) { return n + ' ' + (n === 1 ? uno : tanti); }
+  /* con(q, passi, risposta, prova): aggiunge la soluzione a una domanda scritta a mano (missioni) */
+  function con(q, lista, risposta, prova, et) { q.soluzione = function () { return spiegata(lista.map(function (p) { return sp(p[0], p[1], p[2]); }), risposta, prova, et); }; return q; }
+  /* il menu del metodo guidato deve dire lo stesso argomento e livello dell'esercizio che si sta guidando */
+  function menuGuida(tipo, liv) {
+    function metti(id, v) { var e = $(id); if (e && v != null && Array.prototype.some.call(e.options, function (o) { return o.value === String(v); })) e.value = String(v); }
+    metti('tu-tipo', tipo); metti('tu-liv', liv != null ? liv : ($('ex-liv') || {}).value);
+  }
 
   function lim(btnId, mainId) {
     var b = $(btnId); if (!b) return;
@@ -206,7 +234,7 @@ window.TB = (function () {
       h += '<div class="ef-ordine' + (q.speciale ? ' sp' : '') + '"><p class="tt-et">' + (q.speciale ? 'Ordine speciale dello chef' : 'Comanda ' + (SV.i + 1)) + '</p>' + (q.intro ? '<p class="tt-q">' + q.intro + '</p>' : '') + (q.html ? '<div class="tt-ctx">' + q.html + '</div>' : '');
       if (!SV.fatto) h += '<form class="mm-tf tb-f" novalidate>' + campo(Object.assign({}, q, { bottone: 'Consegna' }), 'sv') + '</form>';
       h += '<p class="fz-fb ' + (cls || '') + '" id="sv-fb" role="status">' + (msg || '') + '</p>';
-      if (SV.fatto) h += '<div class="fz-azioni"><button type="button" class="fz-btn" id="sv-avanti">' + (SV.i + 1 >= n ? 'Vedi il voto' : 'Prossima comanda') + '</button>' + (SV.mostra && q.soluzione ? '<button type="button" class="fz-btn sec" id="sv-come">Come si risolve</button>' : '') + '</div><div id="sv-sol"></div>';
+      if (SV.fatto) h += '<div class="fz-azioni"><button type="button" class="fz-btn" id="sv-avanti">' + (SV.i + 1 >= n ? 'Vedi il voto' : 'Prossima comanda') + '</button>' + (q.soluzione ? '<button type="button" class="fz-btn sec" id="sv-come">Come si risolve</button>' : '') + '</div><div id="sv-sol"></div>';
       A.innerHTML = h + '</div>';
       if (SV.fatto) A.querySelector('#sv-avanti').focus();
     }
@@ -219,7 +247,7 @@ window.TB = (function () {
       }
       if (r.quasi) { f.className = 'fz-fb mezzo'; f.textContent = r.msg; return; }
       SV.tent++;
-      if (SV.tent >= 2) { SV.fatto = true; SV.mostra = true; SV.serie = 0; disegna('Comanda sbagliata: la risposta era ' + q.rivela() + '. Nessun punto, ma guarda come si risolve.', 'no'); return; }
+      if (SV.tent >= 2) { SV.fatto = true; SV.mostra = true; SV.serie = 0; disegna('Comanda sbagliata: la risposta era ' + q.rivela() + '. Nessun punto, ma puoi vedere come si risolve.', 'no'); return; }
       f.className = 'fz-fb no'; f.textContent = (r.msg || 'Non ancora.') + ' Hai un secondo tentativo (per metà dei punti).';
     }
     function fine() {
@@ -302,5 +330,5 @@ window.TB = (function () {
     $('sc-stampa').addEventListener('click', function () { window.print(); });
   }
 
-  return { $: $, esc: esc, rnd: rnd, pesca: pesca, mescola: mescola, gcd: gcd, M: M, F: F, mfr: mfr, intero: intero, leggiFr: leggiFr, leggiDec: leggiDec, ugualiDec: ugualiDec, scriviDec: scriviDec, Q: Q, lim: lim, allenati: allenati, missione: missione, servizio: servizio, scheda: scheda, conSeme: conSeme, lsLeggi: lsLeggi, lsScrivi: lsScrivi };
+  return { $: $, esc: esc, rnd: rnd, pesca: pesca, mescola: mescola, gcd: gcd, M: M, F: F, mfr: mfr, intero: intero, leggiFr: leggiFr, leggiDec: leggiDec, pulita: pulita, ugualiDec: ugualiDec, scriviDec: scriviDec, Q: Q, lim: lim, allenati: allenati, missione: missione, servizio: servizio, scheda: scheda, sp: sp, spiegata: spiegata, quanti: quanti, con: con, menuGuida: menuGuida, conSeme: conSeme, lsLeggi: lsLeggi, lsScrivi: lsScrivi };
 })();

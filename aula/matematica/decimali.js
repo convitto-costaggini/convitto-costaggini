@@ -35,6 +35,7 @@
     return (i ? i + (i === 1 ? ' unità e ' : ' unità e ') : '') + d + ' ' + (d === 1 ? POS[x.s].replace(/i$/, 'o') : POS[x.s]);
   }
   var ROBE = [['farina', 'kg'], ['burro', 'kg'], ['zucchero', 'kg'], ['olio', 'L'], ['latte', 'L'], ['parmigiano', 'kg'], ['pomodori', 'kg'], ['panna', 'L']];
+  var IL = { farina: 'La ', burro: 'Il ', zucchero: 'Lo ', olio: 'L\'', latte: 'Il ', parmigiano: 'Il ', pomodori: 'I ', panna: 'La ' };
   var UM = function (u) { return u; };
 
   /* ════════ LIM ════════ */
@@ -188,6 +189,8 @@
     confronta: ['Porta i due numeri allo <strong>stesso numero di cifre decimali</strong>, aggiungendo zeri in fondo.', 'Poi confronta come se fossero numeri interi senza virgola.'],
     arrotonda: ['Individua la cifra a cui arrotondi, poi guarda la cifra <strong>subito dopo</strong>.', 'Se è 0, 1, 2, 3, 4 la cifra resta; se è 5, 6, 7, 8, 9 sale di uno.'],
     somma: ['Scrivi in colonna: <strong>virgola sotto virgola</strong>, e aggiungi gli zeri che mancano.', 'Somma come se la virgola non ci fosse, poi rimettila nello stesso posto.'],
+    diff: ['Scrivi in colonna: <strong>virgola sotto virgola</strong>, e aggiungi gli zeri che mancano.', 'Sottrai come se la virgola non ci fosse, poi rimettila nello stesso posto.'],
+    ordina: ['Porta i tre numeri allo <strong>stesso numero di cifre decimali</strong>, aggiungendo zeri in fondo.', 'Poi confronta come se fossero numeri interi senza virgola.'],
     per10: ['Moltiplicare per 10, 100, 1000: la virgola si sposta a <strong>destra</strong> di 1, 2, 3 posti. Dividere: a sinistra.', 'Se mancano le cifre, aggiungi gli zeri.'],
     prodotto: ['Togli la virgola e moltiplica i due numeri come interi.', 'Poi rimetti la virgola: tante cifre decimali quante ne hanno i due fattori <strong>insieme</strong>.'],
     frdec: ['Cerca il numero per cui moltiplicare il denominatore per ottenere 10, 100 o 1000.', 'Moltiplica anche il numeratore per lo stesso numero.'],
@@ -215,8 +218,8 @@
   function pareggia(L, s) {
     var corti = L.filter(function (x) { return x.s < s; });
     return corti.length
-      ? sp('Pareggia le cifre', 'Tutti i numeri devono avere ' + cif(s) + ' dopo la virgola. Dove mancano, si aggiungono zeri in fondo: il valore non cambia.', corti.map(function (x) { return F(x) + ' = ' + pari(x, s); }).join(' &nbsp;·&nbsp; '))
-      : sp('Controlla le cifre', 'I numeri hanno già lo stesso numero di cifre dopo la virgola (' + s + '): non serve aggiungere zeri.', L.map(F).join(' &nbsp;·&nbsp; '));
+      ? sp('Pareggia le cifre', 'Tutti i numeri devono avere ' + cif(s) + ' dopo la virgola. Dove mancano, si aggiungono zeri in fondo: il valore non cambia.', corti.map(function (x) { return F(x) + ' = ' + pari(x, s); }).join('<br>'))
+      : sp('Controlla le cifre', 'I numeri hanno già lo stesso numero di cifre dopo la virgola (' + s + '): non serve aggiungere zeri.', L.map(F).join('<br>'));
   }
   function rimetti(ris) {
     var z = senzaZeri(ris), t = fmt(ris.n, ris.s);
@@ -251,7 +254,7 @@
     var sale = c >= 5, giu = Math.floor(x.n / 10), nome = ['all\'unità', 'ai decimi', 'ai centesimi'][to], quale = ['delle unità', 'dei decimi', 'dei centesimi'][to];
     var G = fmt(giu, to), U = fmt(giu + 1, to), uno = fmt(1, to), nove = giu % 10 === 9;
     return spiegata([
-      sp('Trova dove tagliare', 'Arrotondi ' + nome + ': tieni le cifre fino a quella ' + quale + ' e togli la cifra dopo.', 'tieni ' + G + ' &nbsp;·&nbsp; togli ' + c),
+      sp('Trova dove tagliare', 'Arrotondi ' + nome + ': tieni le cifre fino a quella ' + quale + ' e togli la cifra dopo.', 'tieni ' + G + '<br>togli ' + c),
       sp('Guarda la cifra che togli', 'Se è 0, 1, 2, 3 o 4 il numero resta com\'è. Se è 5, 6, 7, 8 o 9 l\'ultima cifra che tieni sale di uno.', c + ' → ' + (sale ? 'sale di uno' : 'resta com\'è')),
       sale
         ? sp('Scrivi il risultato', 'Si aggiunge 1 all\'ultima cifra.' + (nove ? ' Qui è un 9: 9 + 1 = 10, quindi si scrive 0 e si riporta 1 a sinistra.' : ''), G + ' + ' + uno + ' = ' + U)
@@ -289,8 +292,8 @@
     var P = P10[k], f = P / d, ris = { n: num * f, s: k }, z = senzaZeri(ris);
     return spiegata([
       f === 1
-        ? sp('Guarda il denominatore', 'Per scrivere un decimale serve un denominatore 10, 100 o 1000. Qui è già ' + P + '.', num + '/' + d)
-        : sp('Porta il denominatore a ' + P, 'Per scrivere un decimale serve un denominatore 10, 100 o 1000. Da ' + d + ' si arriva a ' + P + ' moltiplicando per ' + f + '.', d + ' × ' + f + ' = ' + P)
+        ? sp('Guarda il denominatore', 'Per scrivere un decimale serve un denominatore 10, 100, 1000… Qui è già ' + P + '.', num + '/' + d)
+        : sp('Porta il denominatore a ' + P, 'Per scrivere un decimale serve un denominatore 10, 100, 1000… Da ' + d + ' si arriva a ' + P + ' moltiplicando per ' + f + '.', d + ' × ' + f + ' = ' + P)
     ].concat(f === 1 ? [] : [sp('Moltiplica anche il numeratore', 'Sopra e sotto si moltiplica per lo stesso numero: così la frazione vale sempre uguale.', num + ' × ' + f + ' = ' + ris.n)]).concat([
       sp('Scrivi con la virgola', 'Il denominatore ' + P + ' ha ' + (k === 1 ? '1 zero' : k + ' zeri') + ': ' + (k === 1 ? 'serve ' : 'servono ') + cif(k) + ' dopo la virgola.', ris.n + '/' + P + ' = ' + F(ris) + (z.s < k ? ', cioè ' + F(z) : ''))
     ]), num + '/' + d + ' = ' + F(z) + '.', 'con la calcolatrice, ' + num + ' : ' + d + ' = ' + F(z) + '.');
@@ -301,7 +304,7 @@
       sp('Scrivi la frazione', F(x) + ' ha ' + cif(x.s) + ' dopo la virgola: sono ' + POS[x.s] + ', quindi sotto va ' + den + '. Sopra va il numero senza la virgola.', F(x) + ' = ' + x.n + '/' + den),
       g === 1
         ? sp('Controlla se si riduce', 'Nessun numero, a parte 1, divide sia ' + x.n + ' sia ' + den + ': la frazione è già ai minimi termini.', x.n + '/' + den)
-        : sp('Riduci', 'Il numero più grande che divide sia ' + x.n + ' sia ' + den + ' è ' + g + '. Si divide sopra e sotto per ' + g + '.', x.n + ' : ' + g + ' = ' + nn + ' &nbsp;·&nbsp; ' + den + ' : ' + g + ' = ' + dd)
+        : sp('Riduci', 'Il numero più grande che divide sia ' + x.n + ' sia ' + den + ' è ' + g + '. Si divide sopra e sotto per ' + g + '.', x.n + ' : ' + g + ' = ' + nn + '<br>' + den + ' : ' + g + ' = ' + dd)
     ], F(x) + ' = ' + nn + '/' + dd + '.', 'con la calcolatrice, ' + nn + ' : ' + dd + ' = ' + F(x) + '.');
   }
 
@@ -341,9 +344,9 @@
     q.rivela = function () { return Rfull; };
     var T0 = fmt(Math.floor(x.n / 10), to), U0 = fmt(Math.floor(x.n / 10) + 1, to), nove = sale && Math.floor(x.n / 10) % 10 === 9;
     var def = function () { return { testata: testo, passi: [
-      Object.assign(vInt(c, ['È l\'ultima cifra a destra.'], null, 'Tolta questa cifra, resta ' + T0 + '. Non è ancora il risultato: la cifra tolta serve per decidere se ' + T0 + ' resta così o sale.'), { titolo: 'La cifra che decide', testo: (to === 0 ? 'Arrotondare all\'unità vuol dire non tenere cifre dopo la virgola. ' + F(x) + ' ne ha 1: si toglie.' : 'Arrotondare ' + nomi[to] + ' vuol dire tenere solo ' + cif(to) + ' dopo la virgola. ' + F(x) + ' ne ha ' + x.s + ': l\'ultima si toglie.') + ' Prima però si guarda, perché decide il risultato. Quale cifra si toglie?', lav: 'tieni ' + T0 + ' &nbsp;·&nbsp; togli ' + c }),
+      Object.assign(vInt(c, ['È l\'ultima cifra a destra.'], null, 'Tolta questa cifra, resta ' + T0 + '. Non è ancora il risultato: la cifra tolta serve per decidere se ' + T0 + ' resta così o sale.'), { titolo: 'La cifra che decide', testo: (to === 0 ? 'Arrotondare all\'unità vuol dire non tenere cifre dopo la virgola. ' + F(x) + ' ne ha 1: si toglie.' : 'Arrotondare ' + nomi[to] + ' vuol dire tenere solo ' + cif(to) + ' dopo la virgola. ' + F(x) + ' ne ha ' + x.s + ': l\'ultima si toglie.') + ' Prima però si guarda, perché decide il risultato. Quale cifra si toglie?', lav: 'tieni ' + T0 + '<br>togli ' + c }),
       Object.assign(Q.scelta(sale ? 's' : 'r', [['s', 'Sale di uno'], ['r', 'Resta com\'è']], { aiuti: ['La cifra tolta è ' + c + ': è tra 0 e 4, oppure tra 5 e 9?'] }), { titolo: 'Sale o resta?', testo: 'Hai tolto ' + c + '. Se la cifra tolta è 0, 1, 2, 3 o 4, il numero resta com\'è. Se è 5, 6, 7, 8 o 9, la sua ultima cifra sale di uno. Che cosa succede a ' + T0 + '?', verifica: function (v) { return { ok: v === (sale ? 's' : 'r') }; }, spiega: c === 5 ? F(x) + ' è proprio a metà tra ' + T0 + ' e ' + U0 + ': per regola, si sale.' : 'Infatti ' + F(x) + ' è più vicino a ' + (sale ? U0 : T0) + ' che a ' + (sale ? T0 : U0) + '.', rivela: function () { return sale ? 'che sale di uno' : 'che resta com\'è'; } }),
-      Object.assign(numDec(r, [sale ? (nove ? 'L\'ultima cifra è 9, e 9 + 1 = 10: scrivi 0 e riporta 1 a sinistra.' : 'Cambia solo l\'ultima cifra: ' + Math.floor(x.n / 10) % 10 + ' + 1.') : 'Riscrivi ' + T0 + ' senza cambiare niente.'], (nove ? 'L\'ultima cifra era 9: 9 + 1 = 10, si scrive 0 e si riporta 1. ' : '') + (to && r.n % 10 === 0 ? 'Lo zero in fondo si scrive, per far vedere che hai arrotondato ' + nomi[to] + '.' : '')), { titolo: 'Scrivi il risultato', testo: sale ? 'L\'ultima cifra di ' + T0 + ' sale di uno. Che numero diventa?' : T0 + ' resta com\'è. Qual è allora ' + F(x) + ' arrotondato ' + nomi[to] + '?', lav: M('<mn>' + F(x) + '</mn><mo>≈</mo><mn>' + Rfull + '</mn>'), rivela: function () { return Rfull; } })
+      Object.assign(numDec(r, [sale ? (nove ? 'L\'ultima cifra è 9, e 9 + 1 = 10: scrivi 0 e riporta 1 a sinistra.' : 'Cambia solo l\'ultima cifra: ' + Math.floor(x.n / 10) % 10 + ' + 1.') : 'Riscrivi ' + T0 + ' senza cambiare niente.'], (nove ? 'L\'ultima cifra era 9: 9 + 1 = 10, si scrive 0 e si riporta 1. ' : sale ? 'È cambiata solo l\'ultima cifra: ' + Math.floor(x.n / 10) % 10 + ' è diventato ' + (Math.floor(x.n / 10) % 10 + 1) + '. ' : 'Il numero resta com\'era senza la cifra tolta. ') + (to && r.n % 10 === 0 ? 'Lo zero in fondo si scrive, per far vedere che hai arrotondato ' + nomi[to] + '.' : '')), { titolo: 'Scrivi il risultato', testo: sale ? 'L\'ultima cifra di ' + T0 + ' sale di uno. Che numero diventa?' : T0 + ' resta com\'è. Qual è allora ' + F(x) + ' arrotondato ' + nomi[to] + '?', lav: M('<mn>' + F(x) + '</mn><mo>≈</mo><mn>' + Rfull + '</mn>'), rivela: function () { return Rfull; } })
     ], fine: '<p class="tt-q">' + F(x) + ' ≈ ' + Rfull + '</p><p class="mm-p">Si guarda <strong>una sola cifra</strong>, la prima che si butta via: 5 o più, sale.</p>' }; };
     q.soluzione = function () { return solArrotonda(x, to, r, c); };
     q.guida = function () { TU.avvia(def, $('metodo')); }; q.def = def; return q;
@@ -357,7 +360,7 @@
     var testo = op === '+' ? 'Hai in dispensa <strong>' + F(a) + ' ' + r[1] + '</strong> di ' + r[0] + ' e ne compri altri <strong>' + F(b) + ' ' + r[1] + '</strong>. Quanti ' + r[1] + ' hai in tutto?' : 'Avevi <strong>' + F(a) + ' ' + r[1] + '</strong> di ' + r[0] + ' e ne usi <strong>' + F(b) + ' ' + r[1] + '</strong> per il servizio. Quanti ' + r[1] + ' ne restano?';
     var A = fmt(scala(a, s), s), B = fmt(scala(b, s), s), R = str(senzaZeri(ris));
     var html = '<p class="tt-q">' + testo + '</p>';
-    var q = Q.dec(fmt(ris.n, ris.s), { html: html, aiuti: AIUTI.somma, formato: 'Scrivi il risultato con la virgola, senza l\'unità.' });
+    var q = Q.dec(fmt(ris.n, ris.s), { html: html, aiuti: op === '+' ? AIUTI.somma : AIUTI.diff, formato: 'Scrivi il risultato con la virgola, senza l\'unità.' });
     q.rivela = function () { return R + ' ' + r[1]; };
     var sa = scala(a, s), sb = scala(b, s);
     var def = function () { return { testata: html, passi: [
@@ -376,16 +379,17 @@
     var ris = molt ? { n: x.n * 1, s: x.s - k } : { n: x.n, s: x.s + k };
     if (ris.s < 0) { ris = { n: x.n * P10[-ris.s], s: 0 }; }
     var P = P10[k], R = fmt(ris.n, ris.s);
-    var ctx = molt ? 'Una porzione di sale pesa <strong>' + F(x) + ' g</strong>. Quanti grammi servono per <strong>' + P + '</strong> porzioni?' : 'Una confezione da <strong>' + F(x) + ' kg</strong> viene divisa in <strong>' + P + '</strong> parti uguali. Quanto pesa ogni parte (in kg)?';
+    var cibo = x.n / P10[x.s] < 10 ? 'sale' : 'riso';
+    var ctx = molt ? 'Una porzione di ' + cibo + ' pesa <strong>' + F(x) + ' g</strong>. Quanti grammi servono per <strong>' + P + '</strong> porzioni?' : 'Una confezione da <strong>' + F(x) + ' kg</strong> viene divisa in <strong>' + P + '</strong> parti uguali. Quanto pesa ogni parte (in kg)?';
     var html = '<p class="tt-q">' + ctx + '</p>';
     var q = Q.dec(R, { html: html, aiuti: AIUTI.per10, formato: 'Scrivi il risultato con la virgola.' });
-    q.rivela = function () { return str(senzaZeri(ris)); };
+    q.rivela = function () { return str(senzaZeri(ris)) + (molt ? ' g' : ' kg'); };
     var def = function () { return { testata: html, passi: [
       Object.assign(Q.scelta(molt ? 'd' : 's', [['d', 'A destra'], ['s', 'A sinistra']], { aiuti: ['Moltiplicare rende il numero più grande: la virgola va verso destra. Dividere lo rimpicciolisce: verso sinistra.'] }), { titolo: 'In che verso?', testo: 'Devi ' + (molt ? 'moltiplicare' : 'dividere') + ' per ' + P + '. La virgola si sposta a destra o a sinistra?', verifica: function (v) { return { ok: v === (molt ? 'd' : 's') }; }, spiega: molt ? 'Moltiplicare: il numero cresce, la virgola va a destra.' : 'Dividere: il numero diminuisce, la virgola va a sinistra.', rivela: function () { return molt ? 'a destra' : 'a sinistra'; } }),
       Object.assign(vInt(k, ['Conta gli zeri di ' + P + '.'], posti(k), P + ' ha ' + k + ' ' + (k === 1 ? 'zero' : 'zeri') + ': la virgola si sposta di <strong>' + k + '</strong> post' + (k === 1 ? 'o' : 'i') + '.'), { titolo: 'Di quanti posti?', testo: 'Guarda gli zeri di ' + P + ': ogni zero vale un posto. Di quanti posti si sposta la virgola?' }),
       Object.assign(numDec(ris, ['Se mancano cifre, aggiungi gli zeri necessari.'], 'Risultato: <strong>' + R + '</strong>.'), { titolo: 'Scrivi il risultato', testo: 'Scrivi il numero con la virgola nella nuova posizione.' })
     ], fine: '<p class="tt-q">' + F(x) + (molt ? ' × ' : ' : ') + P + ' = ' + R + '</p><p class="mm-p">Per 10, 100, 1000 non si calcola: si <strong>sposta la virgola</strong>.</p>' }; };
-    q.soluzione = function () { return solPer10(x, k, molt, ris, molt ? 'Una porzione pesa sempre uguale: per ' + P + ' porzioni si moltiplica per ' + P + '.' : 'La confezione si divide in ' + P + ' parti uguali: si divide per ' + P + '.', function (v) { return molt ? 'per ' + P + ' porzioni servono ' + v + ' g di sale.' : 'ogni parte pesa ' + v + ' kg.'; }); };
+    q.soluzione = function () { return solPer10(x, k, molt, ris, molt ? 'Una porzione pesa sempre uguale: per ' + P + ' porzioni si moltiplica per ' + P + '.' : 'La confezione si divide in ' + P + ' parti uguali: si divide per ' + P + '.', function (v) { return molt ? 'per ' + P + ' porzioni servono ' + v + ' g di ' + cibo + '.' : 'ogni parte pesa ' + v + ' kg.'; }); };
     q.guida = function () { TU.avvia(def, $('metodo')); }; q.def = def; return q;
   };
   /* moltiplicazione tra decimali */
@@ -393,10 +397,10 @@
     var a = casuale(liv === 1 ? 9 : 30, 1), b = Math.random() < 0.5 ? { n: rnd(2, 9), s: 1 } : { n: rnd(2, liv === 3 ? 25 : 12), s: 0 };
     if (liv === 3 && Math.random() < 0.4) b = { n: rnd(11, 29), s: 1 };
     var ris = prod(a, b), r = pesca(ROBE);
-    var ctx = 'Il ' + r[0] + ' costa <strong>' + F(a) + ' €</strong> al ' + r[1] + '. Quanto costano <strong>' + F(b) + ' ' + r[1] + '</strong>?';
+    var ctx = IL[r[0]] + r[0] + ' ' + (r[0] === 'pomodori' ? 'costano' : 'costa') + ' <strong>' + F(a) + ' €</strong> al ' + r[1] + '. Quanto costano <strong>' + F(b) + ' ' + r[1] + '</strong>?';
     var html = '<p class="tt-q">' + ctx + '</p>', R = fmt(ris.n, ris.s);
     var q = Q.dec(R, { html: html, aiuti: AIUTI.prodotto, formato: 'Scrivi il risultato con la virgola.' });
-    q.rivela = function () { return str(senzaZeri(ris)) + ' €'; };
+    q.rivela = function () { var z = senzaZeri(ris); return (z.s < 2 ? fmt(z.n * (z.s ? 10 : 100), 2) : str(z)) + ' €'; };
     var def = function () { return { testata: html, passi: [
       Object.assign(vInt(a.n * b.n, ['Togli la virgola: ' + a.n + ' × ' + b.n + '.'], null, a.n + ' × ' + b.n + ' = <strong>' + (a.n * b.n) + '</strong>.'), { titolo: 'Senza la virgola', testo: 'Dimentica la virgola: quanto fa ' + a.n + ' × ' + b.n + '?' }),
       Object.assign(vInt(a.s + b.s, ['Conta le cifre decimali di ' + F(a) + ' e di ' + F(b) + ' e sommale.'], cif(a.s + b.s), F(a) + ' ne ha ' + a.s + ', ' + F(b) + ' ne ha ' + b.s + ': ' + a.s + ' + ' + b.s + ' = <strong>' + (a.s + b.s) + '</strong>.'), { titolo: 'Quante cifre decimali?', testo: 'Serve per sapere dove rimettere la virgola. Quante cifre dopo la virgola hanno in tutto ' + F(a) + ' e ' + F(b) + '?' }),
@@ -451,7 +455,7 @@
     var lista = [], g = grandezze(liv);
     while (lista.length < 3) { var x = Math.random() < 0.3 && lista.length ? { n: lista[0].n * 10 + rnd(1, 9), s: lista[0].s + 1 } : casuale(liv === 1 ? 5 : 9, pesca(g.s)); if (!lista.some(function (y) { return T.ugualiDec(x, y); })) lista.push(x); }
     var s = Math.max.apply(null, lista.map(function (x) { return x.s; })), min = lista.slice().sort(function (a, b) { return scala(a, s) - scala(b, s); })[0];
-    var q = Q.scelta(String(lista.indexOf(min)), lista.map(function (x, i) { return [String(i), F(x)]; }), { html: '<p class="tt-q">Quale di questi tre numeri è il <strong>più piccolo</strong>?</p>', aiuti: AIUTI.confronta });
+    var q = Q.scelta(String(lista.indexOf(min)), lista.map(function (x, i) { return [String(i), F(x)]; }), { html: '<p class="tt-q">Quale di questi tre numeri è il <strong>più piccolo</strong>?</p>', aiuti: AIUTI.ordina });
     q.verifica = function (v) { return { ok: v === String(lista.indexOf(min)), msg: 'Porta tutti allo stesso numero di decimali: ' + lista.map(function (x) { return fmt(scala(x, s), s); }).join(' · ') }; };
     q.rivela = function () { return F(min); };
     q.soluzione = function () { return solOrdina(lista); };
@@ -494,8 +498,8 @@
     m('Il cassiere batte lo scontrino: <strong>2,50 € + 3,75 € + 1,20 €</strong>. Quanto devi pagare?', '7,45', 'Somma in colonna, virgola sotto virgola.', 'Il totale è 7,45 €.', function () {
       return spiegata([
         sp('Scegli l\'operazione', 'Lo scontrino mette insieme tutti i prezzi: si somma.', '2,50 + 3,75 + 1,20'),
-        sp('Controlla le cifre', 'I prezzi hanno già tutti 2 cifre dopo la virgola: si mettono in colonna, virgola sotto virgola.', '2,50 &nbsp;·&nbsp; 3,75 &nbsp;·&nbsp; 1,20'),
-        sp('Calcola senza la virgola', 'Per ora la virgola non si guarda: si sommano i centesimi, due numeri alla volta.', '250 + 375 = 625 &nbsp;·&nbsp; 625 + 120 = 745'),
+        sp('Controlla le cifre', 'I prezzi hanno già tutti 2 cifre dopo la virgola: si mettono in colonna, virgola sotto virgola.', '2,50<br>3,75<br>1,20'),
+        sp('Calcola senza la virgola', 'Per ora la virgola non si guarda: si sommano i centesimi, due numeri alla volta.', '250 + 375 = 625<br>625 + 120 = 745'),
         sp('Rimetti la virgola', 'I prezzi hanno 2 cifre dopo la virgola: anche il totale.', '745 → 7,45')
       ], 'devi pagare 7,45 €.', 'togli i prezzi uno alla volta: 7,45 − 1,20 = 6,25; 6,25 − 3,75 = 2,50, il primo prezzo.');
     }),

@@ -27,8 +27,8 @@
   var INDIZI = [
     { n: 1, sfida: 'L\'ultima fetta', ancora: '#ultima', cosa: 'Farina: 1/2 kg', nota: '«Si parte sempre dalla metà.»' },
     { n: 2, sfida: 'La frazione di una frazione', ancora: '#fettina', cosa: 'Burro: 1/3 kg', nota: '«Il burro è una frazione di una frazione: poco, ma al posto giusto.»' },
-    { n: 3, sfida: 'Un problema, tre strade', ancora: '#strade', cosa: 'Zucchero: 1/4 kg', nota: '«Tre strade portano a Roma, ma qui ne basta una: la tua.»' },
-    { n: 4, sfida: 'Le parentesi comandano', ancora: '#parentesi', cosa: 'Si prepara i 3/4 della dose', nota: '«Si legge prima dentro le parentesi, poi fuori.»' },
+    { n: 3, sfida: 'Un problema, tre strade', ancora: '#strade', cosa: 'Zucchero: 1/4 kg', nota: '«Tre strade portano allo stesso risultato: ne basta una.»' },
+    { n: 4, sfida: 'Le parentesi comandano', ancora: '#parentesi', cosa: 'Si preparano i 3/4 della dose', nota: '«Si legge prima dentro le parentesi, poi fuori.»' },
     { n: 5, sfida: 'Il metodo, una domanda alla volta', ancora: '#metodo', cosa: 'La dose si divide in 2 stampi', nota: '«Due stampi, stessa quantità: fai attenzione ai conti.»' }
   ];
   var sbloccati = lsLeggi(CH, []);
@@ -49,9 +49,10 @@
   var CA_T = E.O(':', E.O('×', E.O('+', E.O('+', E.N(1, 2), E.N(1, 4)), E.N(1, 3)), E.N(3, 4)), E.N(2, 1));
   function caFinale(fin) {
     var r = E.valore(CA_T);
-    fin.innerHTML = '<div class="tt-fine"><p class="tt-et">Il biglietto è completo</p><p class="tt-q">Ricetta del dolce: farina 1/2 kg, burro 1/3 kg, zucchero 1/4 kg. Si prepara i 3/4 della dose e si divide in 2 stampi. <strong>Quanti kg di impasto vanno in ogni stampo?</strong></p><div class="tt-ctx">' + E.math(CA_T, null, true) + '</div>' +
+    fin.innerHTML = '<div class="tt-fine"><p class="tt-et">Il biglietto è completo</p><p class="tt-q">Ricetta del dolce: farina 1/2 kg, burro 1/3 kg, zucchero 1/4 kg. Si preparano i 3/4 della dose e si divide in 2 stampi. <strong>Quanti kg di impasto vanno in ogni stampo?</strong></p><div class="tt-ctx">' + E.math(CA_T, null, true) + '</div>' +
       '<form class="mm-tf" id="cf-form" novalidate><div class="tt-fi"><label for="cf-n">Numeratore</label><input id="cf-n" type="text" inputmode="numeric" autocomplete="off"/><span class="fz-barra" aria-hidden="true"></span><label for="cf-d">Denominatore</label><input id="cf-d" type="text" inputmode="numeric" autocomplete="off"/></div><button type="submit" class="fz-btn">Controlla</button></form>' +
-      '<p class="fz-fb" id="cf-fb" role="status"></p><div class="fz-azioni"><button type="button" class="fz-btn sec" id="cf-guida">Guidami passo passo</button></div></div>';
+      '<p class="fz-fb" id="cf-fb" role="status"></p><div class="fz-azioni"><button type="button" class="fz-btn sec" id="cf-guida">Guidami passo passo</button><button type="button" class="fz-btn sec" id="cf-sol">Spiegami la soluzione</button></div><div id="cf-solbox" hidden></div></div>';
+    $('cf-sol').addEventListener('click', function () { this.hidden = true; SOLUZIONE.mostra($('cf-solbox'), E.soluzione(CA_T, [SOLUZIONE.sp('Leggi l\'espressione', 'Nella parentesi si sommano farina, zucchero e burro. «I 3/4 della dose» vuol dire per 3/4. Due stampi vuol dire diviso 2.', E.math(CA_T))], 'kg')); });
     $('cf-form').addEventListener('submit', function (ev) {
       ev.preventDefault();
       var v = leggiFr($('cf-n').value, $('cf-d').value), f = $('cf-fb');
@@ -106,7 +107,7 @@
     var h = '', f = EGF[+$('eg-fr').value], n = EG.passi.length;
     for (var i = 0; i < EG.i; i++) {
       var p = EG.passi[i];
-      h += '<p class="mm-p">' + (i + 1) + '. Resta ' + fr(p.prima) + '. ' + (p.ultimo ? 'È già una fetta «uno su qualcosa»: ' + F(1, p.k) + '. Fine!' : 'La fetta più grande che ci sta è ' + F(1, p.k) + ' (perché ' + F(1, p.k) + ' ≤ ' + fr(p.prima) + ' ma ' + F(1, p.k - 1) + ' è troppo grande). Togliendola resta ' + M('<mrow>' + mfr(p.prima.n, p.prima.d) + '<mo>−</mo>' + mfr(1, p.k) + '<mo>=</mo>' + (p.dopo.d === 1 ? '<mn>' + p.dopo.n + '</mn>' : mfr(p.dopo.n, p.dopo.d)) + '</mrow>') + '.') + '</p>';
+      h += '<p class="mm-p">' + (i + 1) + '. Resta ' + fr(p.prima) + '. ' + (p.ultimo ? 'È già una fetta «uno su qualcosa»: ' + F(1, p.k) + '. Fine!' : 'La fetta «uno su qualcosa» più grande che ci sta è ' + F(1, p.k) + ' (perché ' + F(1, p.k) + ' ≤ ' + fr(p.prima) + ' ma ' + F(1, p.k - 1) + ' è troppo grande). Togliendola resta ' + M('<mrow>' + mfr(p.prima.n, p.prima.d) + '<mo>−</mo>' + mfr(1, p.k) + '<mo>=</mo>' + (p.dopo.d === 1 ? '<mn>' + p.dopo.n + '</mn>' : mfr(p.dopo.n, p.dopo.d)) + '</mrow>') + '.') + '</p>';
     }
     if (EG.i >= n) {
       h += '<p class="mm-p"><strong>Risultato:</strong> ' + M('<mrow>' + mfr(f[0], f[1]) + '<mo>=</mo>' + EG.passi.map(function (p) { return mfr(1, p.k); }).join('<mo>+</mo>') + '</mrow>') + (n >= 3 ? ' Tre fette diverse per una frazione sola: gli scribi egizi facevano questi conti a mano.' : '') + '</p>';
@@ -171,11 +172,7 @@
     svA.innerHTML = h + '</div>';
     if (SV.fatto) svA.querySelector('#sv-avanti').focus();
   }
-  function svSoluzione(t) {
-    var c = E.costruisci(t), h = '<ol class="ef-ol">';
-    c.passi.forEach(function (p) { if (p.tipo === 'frac') h += '<li>' + p.lav + ' <span class="ef-nota">' + p.spiega + '</span></li>'; });
-    return h + '</ol>';
-  }
+  function svSoluzione(t) { return E.soluzione(t); }
   function svConsegna(v) {
     var o = SV.ordini[SV.i], r = E.valore(o.t), secondi = Math.round((Date.now() - SV.t0) / 1000);
     var ok = v.n === r.n && v.d === r.d, uguale = v.n * r.d === r.n * v.d;
@@ -184,7 +181,7 @@
       var base = SV.tent === 0 ? PUNTI : 50, serie = SV.tent === 0 ? SV.serie : 0, bonus = SV.tent === 0 ? Math.min(serie, 5) * 10 : 0, tempo = 0;
       if (SV.timer && SV.tent === 0) tempo = Math.max(0, Math.round((TEMPO_MAX - secondi) / TEMPO_MAX * 50));
       var tot = base + bonus + tempo; SV.punti += tot; SV.serie = SV.tent === 0 ? SV.serie + 1 : 0; SV.risultati.push(tot);
-      SV.fatto = true; SV.mostra = false;
+      SV.fatto = true; SV.mostra = true;
       svDisegna('Comanda servita! ' + fr(r) + ' ' + (o.piatto[2] === 'kg' ? 'kg' : 'l') + '. +' + base + (bonus ? ' +' + bonus + ' serie' : '') + (SV.timer && SV.tent === 0 ? ' +' + tempo + ' velocità (' + secondi + ' s)' : '') + ' = ' + tot + ' punti.', 'si');
       return;
     }

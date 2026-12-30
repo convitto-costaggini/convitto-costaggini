@@ -12,6 +12,7 @@
   /* ── scrittura dei numeri ── */
   function it(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }          // 11200 → 11.200
   function kg(g) { var s = (g / 1000).toFixed(3).replace(/0+$/, '').replace(/\.$/, ''); return s.replace('.', ','); }
+  function gli(n) { return /^(8|11|80|11\.|8\.|8\d\d?\b)/.test(it(n)) ? 'Gli ' : 'I '; }   // gli 800 g, gli 8.000 g, i 720 g
   function art(n) { return (n === 8 || n === 11 || (n >= 80 && n < 90) ? 'l\'' : 'il ') + n; }   // il 20, l'80
   function peso(g) { return it(g) + ' g'; }
   function pesoKg(g) { return g >= 1000 ? peso(g) + ' = ' + kg(g) + ' kg' : peso(g); }
@@ -87,11 +88,11 @@
   function conto(c) { return '<span class="ri-conto">Il conto: ' + c + '</span>'; }
   function passo(titolo, perche, d, att, unita, aiuti, c, lav) {
     return { tipo: 'num', titolo: titolo, testo: domanda(perche, d), att: String(att), aiuti: aiuti, spiega: conto(c), lav: lav, rivela: function () { return '<strong>' + it(att) + unita + '</strong>'; },
-      verifica: function (v) { var x = T.intero(v); return x === null ? { ok: false, msg: 'Scrivi solo il numero, senza unità di misura.' } : { ok: x === att }; } };
+      verifica: function (v) { var p = T.pulita(v, this), x = T.intero(p.v); return p.msg ? { ok: false, msg: p.msg } : x === null ? { ok: false, msg: 'Scrivi un numero intero.' } : { ok: x === att }; } };
   }
   function passoKg(g) {
     return { tipo: 'num', testo_libero: true, titolo: 'Passa ai chili', att: kg(g), testo: domanda('Per fare la spesa è più comodo usare i chili.', 'Quanti chili sono ' + peso(g) + '?'), aiuti: ['1 kg = 1.000 g.', 'Dividi per 1.000: la virgola va a sinistra di 3 posti.'], spiega: conto(it(g) + ' : 1.000 = ' + kg(g)), lav: peso(g) + ' = ' + kg(g) + ' kg', rivela: function () { return '<strong>' + kg(g) + ' kg</strong>'; },
-      verifica: function (v) { var x = T.leggiDec(v); return x ? { ok: T.ugualiDec(x, T.leggiDec(kg(g))) } : { ok: false, msg: 'Scrivi un numero con la virgola, per esempio 2,5.' }; } };
+      verifica: function (v) { var p = T.pulita(v, this), x = T.leggiDec(p.v); return p.msg ? { ok: false, msg: p.msg } : x ? { ok: T.ugualiDec(x, T.leggiDec(kg(g))) } : { ok: false, msg: 'Scrivi un numero con la virgola, per esempio 2,5.' }; } };
   }
   function testo(p) {
     if (p.t === 'dose') return 'Una ricetta per ' + p.b + ' persone usa ' + peso(p.base) + ' ' + p.cosa + '. Quanti grammi servono per ' + p.n + ' persone?';
@@ -118,7 +119,7 @@
     } else {
       passi = [
         passo('Trova la resa', 'Tutto quello che compri è il 100%. La resa è la parte che usi davvero.', 'Se lo scarto è ' + art(p.s) + '%, quanto è la resa?', p.r, '%', ['Togli lo scarto da 100.', '100 − ' + p.s], '100 − ' + p.s + ' = ' + p.r, 'resa = ' + p.r + '%'),
-        passo('Trova l\'1%', 'I ' + peso(p.net) + ' puliti sono ' + art(p.r) + '% di quello che compri. Da qui troviamo l\'1%, cioè una parte su cento.', 'Quanti grammi sono l\'1%?', p.l / 100, ' g', ['Dividi il peso pulito per la resa.', it(p.net) + ' : ' + p.r], it(p.net) + ' : ' + p.r + ' = ' + (p.l / 100), '1% = ' + peso(p.l / 100)),
+        passo('Trova l\'1%', gli(p.net) + peso(p.net) + ' puliti sono ' + art(p.r) + '% di quello che compri. Da qui troviamo l\'1%, cioè una parte su cento.', 'Quanti grammi sono l\'1%?', p.l / 100, ' g', ['Dividi il peso pulito per la resa.', it(p.net) + ' : ' + p.r], it(p.net) + ' : ' + p.r + ' = ' + (p.l / 100), '1% = ' + peso(p.l / 100)),
         passo('Quanto comprare', 'Quello che compri è il 100%, cioè 100 volte l\'1%.', 'Quanti grammi devi comprare?', p.l, ' g', ['L\'1% è ' + peso(p.l / 100) + '. Moltiplicalo per 100.', (p.l / 100) + ' × 100'], (p.l / 100) + ' × 100 = ' + it(p.l), 'da comprare: ' + peso(p.l))
       ];
       fine = '<p class="tt-q">Devi comprare ' + pesoKg(p.l) + '.</p><p class="mm-p">Prova: ' + art(p.s) + '% di ' + it(p.l) + ' è ' + it(p.via) + ', e ' + it(p.l) + ' − ' + it(p.via) + ' = ' + it(p.net) + '.</p>';
@@ -153,7 +154,7 @@
   function solLordo(p) {
     return spiegata([
       sp('Trova la resa', 'Quello che compri è il 100%. Se ' + art(p.s) + '% si butta, il resto è la parte che usi.', '100 − ' + p.s + ' = ' + p.r + '%'),
-      sp('Trova l\'1%', 'I ' + peso(p.net) + ' puliti sono ' + art(p.r) + '% di quello che compri, non il 100%. Dividendo per ' + p.r + ' si trova l\'1%.', it(p.net) + ' : ' + p.r + ' = ' + peso(p.l / 100)),
+      sp('Trova l\'1%', gli(p.net) + peso(p.net) + ' puliti sono ' + art(p.r) + '% di quello che compri, non il 100%. Dividendo per ' + p.r + ' si trova l\'1%.', it(p.net) + ' : ' + p.r + ' = ' + peso(p.l / 100)),
       sp('Arriva al 100%', 'Quello che compri è il 100%, cioè 100 volte l\'1%.', (p.l / 100) + ' × 100 = ' + peso(p.l))
     ], 'devi comprare ' + peso(p.l) + ' ' + p.cosa + anche(p.l) + '.', '' + art(p.s) + '% di ' + it(p.l) + ' è ' + it(p.via) + '; ' + it(p.l) + ' − ' + it(p.via) + ' = ' + it(p.net) + ', proprio il pulito che ti serve.');
   }

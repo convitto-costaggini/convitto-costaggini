@@ -728,3 +728,17 @@ html:not(.cr-chiuso) .cr-porta{display:none}
 #al-spiegazione .mm-sol-passi .ri-conto,#mi-spiegazione .mm-sol-passi .ri-conto{font-size:1.15rem}
 /* niente barretta verticale accanto alle frazioni */
 .tt-ctx{overflow-y:hidden;padding-block:.35rem}
+
+/* termini simili: stesso colore E stessa linea sotto (si riconoscono anche in bianco e nero) */
+.sm{display:inline-block;line-height:1.25;padding:0 .12em;font-weight:700;border-bottom:3px solid;white-space:nowrap}
+math .sm{display:math;padding-bottom:.12em;margin:0 .14em}
+.sm1{color:#1a5796;border-bottom-style:solid}
+.sm2{color:#9a3b00;border-bottom-style:double;border-bottom-width:5px}
+.sm3{color:#6a2c96;border-bottom-style:dashed}
+.sm4{color:#00604f;border-bottom-style:dotted;border-bottom-width:4px}
+.sm5{color:#8a1538;border-bottom-style:solid;border-bottom-width:6px}
+.sm-leg{margin:.35rem 0 0;font-size:.95rem;color:var(--txt,#1A1A18)}
+/* scheda sullo schermo stretto: le formule lunghe scorrono dentro la riga, la pagina non si allarga */
+.fz-es{grid-template-columns:minmax(0,1fr)}
+@media screen{.fz-es p,.fz-es .sc-q{overflow-x:auto;overflow-y:hidden}}
+@media screen and (max-width:420px){.fz-es-sol math{font-size:1em}}

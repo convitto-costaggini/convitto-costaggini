@@ -58,6 +58,17 @@ window.ALG = (function () {
   function mmlPoly(p) { if (!p.length) return '<mn>0</mn>'; return p.map(function (m, i) { return mmlMono(m, i === 0); }).join(''); }
   function math(x, poly) { return '<math>' + (poly ? mmlPoly(x) : mmlMono(x)) + '</math>'; }
   function mathPoly(p) { return '<math>' + mmlPoly(p) + '</math>'; }
+  /* i termini simili si riconoscono da un segno comune: stesso colore e stessa linea sotto.
+     indici(L) → { chiave: 1, 2, 3… } solo per i gruppi con almeno due termini, dal grado più alto */
+  function indici(L) {
+    var n = {}, un = {}, out = {}, i = 0;
+    L.forEach(function (m) { var k = chiave(m); n[k] = (n[k] || 0) + 1; un[k] = m; });
+    Object.keys(n).filter(function (k) { return n[k] > 1; }).sort(function (a, b) { return cmp(un[a], un[b]); }).forEach(function (k) { out[k] = i++ % 5 + 1; });
+    return out;
+  }
+  function segna(html, i, mml) { return i ? '<' + (mml ? 'mrow' : 'span') + ' class="sm sm' + i + '">' + html + '</' + (mml ? 'mrow' : 'span') + '>' : html; }
+  function testoSegnato(L, ix) { ix = ix || indici(L); return L.map(function (m, i) { return (i ? ' ' : '') + segna(testoMono(m, i === 0).trim(), ix[chiave(m)]); }).join(''); }
+  function mmlSegnato(L, ix) { ix = ix || indici(L); return L.map(function (m, i) { return segna(mmlMono(m, i === 0).replace(i ? /^<mo>/ : /^$/, i ? '<mo form="infix">' : ''), ix[chiave(m)], true); }).join(''); }
   /* operazioni */
   function mulM(a, b) { var e = {}; Object.keys(a.e).forEach(function (k) { e[k] = (e[k] || 0) + a.e[k]; }); Object.keys(b.e).forEach(function (k) { e[k] = (e[k] || 0) + b.e[k]; }); return M(a.c * b.c, e, den(a) * den(b)); }
   function divM(a, b) { /* esatta o null */
@@ -118,6 +129,13 @@ window.ALG = (function () {
     if (testoPoly(p.ridotto) === testoPoly(riduci(att))) return p.nonRidotto ? { ok: false, quasi: true, msg: 'Il valore è giusto, ma ci sono ancora termini simili da sommare: riduci il polinomio.' } : { ok: true };
     return { ok: false };
   }
+  /* per le soluzioni commentate: −3, (−3), 3 − 5 + 2, e un prodotto un fattore alla volta */
+  function num(n) { return String(n).replace('-', '−'); }
+  function par(n) { return n < 0 ? '(' + num(n) + ')' : String(n); }
+  function sommaTesto(L) { return L.map(function (c, i) { return i ? (c < 0 ? ' − ' : ' + ') + Math.abs(c) : num(c); }).join(''); }
+  function catena(L) { var out = [], acc = L[0]; for (var i = 1; i < L.length; i++) { out.push(num(acc) + ' · ' + par(L[i]) + ' = ' + num(acc * L[i])); acc *= L[i]; } return out; }
+  function potenza(n, e) { var L = []; for (var i = 0; i < e; i++) L.push(par(n)); return (n < 0 ? par(n) : n) + sup(e) + ' = ' + L.join(' · ') + ' = ' + num(Math.pow(n, e)); }
+  function segni(L) { return L.filter(function (x) { return x < 0; }).length; }
   /* generatori */
   function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
   function pesca(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -128,5 +146,5 @@ window.ALG = (function () {
     var c = rnd(1, maxC); if (o.negativi !== false && Math.random() < (o.pNeg == null ? 0.35 : o.pNeg)) c = -c;
     return M(c, e);
   }
-  return { sup: sup, M: M, den: den, coefTesto: coefTesto, norm: norm, lettere: lettere, grado: grado, chiave: chiave, simili: simili, parteLetterale: parteLetterale, testoMono: testoMono, mmlMono: mmlMono, riduci: riduci, testoPoly: testoPoly, mmlPoly: mmlPoly, math: math, mathPoly: mathPoly, mulM: mulM, divM: divM, potM: potM, add: add, sub: sub, neg: neg, mulP: mulP, prodottiParziali: prodottiParziali, eq: eq, gradoPoly: gradoPoly, valuta: valuta, valutaP: valutaP, parseMono: parseMono, parsePoly: parsePoly, giudicaMono: giudicaMono, giudicaPoly: giudicaPoly, casualeMono: casualeMono, rnd: rnd, pesca: pesca };
+  return { indici: indici, segna: segna, testoSegnato: testoSegnato, mmlSegnato: mmlSegnato, num: num, par: par, sommaTesto: sommaTesto, catena: catena, potenza: potenza, segni: segni, sup: sup, M: M, den: den, coefTesto: coefTesto, norm: norm, lettere: lettere, grado: grado, chiave: chiave, simili: simili, parteLetterale: parteLetterale, testoMono: testoMono, mmlMono: mmlMono, riduci: riduci, testoPoly: testoPoly, mmlPoly: mmlPoly, math: math, mathPoly: mathPoly, mulM: mulM, divM: divM, potM: potM, add: add, sub: sub, neg: neg, mulP: mulP, prodottiParziali: prodottiParziali, eq: eq, gradoPoly: gradoPoly, valuta: valuta, valutaP: valutaP, parseMono: parseMono, parsePoly: parsePoly, giudicaMono: giudicaMono, giudicaPoly: giudicaPoly, casualeMono: casualeMono, rnd: rnd, pesca: pesca };
 })();

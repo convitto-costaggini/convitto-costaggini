@@ -110,7 +110,7 @@
         var rec = reciproca(f);
         add(passoFrac({
           titolo: cap + ': esponente negativo', ctx: math(potFr(f, k)), atteso: rec, esatta: true,
-          testo: 'L\'esponente è negativo: per eliminarlo si capovolge la frazione (si scambiano numeratore e denominatore). Che frazione ottieni?',
+          testo: 'L\'esponente è negativo. Per renderlo positivo si capovolge la frazione: il numero sopra va sotto e quello sotto va sopra. Che frazione ottieni?',
           aiuti: ['Il numeratore va al posto del denominatore e viceversa.', 'Scrivi ' + txf(rec) + ': l\'esponente poi diventa ' + (-k) + '.'],
           spiega: 'Un esponente negativo si trasforma in positivo capovolgendo la frazione: ora l\'esponente è ' + (-k) + '.',
           diag: function (v) {
@@ -132,12 +132,12 @@
         var pari = e % 2n === 0n;
         add(passoScelta({
           titolo: cap + ': il segno', ctx: math(potFr(b, e)), opzioni: [['+', 'positivo'], ['-', 'negativo']], atteso: pari ? '+' : '-',
-          testo: 'La base è negativa e l\'esponente è ' + e + '. Il risultato sarà positivo o negativo?',
-          aiuti: ['Una potenza è una moltiplicazione ripetuta: quanti fattori negativi ci sono?', 'Con un numero pari di fattori negativi il risultato è positivo; con un numero dispari è negativo. Qui i fattori sono ' + e + '.'],
+          testo: 'La base ha il segno meno e l\'esponente è ' + e + '. Il risultato è positivo o negativo?',
+          aiuti: ['Una potenza è una moltiplicazione ripetuta: quanti fattori negativi ci sono?', 'Conta i segni meno. Se il loro numero è pari, il risultato è positivo. Se è dispari, è negativo. Qui sono ' + e + '.'],
           spiega: 'L\'esponente ' + e + ' è ' + (pari ? 'pari: un numero pari di segni meno dà un risultato positivo.' : 'dispari: un numero dispari di segni meno dà un risultato negativo.')
         }));
       }
-      var mis = function (base) { return function (r) { return r === base * e ? 'Hai moltiplicato la base per l\'esponente. L\'esponente dice quante volte moltiplicare la base per sé stessa: ' + base + ' × ' + base + (e > 2n ? ' × …' : '') + '.' : null; }; };
+      var mis = function (base) { return function (r) { return r === base * e ? 'Hai moltiplicato la base per l\'esponente. L\'esponente dice quante volte moltiplicare la base per sé stessa: ' + base + ' · ' + base + (e > 2n ? ' · …' : '') + '.' : null; }; };
       if (b.d === 1n) {
         add(passoNum({
           titolo: cap + ': la potenza', ctx: math(potFr(b, e)), atteso: R.n,
@@ -189,23 +189,23 @@
         var kk1 = m / A.d, kk2 = m / B.d;
         add(passoNum({
           titolo: 'Il denominatore comune', ctx: intro, atteso: m,
-          testo: 'I denominatori sono diversi (' + A.d + ' e ' + B.d + '): per calcolare la ' + verbo + ' servono frazioni con lo stesso denominatore. Qual è il più piccolo numero divisibile sia per ' + A.d + ' sia per ' + B.d + ' (il m.c.m.)?',
+          testo: 'I denominatori sono diversi: ' + A.d + ' e ' + B.d + '. Per calcolare la ' + verbo + ' devono essere uguali. Qual è il mcm di ' + A.d + ' e ' + B.d + '? È il numero più piccolo che si divide per tutti e due.',
           aiuti: ['Scrivi i multipli di ' + A.d + ' e cerca il primo che è anche multiplo di ' + B.d + '.', 'Multipli di ' + A.d + ': ' + multipli(A.d, m) + '. Multipli di ' + B.d + ': ' + multipli(B.d, m) + '. Il primo in comune è ' + m + '.'],
-          spiega: 'Il m.c.m. di ' + A.d + ' e ' + B.d + ' è ' + m + ': sarà il denominatore comune.',
+          spiega: 'Il mcm di ' + A.d + ' e ' + B.d + ' è ' + m + ': sarà il denominatore comune.',
           diag: function (r) {
             if (r <= 0n) return 'Deve essere un numero positivo.';
             var a = r % A.d === 0n, b = r % B.d === 0n;
             if (a && b) return r === A.d * B.d && r !== m ? 'Va bene come denominatore comune, ma non è il più piccolo: cerca un numero minore, i calcoli saranno più facili.' : 'È un denominatore comune, ma non il più piccolo: ne esiste uno minore.';
             return 'Deve essere divisibile sia per ' + A.d + ' sia per ' + B.d + ' (' + (!a && !b ? 'questo non è divisibile per nessuno dei due' : a ? 'non è divisibile per ' + B.d : 'non è divisibile per ' + A.d) + ').';
           },
-          lav: math(eq(row(mt('m.c.m.'), par(mn(A.d) + mo(',') + mn(B.d))), mn(m)))
+          lav: math(eq(row(mt('mcm'), par(mn(A.d) + mo(',') + mn(B.d))), mn(m)))
         }));
         var tr = function (F0, kx, nome) {
           if (kx === 1n) return F0.n;
           add(passoNum({
             titolo: 'Trasforma la ' + nome + ' frazione', ctx: math(fr(F0)), atteso: F0.n * kx,
-            testo: 'Trasforma ' + txf(F0) + ' in una frazione con denominatore ' + m + '. Per ottenere ' + m + ' dal denominatore ' + F0.d + ' hai moltiplicato per ' + kx + ': quanto diventa il numeratore?',
-            aiuti: ['Quello che fai sotto lo devi fare anche sopra: moltiplica il numeratore per ' + kx + '.', tx(F0.n) + ' × ' + kx + ' = ' + tx(F0.n * kx) + '.'],
+            testo: 'Trasforma ' + txf(F0) + ' in una frazione con denominatore ' + m + '. Sotto si moltiplica per ' + kx + ', perché ' + F0.d + ' · ' + kx + ' = ' + m + '. Fai lo stesso sopra: quanto diventa il numeratore?',
+            aiuti: ['Quello che fai sotto lo devi fare anche sopra: moltiplica il numeratore per ' + kx + '.', tx(F0.n) + ' · ' + kx + ' = ' + tx(F0.n * kx) + '.'],
             spiega: txf(F0) + ' = ' + tx(F0.n * kx) + '/' + m + ': una frazione equivalente, con il denominatore comune.',
             diag: function (r) { return r === F0.n ? 'Il numeratore è rimasto uguale: va moltiplicato per lo stesso numero del denominatore, altrimenti la frazione cambia valore.' : null; },
             lav: math(eq(fr(F0), mf(num(F0.n) + mo('·') + mn(kx), mn(F0.d) + mo('·') + mn(kx)), fr({ n: F0.n * kx, d: m })))
@@ -217,7 +217,7 @@
       var S = s > 0 ? N1 + N2 : N1 - N2;
       add(passoNum({
         titolo: s > 0 ? 'Somma i numeratori' : 'Sottrai i numeratori', ctx: math(row(fr({ n: N1, d: m }), mo(s > 0 ? '+' : '−'), parFr({ n: N2, d: m }))), atteso: S,
-        testo: 'Ora le frazioni hanno lo stesso denominatore (' + m + '): il denominatore resta, si ' + (s > 0 ? 'sommano' : 'sottraggono') + ' i numeratori. Quanto fa ' + tx(N1) + op + (N2 < 0n ? '(' + tx(N2) + ')' : N2) + '?',
+        testo: 'Ora il denominatore è uguale: ' + m + '. Resta così. Si ' + (s > 0 ? 'sommano' : 'sottraggono') + ' solo i numeratori. Quanto fa ' + tx(N1) + op + (N2 < 0n ? '(' + tx(N2) + ')' : N2) + '?',
         aiuti: ['Calcola solo i numeratori; il denominatore ' + m + ' non cambia.', tx(N1) + op + (N2 < 0n ? '(' + tx(N2) + ')' : N2) + ' = ' + tx(S) + '.'],
         spiega: 'Il nuovo numeratore è ' + tx(S) + ', il denominatore resta ' + m + ': ' + txf({ n: S, d: m }) + '.',
         diag: function (r) {
@@ -242,7 +242,7 @@
         if (g <= 1n) return 1n;
         add(passoNum({
           titolo: 'Semplifica in croce', ctx: ctx, atteso: g,
-          testo: 'Prima di moltiplicare conviene semplificare «in croce»: il numeratore ' + tx(x) + ' e il denominatore ' + y + ' (' + nx + ' con ' + ny + ') hanno un fattore in comune. Per quale numero li dividi? (scegli il più grande possibile)',
+          testo: 'Prima di moltiplicare rendi i numeri più piccoli. Guarda il ' + nx + ', ' + tx(x) + ', e il ' + ny + ', ' + y + '. Qual è il numero più grande che li divide tutti e due?',
           aiuti: ['Cerca un numero maggiore di 1 che divida sia ' + abs(x) + ' sia ' + y + '.', 'Il numero è ' + g + ': ' + tx(x) + ' : ' + g + ' = ' + tx(x / g) + ' e ' + y + ' : ' + g + ' = ' + y / g + '.'],
           spiega: 'Dividendo ' + abs(x) + ' e ' + y + ' per ' + g + ' le frazioni diventano più semplici e il prodotto non cambia.',
           diag: function (r) {
@@ -258,15 +258,15 @@
       var segno = (a < 0n || c < 0n) ? ' Attenzione al segno: due segni uguali danno +, segni diversi danno −.' : '';
       add(passoNum({
         titolo: 'Il numeratore del prodotto', ctx: math(row(fr({ n: a2, d: b2 }), mo('·'), parFr({ n: c2, d: d2x }))), atteso: a2 * c2,
-        testo: 'Moltiplica i numeratori: quanto fa ' + tx(a2) + ' × ' + (c2 < 0n ? '(' + tx(c2) + ')' : c2) + '?' + segno,
-        aiuti: ['Moltiplica i due numeri sopra la linea di frazione.' + segno, tx(a2) + ' × ' + (c2 < 0n ? '(' + tx(c2) + ')' : c2) + ' = ' + tx(a2 * c2) + '.'],
+        testo: 'Moltiplica i numeratori: quanto fa ' + tx(a2) + ' · ' + (c2 < 0n ? '(' + tx(c2) + ')' : c2) + '?' + segno,
+        aiuti: ['Moltiplica i due numeri sopra la linea di frazione.' + segno, tx(a2) + ' · ' + (c2 < 0n ? '(' + tx(c2) + ')' : c2) + ' = ' + tx(a2 * c2) + '.'],
         spiega: 'Il numeratore del prodotto è ' + tx(a2 * c2) + '.',
         diag: function (r) { return r === -(a2 * c2) ? 'Il valore è giusto ma il segno no: due segni uguali danno +, segni diversi danno −.' : null; }
       }));
       add(passoNum({
         titolo: 'Il denominatore del prodotto', ctx: math(row(fr({ n: a2, d: b2 }), mo('·'), parFr({ n: c2, d: d2x }))), atteso: b2 * d2x,
-        testo: 'Ora i denominatori: quanto fa ' + b2 + ' × ' + d2x + '?',
-        aiuti: ['Moltiplica i due numeri sotto la linea di frazione.', b2 + ' × ' + d2x + ' = ' + b2 * d2x + '.'],
+        testo: 'Ora i denominatori: quanto fa ' + b2 + ' · ' + d2x + '?',
+        aiuti: ['Moltiplica i due numeri sotto la linea di frazione.', b2 + ' · ' + d2x + ' = ' + b2 * d2x + '.'],
         spiega: 'Il prodotto è ' + txf({ n: a2 * c2, d: b2 * d2x }) + '.',
         lav: math(eq(row(fr(A), mo('·'), parFr(B)), mf(num(a2) + mo('·') + parNum(c2), mn(b2) + mo('·') + mn(d2x)), fr({ n: a2 * c2, d: b2 * d2x })))
       }));
@@ -280,10 +280,10 @@
     else {
       var Yr = reciproca(Y);
       add(passoFrac({
-        titolo: 'Il reciproco', ctx: math(row(fr(X), mo(':'), parFr(Y))), atteso: Yr, esatta: true,
-        testo: 'Dividere per una frazione equivale a moltiplicare per la sua reciproca. Qual è la reciproca di ' + txf(Y) + '? (si scambiano numeratore e denominatore; il segno resta al numeratore)',
-        aiuti: ['Il numeratore diventa denominatore e il denominatore diventa numeratore.', 'La reciproca è ' + txf(Yr) + '.'],
-        spiega: 'Ora si moltiplica: ' + txf(X) + ' × ' + txf(Yr) + '.',
+        titolo: 'Capovolgi la seconda frazione', ctx: math(row(fr(X), mo(':'), parFr(Y))), atteso: Yr, esatta: true,
+        testo: 'Per dividere si capovolge la seconda frazione. Poi si moltiplica. Capovolgi ' + txf(Y) + ': che cosa ottieni?' + (Y.d === 1n ? ' Ricorda: ' + txf(Y) + ' ha 1 come denominatore.' : '') + (Y.n < 0n ? ' Il segno meno resta sopra.' : ''),
+        aiuti: ['Il numeratore diventa denominatore e il denominatore diventa numeratore.', 'La frazione capovolta è ' + txf(Yr) + '.'],
+        spiega: 'Ora si moltiplica: ' + txf(X) + ' · ' + txf(Yr) + '.',
         diag: function (v) {
           if (uguali(v, X) || uguali(v, reciproca(X))) return 'Si capovolge la seconda frazione (quella per cui si divide), non la prima.';
           if (uguali(v, Y)) return 'La frazione è rimasta com\'era: vanno scambiati numeratore e denominatore.';

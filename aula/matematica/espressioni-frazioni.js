@@ -90,7 +90,7 @@
     $('fd-fig').innerHTML = svg;
     var p = E.red(a * c, b * d), ridotta = p.n !== a * c;
     $('fd-lettura').innerHTML = '<p>I quadretti scuri sono <strong>' + a * c + '</strong> su <strong>' + b * d + '</strong>.</p>' +
-      M('<mrow>' + mfr(a, b) + '<mo>×</mo>' + mfr(c, d) + '<mo>=</mo>' + mfr(a + '·' + c, b + '·' + d) + '<mo>=</mo>' + mfr(a * c, b * d) + (ridotta ? '<mo>=</mo>' + (p.d === 1 ? '<mn>' + p.n + '</mn>' : mfr(p.n, p.d)) : '') + '</mrow>', true) +
+      M('<mrow>' + mfr(a, b) + '<mo>×</mo>' + mfr(c, d) + '<mo>=</mo>' + mfr(a + ' × ' + c, b + ' × ' + d) + '<mo>=</mo>' + mfr(a * c, b * d) + (ridotta ? '<mo>=</mo>' + (p.d === 1 ? '<mn>' + p.n + '</mn>' : mfr(p.n, p.d)) : '') + '</mrow>', true) +
       '<p>Numeratore per numeratore, denominatore per denominatore: ecco perché la «frazione di una frazione» si calcola <strong>moltiplicando</strong>.' + (ridotta ? ' Poi si riduce ai minimi termini.' : '') + '</p>';
   }
   ['fd-a', 'fd-b', 'fd-c', 'fd-d'].forEach(function (id) {
@@ -112,21 +112,22 @@
 
   /* ════════ 3 · TRE STRADE ════════ */
   var PIATTI = [
-    { cosa: 'una teglia di lasagne', un: 'porzioni', mang: 'la mensa ne mangia', avanza: 'Dopo il pranzo avanzano' },
-    { cosa: 'una crostata', un: 'fette', mang: 'a merenda se ne mangiano', avanza: 'Dopo cena avanzano' },
-    { cosa: 'una vaschetta di tiramisù', un: 'bicchierini', mang: 'in sala ne servono', avanza: 'Dopo il servizio avanzano' },
-    { cosa: 'una teglia di pizza', un: 'tranci', mang: 'i ragazzi ne mangiano', avanza: 'A fine serata avanzano' }
+    { cosa: 'teglia di lasagne', un: ['porzione', 'porzioni'], mang: ['La mensa ne mangia', 'La mensa ne mangia'], avanza: 'Dopo il pranzo' },
+    { cosa: 'crostata', un: ['fetta', 'fette'], mang: ['A merenda se ne mangia', 'A merenda se ne mangiano'], avanza: 'Dopo cena' },
+    { cosa: 'vaschetta di tiramisù', un: ['bicchierino', 'bicchierini'], mang: ['In sala se ne serve', 'In sala se ne servono'], avanza: 'Dopo il servizio' },
+    { cosa: 'teglia di pizza', un: ['trancio', 'tranci'], mang: ['I ragazzi ne mangiano', 'I ragazzi ne mangiano'], avanza: 'A fine serata' }
   ];
+  function iF(n, d) { return (n === 1 ? '' : 'i ') + F(n, d); }
   var ST = null;
   function stNuovo() {
     var b = rnd(2, 5), d = rnd(2, 5), a = rnd(1, b - 1), c = rnd(1, d - 1);
     ST = { p: pesca(PIATTI), a: a, b: b, c: c, d: d, N: b * d };
     ST.r = E.red(a * c, b * d);
-    $('st-testo').innerHTML = ST.p.avanza + ' i ' + F(a, b) + ' di ' + ST.p.cosa + '. ' + ST.p.mang[0].toUpperCase() + ST.p.mang.slice(1) + ' i ' + F(c, d) + ' di quello che avanza. <strong>Che frazione dell\'intera ' + ST.p.cosa.replace(/^(una|un)\s/, '') + ' viene mangiata?</strong>';
-    var N = ST.N, avanzo = ST.d * a;
-    $('st-p1').innerHTML = '<p class="mm-p">Dividi la teglia in <strong>' + b + ' colonne</strong> e <strong>' + d + ' righe</strong>: ' + N + ' quadretti tutti uguali. I ' + F(a, b) + ' che avanzano corrispondono a <strong>' + a + (a === 1 ? ' colonna' : ' colonne') + '</strong> (in verde). Di quelle, ne mangi i ' + F(c, d) + ': <strong>' + c + (c === 1 ? ' riga' : ' righe') + '</strong> su ' + d + ' (in giallo). I quadretti scuri, dove le due cose si sovrappongono, sono quelli mangiati: <strong>' + a * c + ' su ' + N + '</strong>.</p><div class="ef-teglia">' + areaSvg(a, b, c, d) + '</div>';
-    $('st-p2').innerHTML = '<p class="mm-p">Facciamo finta che ci siano <strong>' + N + ' ' + ST.p.un + '</strong> in tutto.</p><ol class="ef-ol"><li>Avanzano i ' + F(a, b) + ' di ' + N + ': ' + N + ' : ' + b + ' = ' + N / b + ', poi ' + N / b + ' · ' + a + ' = <strong>' + avanzo + ' ' + ST.p.un + '</strong>.</li><li>Ne mangiano i ' + F(c, d) + ' di ' + avanzo + ': ' + avanzo + ' : ' + d + ' = ' + avanzo / d + ', poi ' + avanzo / d + ' · ' + c + ' = <strong>' + avanzo / d * c + ' ' + ST.p.un + '</strong>.</li><li>Su ' + N + ' ' + ST.p.un + ' ne sono mangiati ' + avanzo / d * c + ': ' + M(mfr(a * c, N) + (ST.r.n !== a * c ? '<mo>=</mo>' + mfr(ST.r.n, ST.r.d) : '')) + '.</li></ol>';
-    $('st-p3').innerHTML = '<p class="mm-p">«Di» tra due frazioni significa <strong>per</strong>. Si moltiplicano i numeratori tra loro e i denominatori tra loro, poi si riduce.</p>' + M('<mrow>' + mfr(a, b) + '<mo>×</mo>' + mfr(c, d) + '<mo>=</mo>' + mfr(a * c, b * d) + (ST.r.n !== a * c ? '<mo>=</mo>' + mfr(ST.r.n, ST.r.d) : '') + '</mrow>', true) + '<p class="mm-p">È la stessa cosa dei quadretti scuri e dei ' + avanzo / d * c + ' su ' + N + ' di prima, senza dover disegnare né scegliere un numero di porzioni.</p>';
+    $('st-testo').innerHTML = ST.p.avanza + (a === 1 ? ' avanza ' : ' avanzano ') + iF(a, b) + ' di una ' + ST.p.cosa + '. ' + ST.p.mang[c === 1 ? 0 : 1] + ' ' + iF(c, d) + ' <strong>di quello che avanza</strong>. Che frazione dell\'intera ' + ST.p.cosa + ' viene mangiata?';
+    var N = ST.N, avanzo = d * a, mg = a * c, q = function (n) { return n + ' ' + ST.p.un[n === 1 ? 0 : 1]; }, rid = ST.r.n !== mg ? '<mo>=</mo>' + mfr(ST.r.n, ST.r.d) : '';
+    $('st-p1').innerHTML = '<ol class="ef-ol"><li>Dividi il disegno in <strong>' + b + ' colonne</strong> e <strong>' + d + ' righe</strong>: sono ' + N + ' quadretti uguali.</li><li>Quello che avanza è ' + F(a, b) + ': <strong>' + a + (a === 1 ? ' colonna' : ' colonne') + '</strong> su ' + b + ' (in verde).</li><li>Di questa parte si mangia ' + F(c, d) + ': <strong>' + c + (c === 1 ? ' riga' : ' righe') + '</strong> su ' + d + ' (in giallo).</li><li>I quadretti scuri sono in tutte e due le parti: sono quelli mangiati. Contali: <strong>' + mg + ' su ' + N + '</strong>.</li></ol><div class="ef-teglia">' + areaSvg(a, b, c, d) + '</div>';
+    $('st-p2').innerHTML = '<p class="mm-p">Facciamo finta che in tutto ci siano <strong>' + q(N) + '</strong>.</p><ol class="ef-ol"><li>Quanto avanza? ' + F(a, b) + ' di ' + N + '.<br>' + N + ' : ' + b + ' = ' + N / b + ', poi ' + N / b + ' × ' + a + ' = <strong>' + q(avanzo) + '</strong>.</li><li>Quanto si mangia? ' + F(c, d) + ' di ' + avanzo + '.<br>' + avanzo + ' : ' + d + ' = ' + avanzo / d + ', poi ' + avanzo / d + ' × ' + c + ' = <strong>' + q(mg) + '</strong>.</li><li>Quindi si mangia ' + mg + ' su ' + N + ': ' + M(mfr(mg, N) + rid) + '.</li></ol>';
+    $('st-p3').innerHTML = '<p class="mm-p">«Di» tra due frazioni vuol dire <strong>per</strong>. Moltiplica sopra per sopra e sotto per sotto. ' + (rid ? 'Poi semplifica.' : '') + '</p>' + M('<mrow>' + mfr(a, b) + '<mo>×</mo>' + mfr(c, d) + '<mo>=</mo>' + mfr(mg, N) + rid + '</mrow>', true) + '<p class="mm-p">È lo stesso risultato delle altre due strade, ma con un conto solo.</p>';
     stTab(1, false);
     $('st-n').value = ''; $('st-d').value = ''; $('st-fb').textContent = ''; $('st-fb').className = 'fz-fb';
   }
@@ -153,7 +154,7 @@
     ev.preventDefault();
     var v = leggiFr($('st-n').value, $('st-d').value), fb = $('st-fb');
     if (!v) { fb.className = 'fz-fb no'; fb.textContent = 'Scrivi numeratore e denominatore con numeri interi.'; return; }
-    if (v.n === ST.r.n && v.d === ST.r.d) { fb.className = 'fz-fb si'; fb.innerHTML = 'Esatto! ' + fr(ST.r) + ' dell\'intera teglia. Tre strade, un solo risultato.' + sblocca(3); }
+    if (v.n === ST.r.n && v.d === ST.r.d) { fb.className = 'fz-fb si'; fb.innerHTML = 'Esatto! ' + fr(ST.r) + ' dell\'intera ' + ST.p.cosa + '. Tre strade, un solo risultato.' + sblocca(3); }
     else if (v.n * ST.r.d === ST.r.n * v.d) { fb.className = 'fz-fb mezzo'; fb.textContent = 'Il valore è giusto, ma si può ridurre ancora ai minimi termini.'; }
     else { fb.className = 'fz-fb no'; fb.textContent = 'Non ancora. Prova una delle tre strade: la più sicura all\'inizio è la seconda, con i numeri veri.'; }
   });
@@ -218,28 +219,29 @@
       h += '<form class="mm-tf ef-exf" novalidate><div class="tt-fi"><label for="ex-n">Numeratore</label><input id="ex-n" type="text" inputmode="numeric" autocomplete="off"/><span class="fz-barra" aria-hidden="true"></span><label for="ex-d">Denominatore</label><input id="ex-d" type="text" inputmode="numeric" autocomplete="off"/></div><button type="submit" class="fz-btn">Controlla</button></form>';
     }
     h += '<p class="fz-fb ' + (cls || '') + '" id="ex-fb" role="status">' + (msg || '') + '</p><div class="fz-azioni">';
-    if (!EX.ok) h += '<button type="button" class="fz-btn sec" id="ex-guida">Guidami passo passo</button><button type="button" class="fz-btn sec" id="ex-sol">Mostra il risultato</button>';
-    h += '<button type="button" class="fz-btn' + (EX.ok ? '' : ' sec') + '" id="ex-nuovo">Un altro esercizio</button></div>';
+    if (!EX.ok) h += '<button type="button" class="fz-btn sec" id="ex-guida">Guidami passo passo</button>';
+    if (EX.ok || EX.tent) h += '<button type="button" class="fz-btn sec" id="ex-sol">Spiegami la soluzione</button>';
+    h += '<button type="button" class="fz-btn' + (EX.ok ? '' : ' sec') + '" id="ex-nuovo">Un altro esercizio</button></div><div id="ex-solbox" hidden></div>';
     exA.innerHTML = h;
   }
-  function exNuovo() { EX.t = E.genera(+$('ex-liv').value); EX.ok = false; exDisegna(); }
+  function exNuovo() { EX.t = E.genera(+$('ex-liv').value); EX.ok = false; EX.tent = 0; exDisegna(); }
   exA.addEventListener('submit', function (ev) {
     ev.preventDefault();
     var r = E.valore(EX.t), v = leggiFr($('ex-n').value, $('ex-d').value);
     if (!v) { exDisegna('Scrivi numeratore e denominatore con numeri interi (se il risultato è intero, lascia vuoto il denominatore).', 'no'); return; }
     var g = E.giudicaFr({ n: String(v.n), d: String(v.d) }, r, null);
     if (g.ok) { EX.ok = true; EX.n++; $('ex-conta').textContent = 'Esercizi risolti in questa visita: ' + EX.n; exDisegna('Esatto! ' + fr(r) + '. Bravo!', 'si'); exA.querySelector('#ex-nuovo').focus(); }
-    else { var nn = $('ex-n').value, dd = $('ex-d').value; exDisegna(g.msg === 'Non ancora: ricontrolla il calcolo.' ? 'Non ancora. Se non sai da dove cominciare, premi «Guidami passo passo»: ti faccio fare una cosa alla volta.' : g.msg, 'no'); $('ex-n').value = nn; $('ex-d').value = dd; $('ex-n').focus(); }
+    else { EX.tent++; var nn = $('ex-n').value, dd = $('ex-d').value; exDisegna(g.msg === 'Non ancora: ricontrolla il calcolo.' ? 'Non ancora. Puoi riprovare, farti guidare o guardare la soluzione spiegata.' : g.msg, 'no'); $('ex-n').value = nn; $('ex-d').value = dd; $('ex-n').focus(); }
   });
   exA.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b) return;
     if (b.id === 'ex-nuovo') { exNuovo(); exA.querySelector('input').focus(); }
-    if (b.id === 'ex-sol') { exDisegna('Il risultato è ' + fr(E.valore(EX.t)) + '. Vuoi vedere come si arriva? Premi «Guidami passo passo».', 'mezzo'); }
+    if (b.id === 'ex-sol') { b.hidden = true; SOLUZIONE.mostra($('ex-solbox'), E.soluzione(EX.t)); }
     if (b.id === 'ex-guida') { $('tu-liv').value = $('ex-liv').value; avviaTutor(EX.t, true); }
   });
   $('ex-liv').addEventListener('change', exNuovo);
   exNuovo();
-  if (window.TB) TB.scheda({ titolo: 'Espressioni con le frazioni', genera: function (t, l) { var x = E.genera(l); return { html: E.math(x, null, true), rivela: function () { return fr(E.valore(x)); } }; } });
+  if (window.TB) TB.scheda({ titolo: 'Espressioni con le frazioni', spiega: true, genera: function (t, l) { var x = E.genera(l); return { html: E.math(x, null, true), rivela: function () { return fr(E.valore(x)); }, soluzione: function () { return E.soluzione(x); } }; } });
 
   /* ════════ 7 · MISSIONE ════════ */
   var RIP = [
@@ -247,16 +249,24 @@
     { d: 'Quanto fa la metà di 1/3?', o: ['1/6', '2/3', '1/5'], g: 0, s: '1/2 × 1/3 = 1/6.' },
     { d: '1/2 + 1/4 × 2 fa…', o: ['3/2', '1', '1/4'], g: 1, s: 'Prima 1/4 × 2 = 1/2, poi 1/2 + 1/2 = 1.' },
     { d: '(1/2 + 1/4) × 2 fa…', o: ['3/2', '1', '3/8'], g: 0, s: 'Prima la parentesi: 3/4, poi × 2 = 3/2.' },
-    { d: 'Per dividere per una frazione si…', o: ['capovolge la prima e si moltiplica', 'capovolge la seconda e si moltiplica', 'sottraggono i numeratori'], g: 1, s: 'a/b : c/d = a/b × d/c.' },
+    { d: 'Per dividere per una frazione si…', o: ['capovolge la prima e si moltiplica', 'capovolge la seconda e si moltiplica', 'sottraggono i numeratori'], g: 1, s: 'Si capovolge la seconda frazione. Per esempio 1/2 : 1/8 = 1/2 × 8/1 = 4.' },
     { d: 'La linea di frazione grande è…', o: ['una moltiplicazione', 'una divisione', 'una somma'], g: 1, s: 'Una linea di frazione è una divisione.' }
   ];
   var MISS = [
-    { att: [1, 2], testo: 'In frigo avanzano i 3/4 di una torta. A merenda ne mangi i 2/3 di quel che avanza. Che frazione della torta intera hai mangiato?', hint: 'La frazione «di» una frazione si calcola con il prodotto: 3/4 × 2/3.', dopo: '3/4 × 2/3 = 6/12 = 1/2: hai mangiato metà della torta intera.' },
+    { att: [1, 2], testo: 'In frigo avanzano i 3/4 di una torta. A merenda mangi i 2/3 di quello che avanza. Che frazione della torta intera hai mangiato?', hint: '«Di» tra due frazioni vuol dire per: 3/4 × 2/3.', dopo: '3/4 × 2/3 = 6/12 = 1/2: hai mangiato metà della torta intera.' },
     { att: [1, 6], testo: 'Un barista usa 1/3 di un barattolo di sciroppo per un cocktail. Per decorare ne serve la metà di questa quantità. Che frazione del barattolo serve per decorare?', hint: 'La metà di 1/3 è 1/2 × 1/3.', dopo: '1/2 × 1/3 = 1/6 del barattolo.' },
-    { att: [3, 2], testo: 'Per il pane servono 1/2 kg di farina e 1/4 kg di semola. Per fare due teglie si raddoppia tutto: (1/2 + 1/4) × 2. Quanti kg di farine in tutto?', hint: 'Prima la parentesi: 1/2 + 1/4 con denominatore comune 4.', dopo: '1/2 + 1/4 = 3/4 e 3/4 × 2 = 3/2 kg, cioè un chilo e mezzo.' },
+    { att: [3, 2], testo: 'Per il pane servono 1/2 kg di farina e 1/4 kg di semola. Per fare due teglie si raddoppia tutto: (1/2 + 1/4) × 2. Quanti kg servono in tutto?', hint: 'Prima la parentesi: 1/2 + 1/4 con denominatore comune 4.', dopo: '1/2 + 1/4 = 3/4 e 3/4 × 2 = 3/2 kg, cioè un chilo e mezzo.' },
     { att: [1, 1], testo: 'Tiramisù: 1/2 l di panna per la base e poi 2 strati da 1/4 l ciascuno. Quanti litri in tutto? L\'espressione è 1/2 + 2 × 1/4.', hint: 'La moltiplicazione viene prima della somma: calcola 2 × 1/4.', dopo: '2 × 1/4 = 1/2 e 1/2 + 1/2 = 1: un litro, non 3/2.' },
     { att: [4, 1], testo: 'Hai 1/2 l di olio e riempi bottigliette da 1/8 l. Quante bottigliette riempi? Scrivi l\'espressione come frazione a più piani: (1/2) diviso (1/8).', hint: 'La linea di frazione grande è una divisione: 1/2 : 1/8 = 1/2 × 8/1.', dopo: '1/2 : 1/8 = 1/2 × 8 = 4 bottigliette.' }
   ];
+  var N = E.N, O = E.O, SP = SOLUZIONE.sp;
+  [ [O('×', N(3, 4), N(2, 3)), 'Trova l\'operazione', 'Mangi una parte <strong>di</strong> quello che avanza. «Di» tra due frazioni vuol dire per.', 'della torta', 'dividi la torta in 4 fette: ne avanzano 3. Tu mangi i 2/3 di 3 fette, cioè 2 fette. E 2 fette su 4 sono metà torta.'],
+    [O('×', N(1, 2), N(1, 3)), 'Trova l\'operazione', 'La metà è 1/2. Serve 1/2 <strong>di</strong> 1/3, e «di» vuol dire per.', 'del barattolo', 'due parti da 1/6 fanno 2/6, cioè 1/3. È la quantità di partenza.'],
+    [O('×', O('+', N(1, 2), N(1, 4)), N(2, 1)), 'Leggi l\'espressione', 'Prima si mettono insieme farina e semola. Poi si raddoppia, cioè si moltiplica per 2.', 'kg', 'il doppio di 1/2 kg è 1 kg. Il doppio di 1/4 kg è 1/2 kg. In tutto fa 1 kg e mezzo, cioè 3/2 kg.'],
+    [O('+', N(1, 2), O('×', N(2, 1), N(1, 4))), 'Leggi l\'espressione', 'Alla panna della base si aggiunge quella dei 2 strati. Gli strati sono 2 e ognuno ha 1/4 l.', 'litro', 'in millilitri: 500 per la base, 250 e 250 per gli strati. In tutto 1000 ml, cioè 1 litro.'],
+    [E.Fb(N(1, 2), N(1, 8)), 'Scrivi l\'espressione', 'Vuoi sapere quante volte 1/8 sta in 1/2: è una divisione. Con la linea di frazione grande, 1/2 va sopra e 1/8 va sotto.', 'bottigliette', '4 bottigliette da 1/8 fanno 4/8, cioè 1/2 litro. Torna.']
+  ].forEach(function (x, i) { MISS[i].sol = function () { return E.soluzione(x[0], [SP(x[1], x[2], E.math(x[0]))], x[3], x[4], 'Prova:'); }; });
+  E.MISS = MISS;
   var MI = { i: 0, fatto: false, errori: 0 }, miA = $('mi-area');
   function miDisegna(msg, cls) {
     var n = MISS.length;
@@ -270,6 +280,7 @@
     if (!MI.fatto) h += '<form class="mm-tf" id="mi-f" novalidate><div class="tt-fi"><label for="mi-n">Numeratore</label><input id="mi-n" type="text" inputmode="numeric" autocomplete="off"/><span class="fz-barra" aria-hidden="true"></span><label for="mi-d">Denominatore</label><input id="mi-d" type="text" inputmode="numeric" autocomplete="off"/></div><button type="submit" class="fz-btn">Controlla</button></form><p class="mm-p" style="margin-top:.6rem">Se il risultato è un numero intero, lascia vuoto il denominatore.</p><div class="fz-azioni"><button type="button" class="fz-btn sec" id="mi-aiuto">Suggerimento</button></div>';
     h += '<p class="fz-fb ' + (cls || '') + '" id="mi-fb" role="status" aria-live="polite">' + (msg || '') + '</p>';
     if (MI.fatto) h += '<div class="fz-azioni"><button type="button" class="fz-btn" id="mi-avanti">' + (MI.i + 1 >= n ? 'Concludi' : 'Avanti') + '</button></div>';
+    h += '<div class="fz-azioni"><button type="button" class="fz-btn sec" id="mi-spiega"' + (MI.fatto ? '' : ' hidden') + '>Spiegami la soluzione</button></div><div id="mi-spiegazione" hidden></div>';
     miA.innerHTML = h;
   }
   miA.addEventListener('submit', function (ev) {
@@ -278,14 +289,16 @@
     if (!v) { f.className = 'fz-fb no'; f.textContent = 'Scrivi numeratore e denominatore con numeri interi.'; return; }
     if (v.n * m.att[1] === m.att[0] * v.d) {
       if (v.n === m.att[0] && v.d === m.att[1]) { MI.fatto = true; miDisegna('Esatto! ' + m.dopo, 'si'); miA.querySelector('#mi-avanti').focus(); return; }
-      f.className = 'fz-fb mezzo'; f.textContent = 'Il valore è giusto, ma va ridotto ai minimi termini.'; return;
+      f.className = 'fz-fb mezzo'; f.textContent = 'Il valore è giusto, ma va ridotto ai minimi termini.'; if ($('mi-spiegazione').hidden) $('mi-spiega').hidden = false; return;
     }
-    MI.errori++; f.className = 'fz-fb no'; f.textContent = 'Non ancora: rileggi il problema con calma e prova a ricavare l\'espressione.';
+    MI.errori++; f.className = 'fz-fb no'; f.textContent = 'Non ancora: rileggi il problema con calma. Puoi guardare il suggerimento o la soluzione spiegata.';
+    if ($('mi-spiegazione').hidden) $('mi-spiega').hidden = false;
   });
   miA.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b) return;
     if (b.id === 'mi-ricomincia') { MI = { i: 0, fatto: false, errori: 0 }; miDisegna(); return; }
     if (b.id === 'mi-avanti') { MI.i++; MI.fatto = false; miDisegna(); var x = miA.querySelector('input,button'); if (x) x.focus(); return; }
+    if (b.id === 'mi-spiega') { b.hidden = true; SOLUZIONE.mostra($('mi-spiegazione'), MISS[MI.i].sol()); return; }
     if (b.id === 'mi-aiuto') { var f = $('mi-fb'); f.className = 'fz-fb mezzo'; f.textContent = MISS[MI.i].hint; }
   });
   miDisegna();

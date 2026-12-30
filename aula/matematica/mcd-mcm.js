@@ -27,7 +27,7 @@
   function fattHtml(f) {
     var k = primiDi(f);
     if (!k.length) return '1';
-    return k.map(function (p) { return f[p] > 1 ? p + '<sup>' + f[p] + '</sup>' : String(p); }).join('·');
+    return k.map(function (p) { return f[p] > 1 ? p + '<sup>' + f[p] + '</sup>' : String(p); }).join(' · ');
   }
   function fH(n) { return fattHtml(fattori(n)); }
   function prodotto(f) { return primiDi(f).reduce(function (s, p) { return s * Math.pow(p, f[p]); }, 1); }
@@ -48,6 +48,7 @@
   function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
   function pesca(a) { return a[Math.floor(Math.random() * a.length)]; }
   function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function il(n) { return (/^(1|8\d*|11|11\d{3})$/.test(String(n)) ? 'l\'' : 'il ') + n; }   // il 7, l'8, l'11
   function intero(s) { s = String(s == null ? '' : s).replace(/[\s.']/g, ''); return /^\d+$/.test(s) ? parseInt(s, 10) : null; }
 
   /* lettura di una scomposizione scritta dallo studente: 2^2*3*5, 2²·3·5, 2x2x3x5, 2 2 3 5 */
@@ -107,7 +108,7 @@
 
   var PROB = {
     mcd: [
-      function (a, b) { return { t: 'In sala hai ' + a + ' grissini e ' + b + ' crostini. Vuoi preparare dei cestini tutti uguali (stesso numero di grissini e stesso numero di crostini in ognuno), usando tutto e facendone il più possibile. Quanti cestini prepari?', u: 'cestini' }; },
+      function (a, b) { return { t: 'In sala hai ' + a + ' grissini e ' + b + ' crostini. Vuoi preparare dei cestini tutti uguali. Devi usare tutto e fare più cestini possibile. Quanti cestini prepari?', u: 'cestini' }; },
       function (a, b) { return { t: 'Due strisce di pasta sfoglia sono lunghe ' + a + ' cm e ' + b + ' cm. Vanno tagliate in pezzi tutti uguali, i più lunghi possibile, senza scarti. Quanto è lungo ogni pezzo?', u: 'cm' }; },
       function (a, b) { return { t: 'Per il buffet ci sono ' + a + ' bignè al cioccolato e ' + b + ' alla crema. Vuoi vassoi tutti uguali, il maggior numero possibile, senza che avanzi nessun bignè. Quanti vassoi?', u: 'vassoi' }; },
       function (a, b) { return { t: 'Il pavimento del magazzino misura ' + a + ' dm per ' + b + ' dm. Vuoi coprirlo con mattonelle quadrate tutte uguali, le più grandi possibile, senza tagliarne nessuna. Quanto misura il lato di ogni mattonella?', u: 'dm' }; }
@@ -115,7 +116,7 @@
     mcm: [
       function (a, b) { return { t: 'In cucina un timer suona ogni ' + a + ' minuti e un altro ogni ' + b + ' minuti. Partono insieme. Dopo quanti minuti suonano di nuovo insieme?', u: 'minuti' }; },
       function (a, b) { return { t: 'Il fornaio passa ogni ' + a + ' giorni, il fruttivendolo ogni ' + b + ' giorni. Oggi sono passati tutti e due. Fra quanti giorni li vedrai di nuovo lo stesso giorno?', u: 'giorni' }; },
-      function (a, b) { return { t: 'I tovaglioli si comprano in pacchi da ' + a + ', i sottopiatti in confezioni da ' + b + '. Vuoi lo stesso numero di tovaglioli e di sottopiatti, senza avanzi, comprando il meno possibile. Quanti pezzi per tipo?', u: 'pezzi' }; },
+      function (a, b) { return { t: 'I tovaglioli si comprano in pacchi da ' + a + ', i sottopiatti in confezioni da ' + b + '. Vuoi lo stesso numero di tovaglioli e di sottopiatti, e vuoi comprarne il meno possibile. Quanti tovaglioli compri?', u: 'tovaglioli' }; },
       function (a, b, c) { return c ? { t: 'Tre camerieri fanno il giro dei tavoli: Luca ogni ' + a + ' minuti, Sara ogni ' + b + ', Ahmed ogni ' + c + '. Partono insieme dal bancone. Dopo quanti minuti si ritrovano tutti e tre al bancone?', u: 'minuti' } : { t: 'Luca fa il giro dei tavoli ogni ' + a + ' minuti, Sara ogni ' + b + '. Partono insieme dal bancone. Dopo quanti minuti si ritrovano al bancone?', u: 'minuti' }; }
     ]
   };
@@ -156,21 +157,47 @@
   }
 
   /* la soluzione scritta, a passi, per qualunque esercizio */
-  function soluzione(q) {
-    var S = window.SOLUZIONE, p = function (t) { return '<p class="mm-p">' + t + '</p>'; };
+  function soluzione(q) { /* a passi: titolo, perché, conto; in fondo la prova */
+    var S = window.SOLUZIONE, sp = S.sp;
     if (q.tipo === 'primo') {
-      var rq = Math.floor(Math.sqrt(q.n));
-      if (primo(q.n)) return S.passi('', [['Prova a dividere', p('Prova con i primi 2, 3, 5, 7… fino a ' + rq + ' (oltre, il quadrato supera ' + q.n + '): nessuno divide ' + q.n + '.')]], q.n + ' è primo');
-      var d = minDiv(q.n);
-      return S.passi('', [['Cerca un divisore', p(q.n + ' : ' + d + ' = ' + (q.n / d) + ', senza resto.')]], q.n + ' non è primo: ' + q.n + ' = ' + fH(q.n));
+      var n = q.n, d = minDiv(n), righe = [], ultimo = 0, prossimo, p;
+      for (p = 2; p <= d && (p * p <= n || p === d) && p < n; p++) if (primo(p)) { righe.push(n + ' : ' + p + ' = ' + Math.floor(n / p) + ', resto ' + n % p); ultimo = p; }
+      if (righe.length > 9) righe = righe.slice(0, 4).concat(['… e così via …'], righe.slice(-2));
+      if (d !== n) return S.spiegata([
+        sp('Prova a dividere per i numeri primi', 'Si comincia dal più piccolo: 2, poi 3, 5, 7… Ci si ferma quando il resto è 0.', righe.join('<br>')),
+        sp('Guarda l\'ultimo resto', 'Il resto è 0: ' + n + ' si divide anche per ' + d + '. Un numero primo si divide solo per 1 e per sé stesso.', 'altro divisore: ' + d)
+      ], n + ' non è primo', n + ' = ' + d + ' · ' + n / d + '.');
+      for (prossimo = ultimo + 1; !primo(prossimo) || prossimo < 2; prossimo++);
+      return S.spiegata([
+        sp('Prova a dividere per i numeri primi', 'Si comincia dal più piccolo: 2, poi 3, 5, 7… Nessuna divisione ha resto 0.', righe.join('<br>')),
+        sp('Capisci quando fermarti', 'Il numero primo dopo è ' + prossimo + '. Moltiplicato per sé stesso supera ' + n + ': non serve più provare.', prossimo + ' · ' + prossimo + ' = ' + prossimo * prossimo)
+      ], n + ' è primo', n + ' si divide solo per 1 e per ' + n + '.', 'Che cosa significa:');
     }
-    if (q.tipo === 'scomponi') return S.passi('', [['Dividi per i primi', colonna(q.n) + p('Ogni volta dividi per il primo più piccolo possibile, fino ad arrivare a 1.')], ['Raccogli i fattori', p('I fattori sono i numeri a destra; quelli uguali si scrivono come potenza.')]], q.n + ' = ' + fH(q.n));
-    var l = q.nums, g = fattMcd(l), m = fattMcm(l), G = gcdL(l), Mm = lcmL(l), vuoleMcd = q.tipo === 'mcd' || q.serve === 'mcd', lista = [];
-    if (q.tipo === 'problema') lista.push(['Che cosa serve?', p(vuoleMcd ? 'Si divide in parti uguali, le più grandi possibile: serve il <strong>MCD</strong>.' : 'Qualcosa si ripete e si cerca quando coincide: serve il <strong>mcm</strong>.')]);
-    lista.push(['Scomponi ogni numero', '<ul class="mm-sol">' + l.map(function (x) { return '<li>' + x + ' = ' + fH(x) + '</li>'; }).join('') + '</ul>']);
-    if (vuoleMcd) lista.push(['Prendi i fattori comuni', p(primiDi(g).length ? 'Solo quelli comuni, con l\'esponente più piccolo: ' + fattHtml(g) + ' = ' + G + '.' : 'Non ci sono fattori in comune: il MCD è 1.')]);
-    else lista.push(['Prendi tutti i fattori', p('Tutti, una volta sola, con l\'esponente più grande: ' + fattHtml(m) + ' = ' + Mm + '.')]);
-    return S.passi('', lista, q.tipo === 'problema' ? q.ris + ' ' + esc(q.u) : (vuoleMcd ? 'MCD = ' + G : 'mcm = ' + Mm));
+    if (q.tipo === 'scomponi') {
+      var x = q.n, div = [], tutti = [], f = fattori(q.n), pot = primiDi(f).filter(function (k) { return f[k] > 1; });
+      while (x > 1) { var m1 = minDiv(x); div.push(x + ' : ' + m1 + ' = ' + x / m1); tutti.push(m1); x /= m1; }
+      return S.spiegata([
+        sp('Dividi per un numero primo alla volta', 'Usa sempre il numero primo più piccolo che va bene. Continua finché arrivi a 1.', div.join('<br>')),
+        ['Sul quaderno: la colonna', '<p class="mm-p">A sinistra i numeri da dividere. A destra i numeri primi che hai usato.</p>' + colonna(q.n)],
+        sp('Scrivi la moltiplicazione', 'Prendi i numeri della colonna di destra.', q.n + ' = ' + tutti.join(' · '))
+      ].concat(pot.length ? [sp('Usa le potenze', 'Un numero ripetuto si scrive una volta sola. L\'esponente dice quante volte c\'è.', pot.map(function (k) { return k + ' c\'è ' + f[k] + ' volte: ' + k + '<sup>' + f[k] + '</sup>'; }).join('<br>'))] : []),
+      q.n + ' = ' + fH(q.n), 'rifai la moltiplicazione: ' + tutti.join(' · ') + ' = ' + q.n + '.');
+    }
+    var l = q.nums, F = l.map(fattori), g = fattMcd(l), m = fattMcm(l), G = gcdL(l), Mm = lcmL(l), vuoleMcd = q.tipo === 'mcd' || q.serve === 'mcd', lista = [], R = vuoleMcd ? G : Mm, u = q.u ? ' ' + esc(q.u) : '';
+    function pt(k, e) { return e > 1 ? k + '<sup>' + e + '</sup>' : String(k); }
+    if (q.tipo === 'problema') lista.push(sp('Capisci che cosa serve', vuoleMcd ? 'Si divide in parti uguali, le più grandi o le più numerose possibile, senza avanzi. Serve il <strong>MCD</strong>.' : 'Qualcosa si ripete e si cerca la prima volta che coincide. Serve il <strong>mcm</strong>.', (vuoleMcd ? 'MCD' : 'mcm') + '(' + l.join(', ') + ')'));
+    lista.push(sp('Scomponi ogni numero', 'Scrivi ogni numero come moltiplicazione di numeri primi.', l.map(function (x) { return primo(x) ? x + ' è già primo' : x + ' = ' + fH(x); }).join('<br>')));
+    if (vuoleMcd) {
+      if (primiDi(g).length) {
+        lista.push(sp('Scegli i fattori comuni', 'Prendi solo i numeri primi che ci sono in <strong>tutte</strong> le scomposizioni. Per ognuno scegli l\'esponente <strong>più piccolo</strong>.', primiDi(g).map(function (k) { return il(k) + ' compare come ' + F.map(function (f) { return pt(k, f[k]); }).join(' e ') + ': prendi ' + pt(k, g[k]); }).join('<br>')));
+        lista.push(sp('Moltiplica', primiDi(g).length === 1 ? 'C\'è un solo fattore comune: il MCD è quello.' : 'Moltiplica tra loro i fattori scelti.', (fattHtml(g) === String(G) ? '' : fattHtml(g) + ' = ') + G));
+      } else lista.push(sp('Cerca i fattori comuni', 'Nessun numero primo compare in tutte le scomposizioni. L\'unico divisore comune è 1.', 'MCD = 1'));
+    } else {
+      lista.push(sp('Prendi tutti i fattori', 'Prendi <strong>tutti</strong> i numeri primi che vedi, una volta sola. Per ognuno scegli l\'esponente <strong>più grande</strong>.', primiDi(m).map(function (k) { var c = F.filter(function (f) { return f[k]; }); return il(k) + ' compare come ' + c.map(function (f) { return pt(k, f[k]); }).join(' e ') + ': prendi ' + pt(k, m[k]); }).join('<br>')));
+      lista.push(sp('Moltiplica', 'Moltiplica tra loro i fattori scelti.', (fattHtml(m) === String(Mm) ? '' : fattHtml(m) + ' = ') + Mm));
+    }
+    return S.spiegata(lista, q.tipo === 'problema' ? R + u : (vuoleMcd ? 'MCD = ' : 'mcm = ') + R,
+      (vuoleMcd ? R + ' divide tutti i numeri senza resto: ' + l.map(function (x) { return x + ' : ' + R + ' = ' + x / R; }).join('; ') : R + ' si divide per tutti i numeri senza resto: ' + l.map(function (x) { return R + ' : ' + x + ' = ' + R / x; }).join('; ')) + '.');
   }
   function colonna(n) {
     var h = '<table class="mm-col mm-col-s" aria-label="Colonna delle divisioni di ' + n + '">';
@@ -191,7 +218,7 @@
       return r.ok ? { ok: true, msg: q.n + ' = ' + fH(q.n) + '.' } : { ok: false, cls: 'no', msg: r.msg };
     }
     var x = intero(v), G = gcdL(q.nums), Mm = lcmL(q.nums), vuoleMcd = q.tipo === 'mcd' || q.serve === 'mcd', att = vuoleMcd ? G : Mm;
-    if (x === null) return { ok: false, cls: 'no', msg: 'Scrivi un numero intero.' };
+    if (x === null) return { ok: false, cls: 'no', msg: 'Scrivi solo un numero intero, senza parole né unità.' };
     if (x === att) return { ok: true, msg: q.tipo === 'problema' && q.u ? att + ' ' + esc(q.u) + '.' : '' };
     if (vuoleMcd && x === Mm) return { ok: false, cls: 'no', msg: 'Hai calcolato il mcm: qui serve il MCD (solo fattori comuni, esponente più piccolo).' };
     if (!vuoleMcd && x === G) return { ok: false, cls: 'no', msg: 'Hai calcolato il MCD: qui serve il mcm (tutti i fattori, esponente più grande).' };
@@ -383,39 +410,39 @@
       while (x > 1) { var p = minDiv(x); cat.push(x + ' : ' + p + ' = ' + x / p); x /= p; }
       passi.push({
         titolo: 'Scomponi ' + n, tipo: 'esp', primi: P,
-        testo: 'Scrivi ' + n + ' come prodotto di primi: metti l\'esponente di ogni primo (0 se non c\'è).',
+        testo: 'Scomponi ' + n + ' in numeri primi. In ogni casella scrivi quante volte hai diviso per quel numero. Se non hai mai diviso, scrivi 0.',
         verifica: function (v) {
           var p = prodotto(v);
           if (P.every(function (q) { return (v[q] || 0) === (F[k][q] || 0); })) return { ok: true };
           return { ok: false, msg: 'Con questi esponenti il prodotto fa ' + p + ', non ' + n + '.' };
         },
-        aiuti: ['Dividi ' + n + ' per il primo più piccolo che lo divide, poi continua con il risultato fino ad arrivare a 1. Conta quante volte hai diviso per ogni primo.', 'Le divisioni: ' + cat.join(', ') + '.'],
+        aiuti: ['Dividi ' + n + ' per il numero primo più piccolo che va bene. Poi dividi il risultato, e così via fino a 1. Conta quante volte hai usato ogni numero primo.', 'Le divisioni: ' + cat.join(', ') + '.'],
         rivela: function () { return n + ' = ' + fattHtml(F[k]); },
-        spiega: '',
+        spiega: 'Ogni esponente dice quante volte hai diviso per quel numero.',
         lav: n + ' = ' + fattHtml(F[k])
       });
     });
     passi.push({
       titolo: 'I fattori comuni', tipo: 'multi', primi: P,
-      testo: 'Quali primi compaiono in tutte le scomposizioni? Tocca quelli giusti (oppure «nessuno»), poi Controlla.',
+      testo: 'Quali numeri primi ci sono in tutte le scomposizioni? Tocca quelli giusti. Se non ce ne sono, tocca «nessuno». Poi premi Controlla.',
       verifica: function (v) {
         var ok = v.length === com.length && com.every(function (p) { return v.indexOf(p) >= 0; });
         if (ok) return { ok: true };
         var manca = com.filter(function (p) { return v.indexOf(p) < 0; }), troppo = v.filter(function (p) { return com.indexOf(p) < 0; });
-        return { ok: false, msg: troppo.length ? troppo.join(', ') + ' non compare in tutte le scomposizioni.' : 'Ne manca qualcuno: ' + (manca.length === 1 ? 'uno' : manca.length) + '.' };
+        return { ok: false, msg: troppo.length ? troppo.join(', ') + (troppo.length === 1 ? ' non compare' : ' non compaiono') + ' in tutte le scomposizioni.' : manca.length === 1 ? 'Ne manca uno.' : 'Ne mancano ' + manca.length + '.' };
       },
       aiuti: ['Guarda la lavagna: un primo è comune se c\'è in ogni riga, con qualunque esponente.'],
       rivela: function () { return com.length ? com.join(', ') : 'nessuno'; },
-      spiega: com.length ? '' : 'Non ci sono fattori comuni: i numeri sono primi tra loro.',
+      spiega: com.length ? (com.length === 1 ? 'Questo numero primo c\'è' : 'Questi numeri primi ci sono') + ' in ogni riga della lavagna.' : 'Non ci sono fattori comuni: i numeri sono primi tra loro.',
       lav: 'Fattori comuni: ' + (com.length ? com.join(', ') : 'nessuno')
     });
     passi.push({
       titolo: 'Il MCD', tipo: 'num',
-      testo: com.length ? 'MCD: prendi solo i fattori comuni, ognuno con l\'esponente più piccolo. Quanto vale?' : 'Senza fattori comuni, quanto vale il MCD?',
+      testo: com.length ? 'Ora il MCD. Prendi solo i fattori comuni, ognuno con l\'esponente più piccolo, e moltiplicali. Quanto vale?' : 'Senza fattori comuni, quanto vale il MCD?',
       verifica: function (v) {
         var x = intero(v);
         if (x === G) return { ok: true };
-        if (x === null) return { ok: false, msg: 'Scrivi un numero intero.' };
+        if (x === null) return { ok: false, msg: 'Scrivi solo un numero intero, senza parole né unità.' };
         if (x === M) return { ok: false, msg: 'Questo è il mcm! Per il MCD servono solo i fattori comuni, con l\'esponente più piccolo.' };
         if (x > nums[0]) return { ok: false, msg: 'Troppo grande: il MCD non può superare il numero più piccolo, ' + nums[0] + '.' };
         if (nums.every(function (n) { return n % x === 0; })) return { ok: false, msg: x + ' è un divisore comune, ma non il più grande. Hai preso l\'esponente più piccolo di ogni fattore comune?' };
@@ -428,11 +455,11 @@
     });
     passi.push({
       titolo: 'Il mcm', tipo: 'num',
-      testo: 'mcm: prendi tutti i fattori, comuni e non comuni, ognuno con l\'esponente più grande. Quanto vale?',
+      testo: 'Ora il mcm. Prendi tutti i fattori, ognuno con l\'esponente più grande, e moltiplicali. Quanto vale?',
       verifica: function (v) {
         var x = intero(v);
         if (x === M) return { ok: true };
-        if (x === null) return { ok: false, msg: 'Scrivi un numero intero.' };
+        if (x === null) return { ok: false, msg: 'Scrivi solo un numero intero, senza parole né unità.' };
         if (x === G) return { ok: false, msg: 'Questo è il MCD! Per il mcm servono tutti i fattori, con l\'esponente più grande.' };
         if (x < nums[nums.length - 1]) return { ok: false, msg: 'Troppo piccolo: il mcm non può essere minore del numero più grande, ' + nums[nums.length - 1] + '.' };
         if (nums.every(function (n) { return x % n === 0; })) return { ok: false, msg: x + ' è un multiplo comune, ma non il minimo. Hai preso ogni fattore una sola volta, con l\'esponente più grande?' };
@@ -479,7 +506,7 @@
   function exDisegna(focus) {
     var q = EX.q;
     exA.innerHTML = domandaHtml(q) + '<div id="ex-r">' + rispostaHtml(q) + '</div><p class="fz-fb" id="ex-fb" role="status" aria-live="polite"></p><p class="tt-aiuto" id="ex-aiuto"></p>' +
-      '<div class="fz-azioni"><button type="button" class="fz-btn sec" id="ex-sugg">Suggerimento</button><button type="button" class="fz-btn sec" id="ex-sol" hidden>Mostra la soluzione</button>' + (q.nums ? '<button type="button" class="fz-btn sec" id="ex-guida">Aiutami passo passo</button>' : '') + '<button type="button" class="fz-btn" id="ex-nuovo">Nuovo esercizio</button></div><div id="ex-solbox" class="fz-esito" hidden></div>';
+      '<div class="fz-azioni"><button type="button" class="fz-btn sec" id="ex-sugg">Suggerimento</button><button type="button" class="fz-btn sec" id="ex-sol" hidden>Spiegami la soluzione</button>' + (q.nums ? '<button type="button" class="fz-btn sec" id="ex-guida">Aiutami passo passo</button>' : '') + '<button type="button" class="fz-btn" id="ex-nuovo">Nuovo esercizio</button></div><div id="ex-solbox" class="fz-esito" hidden></div>';
     if (focus) { var i = exA.querySelector('#ex-in') || exA.querySelector('[data-r]'); if (i) i.focus(); }
   }
   function exNuovo(focus) { EX.q = esercizio($('ex-tipo').value, +$('ex-liv').value); EX.fase = 0; EX.risolto = false; EX.tent = 0; exDisegna(focus); }
@@ -492,7 +519,7 @@
     var r = giudica(q, x === null ? '' : String(x));
     if (r.ok) return bravo(r.msg);
     EX.tent++;
-    fb(r.msg || ('Non ancora. ' + (EX.tent >= 2 ? 'Prova con il suggerimento o con «Aiutami passo passo».' : 'Ricontrolla le scomposizioni.')), r.cls);
+    fb(r.msg || ('Non ancora. ' + (EX.tent >= 2 ? 'Prova con il suggerimento o con «Aiutami passo passo».' : 'Ricontrolla le scomposizioni.')), r.cls || 'no');
   }
   exA.addEventListener('submit', function (ev) {
     ev.preventDefault();
@@ -520,13 +547,13 @@
     }
     if (b.id === 'ex-nuovo') return exNuovo(true);
     if (b.id === 'ex-sol') { SOLUZIONE.mostra($('ex-solbox'), soluzione(q)); return; }
-    if (b.id === 'ex-guida') return avvia(q.nums.slice(), true);
+    if (b.id === 'ex-guida') { $('tu-tipo').value = String(q.nums.length); $('tu-liv').value = $('ex-liv').value; } if (b.id === 'ex-guida') return avvia(q.nums.slice(), true);
     if (b.id === 'ex-sugg') {
       var t;
-      if (q.tipo === 'primo') t = 'Prova a dividere ' + q.n + ' per i primi 2, 3, 5, 7, 11, 13…: basta arrivare al primo il cui quadrato supera ' + q.n + '.';
+      if (q.tipo === 'primo') t = 'Prova a dividere ' + q.n + ' per i numeri primi 2, 3, 5, 7, 11, 13… Se il resto è 0, non è primo. Fermati quando il numero primo, moltiplicato per sé stesso, supera ' + q.n + '.';
       else if (q.tipo === 'scomponi') t = 'Comincia così: ' + q.n + ' : ' + minDiv(q.n) + ' = ' + q.n / minDiv(q.n) + '. Poi continua con ' + q.n / minDiv(q.n) + '.';
       else if (q.tipo === 'problema' && EX.fase === 0) t = 'Chiediti: sto dividendo in parti uguali (MCD) o aspetto che qualcosa si ripeta e coincida (mcm)?';
-      else t = 'Le scomposizioni: ' + q.nums.map(function (n) { return n + ' = ' + fH(n); }).join(' · ') + '.';
+      else t = 'Le scomposizioni: ' + q.nums.map(function (n) { return n + ' = ' + fH(n); }).join('; ') + '.';
       $('ex-aiuto').innerHTML = t; return;
     }
   });
@@ -564,16 +591,19 @@
     if (MI.fase === 0) h += '<div class="tt-sc" role="group" aria-label="Che cosa serve"><button type="button" class="fz-btn sec" data-mi="mcd">Serve il MCD</button><button type="button" class="fz-btn sec" data-mi="mcm">Serve il mcm</button></div>';
     else if (MI.fase === 1) h += '<p class="mm-p">Serve il <strong>' + (m.serve === 'mcd' ? 'MCD' : 'mcm') + '</strong> di ' + elenco(m.nums) + '.</p><form class="fz-risp" id="mi-f" novalidate><label for="mi-in">La tua risposta (' + m.u + ')</label><div class="fz-risp-r"><input id="mi-in" type="text" inputmode="numeric" autocomplete="off"/><button type="submit" class="fz-btn">Controlla</button></div></form><div class="fz-azioni"><button type="button" class="fz-btn sec" id="mi-aiuto">Mostrami le scomposizioni</button></div>';
     else h += '<div class="fz-azioni"><button type="button" class="fz-btn" id="mi-avanti">' + (MI.i + 1 >= n ? 'Concludi la missione' : 'Prossimo problema') + '</button></div>';
-    h += '<p class="fz-fb" id="mi-fb" role="status" aria-live="polite"></p><p class="tt-aiuto" id="mi-aiuto-t"></p>';
+    if (MI.fase) h += '<div class="fz-azioni"><button type="button" class="fz-btn sec" id="mi-spiega"' + (MI.fase === 2 ? '' : ' hidden') + '>Spiegami la soluzione</button></div>';
+    h += '<p class="fz-fb" id="mi-fb" role="status" aria-live="polite"></p><p class="tt-aiuto" id="mi-aiuto-t"></p><div id="mi-spiegazione" hidden></div>';
     miA.innerHTML = h;
   }
+  function miSol(m) { return soluzione({ tipo: 'problema', serve: m.serve, nums: m.nums, u: m.u }) + '<p class="mm-p"><strong>Nel problema:</strong> ' + esc(m.dopo) + '</p>'; }
   function miFb(t, c) { var f = $('mi-fb'); f.className = 'fz-fb ' + c; f.innerHTML = t; }
   miA.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b) return;
     var m = MISS[MI.i];
     if (b.id === 'mi-ricomincia') { MI = { i: 0, fase: 0, errori: 0 }; miDisegna(); return; }
     if (b.id === 'mi-avanti') { MI.i++; MI.fase = 0; miDisegna(); var x = miA.querySelector('button'); if (x) x.focus(); return; }
-    if (b.id === 'mi-aiuto') { $('mi-aiuto-t').innerHTML = m.nums.map(function (n) { return n + ' = ' + fH(n); }).join(' · '); return; }
+    if (b.id === 'mi-aiuto') { $('mi-aiuto-t').innerHTML = m.nums.map(function (n) { return n + ' = ' + fH(n); }).join('; '); return; }
+    if (b.id === 'mi-spiega') { b.hidden = true; SOLUZIONE.mostra($('mi-spiegazione'), miSol(m)); return; }
     if (b.dataset.mi) {
       if (b.dataset.mi === m.serve) { MI.fase = 1; miDisegna(); $('mi-in').focus(); }
       else { MI.errori++; miFb(m.serve === 'mcd' ? 'Rileggi: qui si divide in parti uguali, le più grandi possibile, senza avanzi.' : 'Rileggi: qui qualcosa si ripete e si cerca la prima volta che coincide.', 'no'); }
@@ -584,9 +614,11 @@
     var m = MISS[MI.i], x = intero($('mi-in').value), att = m.serve === 'mcd' ? gcdL(m.nums) : lcmL(m.nums);
     if (x === att) { MI.fase = 2; miDisegna(); miFb('Esatto: ' + att + ' ' + m.u + '. ' + esc(m.dopo), 'si'); miA.querySelector('#mi-avanti').focus(); return; }
     MI.errori++;
-    miFb(x === null ? 'Scrivi un numero intero.' : 'Non ancora. Puoi guardare le scomposizioni con il pulsante qui sotto.', 'no');
+    miFb(x === null ? 'Scrivi solo un numero intero, senza parole né unità.' : 'Non ancora. Guarda le scomposizioni, oppure la soluzione spiegata.', 'no');
+    if ($('mi-spiegazione').hidden) $('mi-spiega').hidden = false;
   });
   miDisegna();
+  API.MISS = MISS; API.miSol = miSol;
 
   /* ════════ SCHEDA STAMPABILE ════════ */
   function testoStampa(q) {
@@ -594,13 +626,6 @@
     if (q.tipo === 'mcd') return 'MCD(' + q.nums.join(', ') + ') = …';
     if (q.tipo === 'mcm') return 'mcm(' + q.nums.join(', ') + ') = …';
     return esc(q.testo);
-  }
-  function solStampa(q) {
-    if (q.tipo === 'scomponi') return q.n + ' = ' + fH(q.n);
-    var f = q.nums.map(function (n) { return n + ' = ' + fH(n); }).join('; ');
-    if (q.tipo === 'mcd') return 'MCD = ' + gcdL(q.nums) + ' <span class="fz-m">(' + f + ')</span>';
-    if (q.tipo === 'mcm') return 'mcm = ' + lcmL(q.nums) + ' <span class="fz-m">(' + f + ')</span>';
-    return (q.serve === 'mcd' ? 'MCD' : 'mcm') + '(' + q.nums.join(', ') + ') = ' + q.ris + ' → ' + q.ris + ' ' + esc(q.u) + ' <span class="fz-m">(' + f + ')</span>';
   }
   function serie(tipi, lv, n) {
     var out = [], visti = {};
@@ -622,7 +647,7 @@
       h += '<div class="fz-pag' + (h ? ' fz-sol-pag' : '') + '"><h2 class="fz-foglio-t">' + tit + '</h2><p class="fz-foglio-i">Nome ______________________ Classe ________ Data ____________</p>' + ($('sc-aiuti').checked ? AIUTI_FOGLIO : '') + '<p class="fz-foglio-c">Svolgi gli esercizi scrivendo le scomposizioni. Nei problemi indica se usi il MCD o il mcm.</p><ol class="fz-es" style="--h:' + (n <= 8 ? '2.9cm' : n === 10 ? '2.4cm' : '2cm') + '">';
       S.forEach(function (q) { h += '<li class="fz-es-i' + (q.tipo === 'problema' ? ' mm-es-pr' : '') + '">' + testoStampa(q) + '</li>'; });
       h += '</ol></div>';
-      sol += '<h3 class="fz-sottit">' + (F ? 'File ' + F : 'Soluzioni') + '</h3><ol class="fz-es fz-es-sol">' + S.map(function (q) { return '<li>' + solStampa(q) + '</li>'; }).join('') + '</ol>';
+      sol += '<h3 class="fz-sottit">' + (F ? 'File ' + F : 'Soluzioni') + '</h3><ol class="fz-es fz-es-sol">' + S.map(function (q) { return '<li>' + soluzione(q) + '</li>'; }).join('') + '</ol>';
     });
     if ($('sc-sol').checked) h += '<div class="fz-pag fz-sol-pag"><h2 class="fz-foglio-t">Soluzioni</h2>' + sol + '</div>';
     out.innerHTML = h; out.hidden = false;

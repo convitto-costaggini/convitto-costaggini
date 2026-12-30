@@ -26,7 +26,7 @@
     <div class="w">
       <p class="lbl">Matematica · Tappa 3</p>
       <h1>Le frazioni <em>passo passo</em></h1>
-      <p class="au-sub tf-std">Somma, differenza, prodotto, divisione e potenze di frazioni. Ti prendo per mano: una domanda alla volta, tu rispondi e io ti dico se va bene e perché. Se ti blocchi c'è il suggerimento. Non serve registrarsi e il sito non salva niente.</p><p class="au-sub tf-fac">Le operazioni con le frazioni, una domanda alla volta. Se ti blocchi, c'è il suggerimento.</p>
+      <p class="au-sub tf-std">Somma, differenza, prodotto, divisione e potenze di frazioni. Una domanda alla volta: rispondi e il sito ti dice se va bene e perché. Se ti blocchi c'è il suggerimento.</p><p class="au-sub tf-fac">Le operazioni con le frazioni, una domanda alla volta. Se ti blocchi, c'è il suggerimento.</p>
       <p class="fz-vai"><a href="aula/matematica/">← Il percorso di matematica</a></p>
     </div>
   </section>
@@ -39,7 +39,7 @@
   <section class="au-sez no-stampa" id="impara" aria-labelledby="t-impara">
     <div class="w">
       <h2 class="au-tit" id="t-impara">Impara passo passo</h2>
-      <p class="au-nota tf-std">Una domanda alla volta: rispondi, io ti dico se va bene e perché. Se non sai come fare, chiedi un suggerimento; se proprio ti blocchi, ti mostro la risposta e si va avanti.</p><p class="au-nota tf-fac">Una domanda alla volta. Il sito ti dice se va bene. Se ti blocchi, chiedi un suggerimento.</p>
+      <p class="au-nota tf-std">Una domanda alla volta: rispondi e il sito ti dice se va bene e perché. Se non sai come fare, chiedi un suggerimento o guarda la risposta.</p><p class="au-nota tf-fac">Una domanda alla volta. Il sito ti dice se va bene. Se ti blocchi, chiedi un suggerimento.</p>
       <div class="fz-form fz-tutor">
         <div class="fz-scelte">
           <div>
@@ -144,7 +144,7 @@
       <div class="fz-regole">
         <article class="fz-reg">
           <h3>Somma e differenza</h3>
-          <p class="tf-std">Servono frazioni con lo stesso denominatore: il più piccolo è il m.c.m. dei denominatori. Poi si sommano (o sottraggono) i numeratori.</p><div class="tf-fac"><ul><li>Rendo uguali i numeri sotto, con il mcm.</li><li>Cambio anche i numeri sopra: moltiplico sopra e sotto per lo stesso numero.</li><li>Poi sommo (o sottraggo) i numeri sopra.</li><li>Il numero sotto resta uguale.</li></ul></div>
+          <p class="tf-std">Servono frazioni con lo stesso denominatore: il più piccolo è il mcm dei denominatori. Poi si sommano (o sottraggono) i numeratori.</p><div class="tf-fac"><ul><li>Rendo uguali i numeri sotto, con il mcm.</li><li>Cambio anche i numeri sopra: moltiplico sopra e sotto per lo stesso numero.</li><li>Poi sommo (o sottraggo) i numeri sopra.</li><li>Il numero sotto resta uguale.</li></ul></div>
           <math display="block"><mrow><mfrac><mi>a</mi><mi>m</mi></mfrac><mo>±</mo><mfrac><mi>c</mi><mi>m</mi></mfrac><mo>=</mo><mfrac><mrow><mi>a</mi><mo>±</mo><mi>c</mi></mrow><mi>m</mi></mfrac></mrow></math>
         </article>
         <article class="fz-reg">
@@ -153,8 +153,8 @@
           <math display="block"><mrow><mfrac><mi>a</mi><mi>b</mi></mfrac><mo>·</mo><mfrac><mi>c</mi><mi>d</mi></mfrac><mo>=</mo><mfrac><mrow><mi>a</mi><mo>·</mo><mi>c</mi></mrow><mrow><mi>b</mi><mo>·</mo><mi>d</mi></mrow></mfrac></mrow></math>
         </article>
         <article class="fz-reg">
-          <h3>Quoziente</h3>
-          <p class="tf-std">Si moltiplica per il reciproco della seconda frazione, che non deve valere 0.</p><div class="tf-fac"><ul><li>Capovolgo la <strong>seconda</strong> frazione.</li><li>Poi moltiplico.</li></ul></div>
+          <h3>Divisione</h3>
+          <p class="tf-std">Si capovolge la seconda frazione e si moltiplica. La seconda frazione non può valere 0.</p><div class="tf-fac"><ul><li>Capovolgo la <strong>seconda</strong> frazione.</li><li>Poi moltiplico.</li></ul></div>
           <math display="block"><mrow><mfrac><mi>a</mi><mi>b</mi></mfrac><mo>:</mo><mfrac><mi>c</mi><mi>d</mi></mfrac><mo>=</mo><mfrac><mi>a</mi><mi>b</mi></mfrac><mo>·</mo><mfrac><mi>d</mi><mi>c</mi></mfrac><mspace width="1em"/><mo>(</mo><mi>c</mi><mo>≠</mo><mn>0</mn><mo>)</mo></mrow></math>
         </article>
         <article class="fz-reg">
@@ -233,7 +233,7 @@
         </form>
         <p class="fz-fb" id="fz-fb" role="status" aria-live="polite"></p>
         <div class="fz-azioni">
-          <button type="button" class="fz-btn sec" id="fz-sol-b">Mostra la soluzione completa</button>
+          <button type="button" class="fz-btn sec" id="fz-sol-b">Spiegami la soluzione</button>
           <button type="button" class="fz-btn sec" id="fz-aiuto-b">Aiutami passo passo</button>
           <button type="button" class="fz-btn" id="fz-nuovo">Nuovo esercizio</button>
         </div>
@@ -284,7 +284,8 @@
 <script src="nav.min.js"></script>
 <script src="aula/matematica/mappa.js"></script>
 <script src="aula/matematica/glossario.js"></script>
-<script src="aula/matematica/frazioni.js"></script>
+<script src="aula/matematica/tutor.js"></script>
+  <script src="aula/matematica/frazioni.js"></script>
 <script src="aula/matematica/frazioni-tutor.js"></script>
 <script src="aula/matematica/pagina.js"></script>
 <script src="aula/matematica/percorso.js"></script>

@@ -28,7 +28,7 @@
     else h += '<form class="fz-risp" id="es-f" novalidate><label for="es-in">La tua risposta' + (u.u ? ' (' + esc(u.u) + ')' : '') + '</label><div class="fz-risp-r"><input id="es-in" type="text" inputmode="' + (u.num ? 'numeric' : 'text') + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(u.ph) + '"/><button type="submit" class="fz-btn">Controlla</button></div></form>';
     h += '<p class="fz-fb" id="es-fb" role="status" aria-live="polite"></p><p class="tt-aiuto" id="es-aiuto"></p><div class="fz-azioni">';
     if (!s.ok) h += '<button type="button" class="fz-btn sec" id="es-sugg">Suggerimento</button>';
-    h += '<button type="button" class="fz-btn sec" id="es-sol"' + (s.tent || s.ok ? '' : ' hidden') + '>Mostra la soluzione</button>' + (R.tutor(e) ? '<button type="button" class="fz-btn sec" id="es-guida">Aiutami passo passo</button>' : '');
+    h += '<button type="button" class="fz-btn sec" id="es-sol"' + (s.tent || s.ok ? '' : ' hidden') + '>Spiegami la soluzione</button>' + (R.tutor(e) ? '<button type="button" class="fz-btn sec" id="es-guida">Aiutami passo passo</button>' : '');
     h += '</div><div id="es-solbox" class="fz-esito" hidden></div><div class="es-nav">' + (cur > 0 ? '<button type="button" class="fz-btn sec" id="es-prec">← Precedente</button>' : '<span></span>') + (cur + 1 < ES.length ? '<button type="button" class="fz-btn" id="es-succ">Successivo →</button>' : '<button type="button" class="fz-btn" id="es-fine">Come è andata?</button>') + '</div>';
     area.innerHTML = h;
     pallini();
@@ -52,7 +52,7 @@
   }
   function fine() {
     var fatti = S.filter(function (s) { return s.ok; }).length, primo = S.filter(function (s) { return s.ok && !s.tent; }).length;
-    area.innerHTML = '<div class="tt-fine"><p class="tt-et">Come è andata</p><p class="tt-q">Hai risolto ' + fatti + ' esercizi su ' + ES.length + '.</p><p class="tt-stat">Al primo tentativo: ' + primo + '. ' + (fatti === ES.length ? (primo === ES.length ? 'Perfetto!' : 'Ottimo lavoro: anche gli errori servono a imparare.') : 'Quelli senza ✓ si possono ancora fare: tocca il numero in alto.') + ' Il sito non salva niente: questo riepilogo sparisce quando chiudi la pagina.</p><div class="fz-azioni"><button type="button" class="fz-btn sec" id="es-torna">Torna agli esercizi</button></div></div>';
+    area.innerHTML = '<div class="tt-fine"><p class="tt-et">Come è andata</p><p class="tt-q">Hai risolto ' + fatti + (fatti === 1 ? ' esercizio su ' : ' esercizi su ') + ES.length + '.</p><p class="tt-stat">Al primo tentativo: ' + primo + '. ' + (fatti === ES.length ? (primo === ES.length ? 'Perfetto!' : 'Ottimo lavoro: anche gli errori servono a imparare.') : 'Quelli senza ✓ si possono ancora fare: tocca il numero in alto.') + ' Il sito non salva niente: questo riepilogo sparisce quando chiudi la pagina.</p><div class="fz-azioni"><button type="button" class="fz-btn sec" id="es-torna">Torna agli esercizi</button></div></div>';
     $('tt-area').innerHTML = '';
     pallini();
   }

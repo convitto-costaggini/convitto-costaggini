@@ -15,7 +15,9 @@
   function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
   function pesca(a) { return a[Math.floor(Math.random() * a.length)]; }
   function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function intero(s) { s = String(s == null ? '' : s).replace(/[\s.']/g, ''); return /^\d+$/.test(s) ? parseInt(s, 10) : null; }
+  function il(n) { return (/^(1|8\d*|11|11\d{3})$/.test(String(n)) ? 'l\'' : 'il ') + n; }   // il 7, l'8, l'11
+  function nel(n) { return (/^(1|8\d*|11|11\d{3})$/.test(String(n)) ? 'nell\'' : 'nel ') + n; }
+  function intero(s) { s = String(s == null ? '' : s).replace(/^(\s*\d[\d\s.]*?)\s+[a-zà-ù€%][a-zà-ù€% ]*$/i, '$1').replace(/[\s.']/g, ''); return /^\d+$/.test(s) ? parseInt(s, 10) : null; }
   function mfr(n, d) { return '<mfrac><mn>' + n + '</mn><mn>' + d + '</mn></mfrac>'; }
   function M(x, blocco) { return '<math' + (blocco ? ' display="block"' : '') + '>' + x + '</math>'; }
   function F(n, d) { return M(mfr(n, d)); }
@@ -38,6 +40,8 @@
     if (!DEN[d] || n >= NUM.length) return n + ' su ' + d;
     return (NUM[n]) + ' ' + DEN[d][n === 1 ? 0 : 1];
   }
+  /* «Quanto è 1/4 di», «Quanto sono i 3/4 di», «Quanto sono gli 8/9 di» */
+  function quanto(n, d) { return (n === 1 ? 'Quanto è ' : 'Quanto sono ' + (/^8|^11$/.test(String(n)) ? 'gli ' : 'i ')) + F(n, d) + ' di '; }
   function classe(n, d) { return n % d === 0 ? 'apparente' : n < d ? 'propria' : 'impropria'; }
 
   /* ── le figure: teglia (griglia) o pizza (spicchi); sel = fette colorate ── */
@@ -76,7 +80,7 @@
   var CTX = [['g di farina', 1], ['g di burro', 1], ['ml di latte', 1], ['cl di vino', 1], ['€ di incasso', 1], ['coperti', 1], ['minuti di cottura', 1], ['uova', 0]];
   function okm(m) { return { ok: true, msg: m || '' }; }
   function nom(m, c) { return { ok: false, msg: m, cls: c || 'no' }; }
-  var API = { genera: genera, giudica: giudica, rispostaGiusta: rispostaGiusta, soluzione: soluzione, costruisci: costruisci, leggiFr: leggiFr, leggiMisto: leggiMisto, parole: parole, figura: figura, F: F, M: M, mfr: mfr, domanda: domanda };
+  var API = { genera: genera, giudica: giudica, rispostaGiusta: rispostaGiusta, soluzione: soluzione, costruisci: costruisci, leggiFr: leggiFr, leggiMisto: leggiMisto, parole: parole, figura: figura, F: F, M: M, mfr: mfr, domanda: domanda, quanto: quanto };
   window.FRAZIONI_COSA = API;
   /* fuori dalla pagina della tappa serve solo il motore */
   if (!$('tp-fig')) return;
@@ -90,7 +94,7 @@
 
   /* ════════ DOMANDA LAMPO ════════ */
   var LAMPO = [
-    { d: 'Tu mangi 2 fette di una teglia tagliata in 8. Il tuo amico mangia 1 fetta di una teglia uguale, tagliata in 4. Chi ha mangiato di più?', o: ['Tu', 'Il tuo amico', 'Uguale'], g: 2, s: '2/8 e 1/4 sono la stessa porzione: tagliando in due ogni fetta da 1/4 si ottengono 2 fette da 1/8. Sono frazioni <strong>equivalenti</strong>.' },
+    { d: 'Tu mangi 2 fette di una teglia tagliata in 8. Il tuo amico mangia 1 fetta di una teglia uguale, tagliata in 4. Chi ha mangiato di più?', o: ['Tu', 'Il tuo amico', 'Uguale'], g: 2, s: '2/8 e 1/4 sono la stessa porzione. Se tagli in due una fetta da 1/4, ottieni 2 fette da 1/8. Sono frazioni <strong>equivalenti</strong>.' },
     { d: 'Quale porzione di torta è più grande: 1/6 o 1/8?', o: ['1/6', '1/8', 'Sono uguali'], g: 0, s: 'Più fette si fanno, più sono piccole: 1/6 è più grande di 1/8 anche se 6 è minore di 8.' },
     { d: 'Quante frazioni ci sono uguali a 1/2?', o: ['Una sola', 'Dieci', 'Infinite'], g: 2, s: '1/2 = 2/4 = 3/6 = 50/100 = …: basta moltiplicare sopra e sotto per lo stesso numero, e i numeri non finiscono mai.' }
   ];
@@ -208,8 +212,8 @@
     var ok = k === RT.n;
     $('rt-p' + k).classList.add(ok ? 'si' : 'no');
     fb.className = 'fz-fb ' + (ok ? 'si' : 'no');
-    if (ok) fb.textContent = 'Esatto! ' + RT.n + '/' + RT.d + (RT.n > RT.d ? ' è più di 1: sta dopo l\'1, ' + (RT.n - RT.d) + ' tacche più avanti.' : ' è meno di 1: sta fra 0 e 1.');
-    else fb.textContent = 'Hai toccato ' + k + '/' + RT.d + (gcd(k, RT.d) > 1 && k ? ' (cioè ' + k / gcd(k, RT.d) + '/' + RT.d / gcd(k, RT.d) + ')' : '') + '. Parti da 0 e conta ' + RT.n + ' tacche da 1/' + RT.d + '.';
+    if (ok) fb.textContent = 'Esatto! ' + RT.n + '/' + RT.d + (RT.n > RT.d ? ' è più di 1: sta dopo l\'1, ' + (RT.n - RT.d) + (RT.n - RT.d === 1 ? ' tacca' : ' tacche') + ' più avanti.' : ' è meno di 1: sta fra 0 e 1.');
+    else fb.textContent = 'Hai toccato ' + k + '/' + RT.d + (gcd(k, RT.d) > 1 && k ? ' (cioè ' + k / gcd(k, RT.d) + '/' + RT.d / gcd(k, RT.d) + ')' : '') + '. Parti da 0 e conta ' + RT.n + (RT.n === 1 ? ' tacca' : ' tacche') + ' da 1/' + RT.d + '.';
   }
   $('rt-svg').addEventListener('click', function (ev) { var el = ev.target.closest('[data-t]'); if (el) rtTocca(el); });
   $('rt-svg').addEventListener('keydown', function (ev) { var el = ev.target.closest('[data-t]'); if (el && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); rtTocca(el); } });
@@ -253,10 +257,10 @@
     return {
       testata: '<p class="mm-testa">Riduci ai minimi termini ' + F(n, d) + '</p>', fine: '<p class="tt-q">' + M(mfr(n, d) + '<mo>=</mo>' + mfr(n / g, d / g)) + '</p>',
       passi: [
-        { titolo: 'Il MCD', tipo: 'num', testo: 'Qual è il MCD di ' + n + ' e ' + d + '? È il numero più grande che li divide tutti e due.', verifica: function (v) { var x = intero(v); if (x === g) return { ok: true }; if (x && n % x === 0 && d % x === 0) return { ok: false, msg: x + ' divide tutti e due, ma ce n\'è uno più grande.' }; return { ok: false, msg: x ? x + ' non divide tutti e due i numeri.' : 'Scrivi un numero intero.' }; }, aiuti: ['Scomponi in fattori primi ' + n + ' e ' + d + ' e prendi i fattori comuni con l\'esponente più piccolo.', 'Prova a dividere tutti e due per ' + g + '.'], rivela: function () { return String(g); }, spiega: '', lav: 'MCD(' + n + ', ' + d + ') = ' + g },
-        { titolo: 'Il nuovo numeratore', tipo: 'num', testo: 'Dividi il numeratore per il MCD: quanto fa ' + n + ' : ' + g + '?', verifica: function (v) { return intero(v) === n / g ? { ok: true } : { ok: false, msg: 'Ricontrolla la divisione.' }; }, aiuti: [g + ' · ? = ' + n], rivela: function () { return String(n / g); }, spiega: '', lav: n + ' : ' + g + ' = ' + n / g },
-        { titolo: 'Il nuovo denominatore', tipo: 'num', testo: 'Ora il denominatore: quanto fa ' + d + ' : ' + g + '?', verifica: function (v) { return intero(v) === d / g ? { ok: true } : { ok: false, msg: 'Ricontrolla la divisione.' }; }, aiuti: [g + ' · ? = ' + d], rivela: function () { return String(d / g); }, spiega: '', lav: d + ' : ' + g + ' = ' + d / g },
-        { titolo: 'Il controllo', tipo: 'scelta', testo: 'La frazione ' + (n / g) + '/' + (d / g) + ' si può semplificare ancora?', opzioni: [['no', 'No, è ridotta ai minimi termini'], ['si', 'Sì, si può ancora']], verifica: function (v) { return v === 'no' ? { ok: true } : { ok: false, msg: (n / g) + ' e ' + (d / g) + ' non hanno divisori comuni oltre a 1: dividendo per il MCD si arriva subito alla fine.' }; }, aiuti: [], rivela: function () { return 'no'; }, spiega: 'Dividendo per il MCD si arriva in un colpo solo alla frazione ridotta ai minimi termini.', lav: M(mfr(n, d) + '<mo>=</mo>' + mfr(n / g, d / g)) }
+        { titolo: 'Il MCD', tipo: 'num', testo: 'Qual è il MCD di ' + n + ' e ' + d + '? È il numero più grande che li divide tutti e due.', verifica: function (v) { var x = intero(v); if (x === g) return { ok: true }; if (x && n % x === 0 && d % x === 0) return { ok: false, msg: x + ' divide tutti e due, ma ce n\'è uno più grande.' }; return { ok: false, msg: x ? x + ' non divide tutti e due i numeri.' : 'Scrivi solo un numero intero, senza parole né unità.' }; }, aiuti: ['Scomponi in fattori primi ' + n + ' e ' + d + ' e prendi i fattori comuni con l\'esponente più piccolo.', 'Prova a dividere tutti e due per ' + g + '.'], rivela: function () { return String(g); }, spiega: 'È il numero più grande che divide sia ' + n + ' sia ' + d + '.', lav: 'MCD(' + n + ', ' + d + ') = ' + g },
+        { titolo: 'Il nuovo numeratore', tipo: 'num', testo: 'Dividi il numeratore per il MCD: quanto fa ' + n + ' : ' + g + '?', verifica: function (v) { return intero(v) === n / g ? { ok: true } : { ok: false, msg: 'Ricontrolla la divisione.' }; }, aiuti: [g + ' · ? = ' + n], rivela: function () { return String(n / g); }, spiega: n + ' : ' + g + ' = ' + n / g + '.', lav: n + ' : ' + g + ' = ' + n / g },
+        { titolo: 'Il nuovo denominatore', tipo: 'num', testo: 'Ora il denominatore: quanto fa ' + d + ' : ' + g + '?', verifica: function (v) { return intero(v) === d / g ? { ok: true } : { ok: false, msg: 'Ricontrolla la divisione.' }; }, aiuti: [g + ' · ? = ' + d], rivela: function () { return String(d / g); }, spiega: 'Numeratore e denominatore si dividono per lo stesso numero: la frazione vale uguale.', lav: d + ' : ' + g + ' = ' + d / g },
+        { titolo: 'Il controllo', tipo: 'scelta', testo: 'Ora la frazione è ' + (n / g) + '/' + (d / g) + '. Si può semplificare ancora?', opzioni: [['no', 'No, è ridotta ai minimi termini'], ['si', 'Sì, si può ancora']], verifica: function (v) { return v === 'no' ? { ok: true } : { ok: false, msg: (n / g) + ' e ' + (d / g) + ' non hanno divisori comuni oltre a 1: dividendo per il MCD si arriva subito alla fine.' }; }, aiuti: ['Cerca un numero, diverso da 1, che divide sia ' + n / g + ' sia ' + d / g + '. Esiste?'], rivela: function () { return 'no, è ridotta ai minimi termini'; }, spiega: 'Se dividi per il MCD, arrivi subito alla frazione ridotta ai minimi termini.', lav: M(mfr(n, d) + '<mo>=</mo>' + mfr(n / g, d / g)) }
       ]
     };
   }
@@ -265,20 +269,20 @@
     return {
       testata: '<p class="mm-testa">Confronta ' + F(a, b) + ' e ' + F(c, d) + '</p>', fine: '<p class="tt-q">' + M(mfr(a, b) + '<mo>' + (s === '>' ? '&gt;' : s === '<' ? '&lt;' : '=') + '</mo>' + mfr(c, d)) + '</p>',
       passi: [
-        { titolo: 'Lo stesso denominatore', tipo: 'num', testo: 'Per confrontarle servono frazioni con lo stesso denominatore: il mcm di ' + b + ' e ' + d + '. Quanto vale?', verifica: function (v) { var x = intero(v); if (x === m) return { ok: true }; if (x && x % b === 0 && x % d === 0) return { ok: false, msg: x + ' va bene come denominatore comune, ma il più piccolo è meglio: numeri più facili.' }; return { ok: false, msg: x ? x + ' non è multiplo di tutti e due.' : 'Scrivi un numero intero.' }; }, aiuti: ['Scrivi i multipli del più grande (' + Math.max(b, d) + ', ' + 2 * Math.max(b, d) + ', …) e fermati al primo che si divide anche per l\'altro.'], rivela: function () { return String(m); }, spiega: '', lav: 'mcm(' + b + ', ' + d + ') = ' + m },
-        { titolo: 'La prima frazione', tipo: 'num', ctx: M(mfr(a, b) + '<mo>=</mo><mfrac><mo>?</mo><mn>' + m + '</mn></mfrac>'), testo: 'Il denominatore ' + b + ' è stato moltiplicato per ' + m / b + '. Quanto diventa il numeratore?', verifica: function (v) { var x = intero(v); return x === A ? { ok: true } : { ok: false, msg: x === a ? 'Il numeratore va moltiplicato anch\'esso per ' + m / b + '.' : 'Moltiplica ' + a + ' per ' + m / b + '.' }; }, aiuti: [a + ' · ' + m / b + ' = ?'], rivela: function () { return String(A); }, spiega: '', lav: M(mfr(a, b) + '<mo>=</mo>' + mfr(A, m)) },
-        { titolo: 'La seconda frazione', tipo: 'num', ctx: M(mfr(c, d) + '<mo>=</mo><mfrac><mo>?</mo><mn>' + m + '</mn></mfrac>'), testo: 'Ora la seconda: ' + d + ' è stato moltiplicato per ' + m / d + '. Quanto diventa il numeratore?', verifica: function (v) { var x = intero(v); return x === C ? { ok: true } : { ok: false, msg: 'Moltiplica ' + c + ' per ' + m / d + '.' }; }, aiuti: [c + ' · ' + m / d + ' = ?'], rivela: function () { return String(C); }, spiega: '', lav: M(mfr(c, d) + '<mo>=</mo>' + mfr(C, m)) },
-        { titolo: 'Il confronto', tipo: 'scelta', testo: 'Ora hanno lo stesso denominatore. Com\'è ' + a + '/' + b + ' rispetto a ' + c + '/' + d + '?', opzioni: [['>', 'è più grande'], ['=', 'è uguale'], ['<', 'è più piccola']], verifica: function (v) { return v === s ? { ok: true } : { ok: false, msg: 'Confronta i numeratori: ' + A + ' e ' + C + '.' }; }, aiuti: [], rivela: function () { return s === '>' ? 'più grande' : s === '<' ? 'più piccola' : 'uguale'; }, spiega: 'Con lo stesso denominatore vince il numeratore più grande: ' + A + ' ' + (s === '=' ? '=' : s) + ' ' + C + '.' }
+        { titolo: 'Lo stesso denominatore', tipo: 'num', testo: b === d ? 'Per confrontare due frazioni serve lo stesso denominatore. Qui è già uguale. Qual è?' : 'Per confrontare due frazioni serve lo stesso denominatore. Si usa il mcm di ' + b + ' e ' + d + '. Quanto vale?', verifica: function (v) { var x = intero(v); if (x === m) return { ok: true }; if (x && x % b === 0 && x % d === 0) return { ok: false, msg: x + ' va bene come denominatore comune, ma il più piccolo è meglio: numeri più facili.' }; return { ok: false, msg: x ? x + ' non è multiplo di tutti e due.' : 'Scrivi solo un numero intero, senza parole né unità.' }; }, aiuti: [b === d ? 'Guarda il numero sotto la linea di frazione.' : 'Scrivi i multipli del più grande (' + Math.max(b, d) + ', ' + 2 * Math.max(b, d) + ', …) e fermati al primo che si divide anche per l\'altro.'], rivela: function () { return String(m); }, spiega: b === d ? 'I denominatori sono uguali: puoi già confrontare.' : m + ' è il numero più piccolo che si divide sia per ' + b + ' sia per ' + d + '.', lav: (b === d ? 'denominatore comune: ' : 'mcm(' + b + ', ' + d + ') = ') + m },
+        { titolo: 'La prima frazione', tipo: 'num', ctx: M(mfr(a, b) + '<mo>=</mo><mfrac><mo>?</mo><mn>' + m + '</mn></mfrac>'), testo: m === b ? 'Il denominatore è già ' + m + ': la frazione non cambia. Qual è il suo numeratore?' : 'Il denominatore ' + b + ' è stato moltiplicato per ' + m / b + '. Fai lo stesso con il numeratore ' + a + ': quanto diventa?', verifica: function (v) { var x = intero(v); return x === A ? { ok: true } : { ok: false, msg: m === b ? 'Guarda il numero sopra la linea di frazione: è ' + a + '.' : 'Anche il numeratore si moltiplica: calcola ' + a + ' · ' + m / b + '.' }; }, aiuti: [a + ' · ' + m / b + ' = ?'], rivela: function () { return String(A); }, spiega: m === b ? 'La frazione resta com\'era.' : a + ' · ' + m / b + ' = ' + A + '. Sopra e sotto si moltiplica per lo stesso numero: la frazione vale uguale.', lav: M(mfr(a, b) + '<mo>=</mo>' + mfr(A, m)) },
+        { titolo: 'La seconda frazione', tipo: 'num', ctx: M(mfr(c, d) + '<mo>=</mo><mfrac><mo>?</mo><mn>' + m + '</mn></mfrac>'), testo: m === d ? 'Il denominatore della seconda è già ' + m + ': la frazione non cambia. Qual è il suo numeratore?' : 'Ora la seconda frazione. Il denominatore ' + d + ' è stato moltiplicato per ' + m / d + '. Fai lo stesso con il numeratore ' + c + ': quanto diventa?', verifica: function (v) { var x = intero(v); return x === C ? { ok: true } : { ok: false, msg: m === d ? 'Guarda il numero sopra la linea di frazione: è ' + c + '.' : 'Anche il numeratore si moltiplica: calcola ' + c + ' · ' + m / d + '.' }; }, aiuti: [c + ' · ' + m / d + ' = ?'], rivela: function () { return String(C); }, spiega: m === d ? 'La frazione resta com\'era.' : c + ' · ' + m / d + ' = ' + C + '. Sopra e sotto si moltiplica per lo stesso numero: la frazione vale uguale.', lav: M(mfr(c, d) + '<mo>=</mo>' + mfr(C, m)) },
+        { titolo: 'Il confronto', tipo: 'scelta', testo: 'Ora hanno lo stesso denominatore. Com\'è ' + a + '/' + b + ' rispetto a ' + c + '/' + d + '?', opzioni: [['>', 'è più grande'], ['=', 'è uguale'], ['<', 'è più piccola']], verifica: function (v) { return v === s ? { ok: true } : { ok: false, msg: 'Confronta i numeratori: ' + A + ' e ' + C + '.' }; }, aiuti: ['Le parti sono grandi uguali: conta solo quante sono. Confronta ' + A + ' e ' + C + '.'], rivela: function () { return s === '>' ? 'più grande' : s === '<' ? 'più piccola' : 'uguale'; }, spiega: s === '=' ? 'Stesso denominatore e stesso numeratore: le due frazioni sono equivalenti.' : 'Con lo stesso denominatore è più grande la frazione con il numeratore più grande: ' + Math.max(A, C) + ' è più grande di ' + Math.min(A, C) + '.' }
       ]
     };
   }
   function passiQuantita(n, d, Q, u) {
     var una = Q / d;
     return {
-      testata: '<p class="mm-testa">Quanto sono i ' + F(n, d) + ' di ' + Q + ' ' + esc(u) + '?</p>', fine: '<p class="tt-q">' + n + '/' + d + ' di ' + Q + ' = ' + una * n + ' ' + esc(u) + '</p>',
+      testata: '<p class="mm-testa">' + quanto(n, d) + Q + ' ' + esc(u) + '?</p>', fine: '<p class="tt-q">' + n + '/' + d + ' di ' + Q + ' = ' + una * n + ' ' + esc(u) + '</p>',
       passi: [
-        { titolo: 'Quanto vale una parte', tipo: 'num', testo: 'Il denominatore divide ' + Q + ' in ' + d + ' parti uguali. Quanto vale una parte, cioè 1/' + d + ' di ' + Q + '?', verifica: function (v) { var x = intero(v); return x === una ? { ok: true } : { ok: false, msg: x === Q * d ? 'Hai moltiplicato: qui si divide per il denominatore.' : 'Calcola ' + Q + ' : ' + d + '.' }; }, aiuti: [Q + ' : ' + d + ' = ?'], rivela: function () { return String(una); }, spiega: '', lav: '1/' + d + ' di ' + Q + ' = ' + Q + ' : ' + d + ' = ' + una },
-        { titolo: 'Quante parti prendi', tipo: 'num', testo: 'Il numeratore dice che di queste parti ne prendi ' + n + '. Quanto fa in tutto?', verifica: function (v) { var x = intero(v); return x === una * n ? { ok: true } : { ok: false, msg: 'Moltiplica il valore di una parte (' + una + ') per ' + n + '.' }; }, aiuti: [una + ' · ' + n + ' = ?'], rivela: function () { return una * n + ' ' + esc(u); }, spiega: 'Divido per il denominatore, moltiplico per il numeratore.', lav: n + '/' + d + ' di ' + Q + ' = ' + una + ' · ' + n + ' = <strong>' + una * n + '</strong> ' + esc(u) }
+        { titolo: 'Quanto vale una parte', tipo: 'num', testo: 'Il denominatore divide ' + Q + ' in ' + d + ' parti uguali. Quanto vale una parte, cioè 1/' + d + ' di ' + Q + '?', verifica: function (v) { var x = intero(v); return x === una ? { ok: true } : { ok: false, msg: x === Q * d ? 'Hai moltiplicato: qui si divide per il denominatore.' : 'Calcola ' + Q + ' : ' + d + '.' }; }, aiuti: [Q + ' : ' + d + ' = ?'], rivela: function () { return String(una); }, spiega: Q + ' : ' + d + ' = ' + una + '. Dividere per il denominatore dà una parte sola.', lav: '1/' + d + ' di ' + Q + ' = ' + Q + ' : ' + d + ' = ' + una },
+        { titolo: 'Quante parti prendi', tipo: 'num', testo: 'Una parte vale ' + una + '. Il numeratore dice che ' + (n === 1 ? 'prendi 1 parte sola' : 'prendi ' + n + ' parti') + '. Quanto fa in tutto?', verifica: function (v) { var x = intero(v); return x === una * n ? { ok: true } : { ok: false, msg: 'Moltiplica il valore di una parte (' + una + ') per ' + n + '.' }; }, aiuti: [una + ' · ' + n + ' = ?'], rivela: function () { return una * n + ' ' + esc(u); }, spiega: 'La regola: si divide per il denominatore e si moltiplica per il numeratore.', lav: n + '/' + d + ' di ' + Q + ' = ' + una + ' · ' + n + ' = <strong>' + una * n + '</strong> ' + esc(u) }
       ]
     };
   }
@@ -287,8 +291,8 @@
     return {
       testata: '<p class="mm-testa">Scrivi ' + F(n, d) + ' come numero misto</p>', fine: '<p class="tt-q">' + M(mfr(n, d) + '<mo>=</mo><mn>' + q + '</mn>' + mfr(r, d)) + '</p>',
       passi: [
-        { titolo: 'Gli interi', tipo: 'num', testo: 'Ogni intero è fatto di ' + d + ' fette da 1/' + d + '. Con ' + n + ' fette, quanti interi completi riesci a fare? (Quante volte ' + d + ' sta in ' + n + '?)', verifica: function (v) { var x = intero(v); return x === q ? { ok: true } : { ok: false, msg: 'Calcola ' + n + ' : ' + d + ' e prendi solo la parte intera.' }; }, aiuti: [d + ' · ' + q + ' = ' + d * q + ', ' + d + ' · ' + (q + 1) + ' = ' + d * (q + 1) + ': quale non supera ' + n + '?'], rivela: function () { return String(q); }, spiega: '', lav: n + ' : ' + d + ' = ' + q + ' con resto …' },
-        { titolo: 'Le fette che avanzano', tipo: 'num', testo: 'Quante fette avanzano? È il resto della divisione ' + n + ' : ' + d + '.', verifica: function (v) { var x = intero(v); return x === r ? { ok: true } : { ok: false, msg: 'Calcola ' + n + ' − ' + d + ' · ' + q + '.' }; }, aiuti: [n + ' − ' + d * q + ' = ?'], rivela: function () { return String(r); }, spiega: 'Quindi ' + n + '/' + d + ' sono ' + q + ' interi e ' + r + '/' + d + '.', lav: M(mfr(n, d) + '<mo>=</mo><mn>' + q + '</mn>' + mfr(r, d)) }
+        { titolo: 'Gli interi', tipo: 'num', testo: 'Ogni intero è fatto di ' + d + ' fette. Tu hai ' + n + ' fette. Quanti interi completi puoi fare? Conta quante volte ' + il(d) + ' sta ' + nel(n) + '.', verifica: function (v) { var x = intero(v); return x === q ? { ok: true } : { ok: false, msg: 'Calcola ' + n + ' : ' + d + ' e prendi solo la parte intera.' }; }, aiuti: [d + ' · ' + q + ' = ' + d * q + ', ' + d + ' · ' + (q + 1) + ' = ' + d * (q + 1) + ': quale non supera ' + n + '?'], rivela: function () { return String(q); }, spiega: d + ' · ' + q + ' = ' + d * q + '. Un intero in più farebbe ' + d * (q + 1) + ': troppo.', lav: 'interi completi: ' + q },
+        { titolo: 'Le fette che avanzano', tipo: 'num', testo: 'Quante fette avanzano? È il resto della divisione ' + n + ' : ' + d + '.', verifica: function (v) { var x = intero(v); return x === r ? { ok: true } : { ok: false, msg: 'Calcola ' + n + ' − ' + d + ' · ' + q + '.' }; }, aiuti: [n + ' − ' + d * q + ' = ?'], rivela: function () { return String(r); }, spiega: 'Quindi ' + n + '/' + d + ' è uguale a ' + q + (q === 1 ? ' intero' : ' interi') + ' e ' + r + '/' + d + '.', lav: n + ' : ' + d + ' = ' + q + ', resto ' + r + '<br>' + M(mfr(n, d) + '<mo>=</mo><mn>' + q + '</mn>' + mfr(r, d)) }
       ]
     };
   }
@@ -320,8 +324,8 @@
     if (q.tipo === 'classe') return '<p class="mm-dom">' + F(q.n, q.d) + ' è una frazione…</p>';
     if (q.tipo === 'equivalente') return '<p class="mm-dom">Completa: ' + M(mfr(q.a, q.b) + '<mo>=</mo>' + (q.manca === 'n' ? '<mfrac><mo>?</mo><mn>' + q.b * q.k + '</mn></mfrac>' : '<mfrac><mn>' + q.a * q.k + '</mn><mo>?</mo></mfrac>')) + '</p>';
     if (q.tipo === 'semplifica') return '<p class="mm-dom">Riduci ai minimi termini: ' + F(q.n, q.d) + '</p>';
-    if (q.tipo === 'confronta') return '<p class="mm-dom">' + F(q.a, q.b) + ' <span class="fc-vs">?</span> ' + F(q.c, q.d) + '</p>';
-    if (q.tipo === 'quantita') return '<p class="mm-dom">Quanto sono i ' + F(q.n, q.d) + ' di ' + q.Q + ' ' + esc(q.u) + '?</p>';
+    if (q.tipo === 'confronta') return '<p class="mm-dom">Quale segno va al posto del punto interrogativo?</p><p class="mm-dom">' + F(q.a, q.b) + ' <span class="fc-vs">?</span> ' + F(q.c, q.d) + '</p>';
+    if (q.tipo === 'quantita') return '<p class="mm-dom">' + quanto(q.n, q.d) + q.Q + ' ' + esc(q.u) + '?</p>';
     return '<p class="mm-dom">Scrivi come numero misto: ' + F(q.n, q.d) + '</p>';
   }
   function risposta(q) {
@@ -330,19 +334,66 @@
     var ph = { figura: 'per esempio 3/4', equivalente: 'un numero', semplifica: 'per esempio 3/4', quantita: 'un numero', misto: 'per esempio 2 3/4' }[q.tipo];
     return '<form class="fz-risp" id="ex-f" novalidate><label for="ex-in">La tua risposta' + (q.tipo === 'quantita' ? ' (' + esc(q.u) + ')' : '') + '</label><div class="fz-risp-r"><input id="ex-in" type="text" inputmode="' + (q.tipo === 'equivalente' || q.tipo === 'quantita' ? 'numeric' : 'text') + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + ph + '"/><button type="submit" class="fz-btn">Controlla</button></div></form>';
   }
-  function soluzione(q) {
-    var S = window.SOLUZIONE, g, p = function (t) { return '<p class="mm-p">' + t + '</p>'; };
-    if (q.tipo === 'figura') { g = gcd(q.n, q.d); return S.passi('', [['Conta le parti', p('In tutto le parti sono ' + q.d + ': è il denominatore. Quelle colorate sono ' + q.n + ': è il numeratore.')]].concat(g > 1 ? [['Se vuoi, riduci', p('Dividi sopra e sotto per ' + g + ': ' + q.n / g + '/' + q.d / g + '.')]] : []), q.n + '/' + q.d); }
-    if (q.tipo === 'classe') { var c = classe(q.n, q.d); return S.passi('', [['Confronta sopra e sotto', p(c === 'propria' ? q.n + ' è minore di ' + q.d + ': la frazione vale meno di 1.' : c === 'apparente' ? q.n + ' è multiplo di ' + q.d + ': ' + q.n + '/' + q.d + ' = ' + q.n / q.d + '.' : q.n + ' è maggiore di ' + q.d + ' ma non suo multiplo: vale più di 1 (' + Math.floor(q.n / q.d) + ' e ' + q.n % q.d + '/' + q.d + ').')]], c); }
-    if (q.tipo === 'equivalente') return S.passi('', [['Trova il fattore', p('Il ' + (q.manca === 'n' ? 'denominatore ' + q.b + ' è diventato ' + q.b * q.k : 'numeratore ' + q.a + ' è diventato ' + q.a * q.k) + ': è stato moltiplicato per ' + q.k + '.')], ['Fai lo stesso all\'altro numero', M(mfr(q.a, q.b) + '<mo>=</mo>' + mfr(q.a * q.k, q.b * q.k), true)]], rispostaGiusta(q));
-    if (q.tipo === 'semplifica') { g = gcd(q.n, q.d); return S.passi('', [['Trova il MCD', p('MCD(' + q.n + ', ' + q.d + ') = ' + g + '.')], ['Dividi sopra e sotto per ' + g, M(mfr(q.n, q.d) + '<mo>=</mo><mfrac><mrow><mn>' + q.n + '</mn><mo>:</mo><mn>' + g + '</mn></mrow><mrow><mn>' + q.d + '</mn><mo>:</mo><mn>' + g + '</mn></mrow></mfrac><mo>=</mo>' + mfr(q.n / g, q.d / g), true)]], q.n / g + '/' + q.d / g); }
-    if (q.tipo === 'confronta') { var m = lcm(q.b, q.d), s = rispostaGiusta(q); return S.passi('', [['Stesso denominatore', p('mcm(' + q.b + ', ' + q.d + ') = ' + m + '.')], ['Trasforma le due frazioni', M(mfr(q.a, q.b) + '<mo>=</mo>' + mfr(q.a * m / q.b, m) + '<mspace width="1em"/>' + mfr(q.c, q.d) + '<mo>=</mo>' + mfr(q.c * m / q.d, m), true)], ['Confronta i numeratori', p('Con lo stesso denominatore è più grande quella con il numeratore più grande: ' + q.a * m / q.b + ' e ' + q.c * m / q.d + '.')]], q.a + '/' + q.b + ' ' + esc(s) + ' ' + q.c + '/' + q.d); }
-    if (q.tipo === 'quantita') return S.passi('', [['Trova una parte', p(q.Q + ' : ' + q.d + ' = ' + q.Q / q.d + '.')], ['Prendine ' + q.n, p(q.Q / q.d + ' · ' + q.n + ' = ' + q.Q / q.d * q.n + '.')]], q.Q / q.d * q.n + ' ' + esc(q.u));
-    return S.passi('', [['Dividi', p(q.n + ' : ' + q.d + ' = ' + Math.floor(q.n / q.d) + ' con resto ' + q.n % q.d + '.')], ['Scrivi il numero misto', p('Il quoziente è la parte intera; il resto va sopra il denominatore.')]], Math.floor(q.n / q.d) + ' e ' + q.n % q.d + '/' + q.d);
+  function soluzione(q) { /* a passi: titolo, perché, conto; in fondo la prova */
+    var S = window.SOLUZIONE, sp = S.sp, g, n = q.n, d = q.d;
+    if (q.tipo === 'figura') {
+      g = gcd(n, d);
+      return S.spiegata([
+        sp('Conta tutte le parti', 'Conta le parti colorate e anche quelle bianche. Il totale è il <strong>denominatore</strong>: va sotto.', 'parti in tutto: ' + d),
+        sp('Conta le parti colorate', 'Conta solo quelle colorate. È il <strong>numeratore</strong>: va sopra.', 'parti colorate: ' + n),
+        sp('Scrivi la frazione', 'Sopra le parti colorate, sotto tutte le parti.', F(n, d))
+      ], n + '/' + d, g > 1 ? 'dividi sopra e sotto per ' + g + ' e ottieni ' + n / g + '/' + d / g + '. Vale uguale.' : 'le parti bianche sono ' + (d - n) + ', e ' + n + ' + ' + (d - n) + ' = ' + d + '. Torna.', g > 1 ? 'Si può anche ridurre:' : 'Prova:');
+    }
+    if (q.tipo === 'classe') {
+      var c = classe(n, d);
+      return S.spiegata([
+        sp('Confronta sopra e sotto', 'Guarda il numeratore e il denominatore: qual è più grande?', n + (n < d ? ' è più piccolo di ' : n === d ? ' è uguale a ' : ' è più grande di ') + d)
+      ].concat(c === 'propria' ? [] : [sp('Prova a dividere', 'Dividi il numeratore per il denominatore e guarda il resto.', n + ' : ' + d + ' = ' + Math.floor(n / d) + ', resto ' + n % d)], [
+        sp('Scegli il nome', { propria: 'Il numeratore è più piccolo: la frazione vale <strong>meno di 1</strong>. Si chiama propria.', apparente: 'Il resto è 0: la frazione è un <strong>numero intero</strong>. Si chiama apparente.', impropria: 'Il resto non è 0: la frazione vale <strong>più di 1</strong>, ma non è un numero intero. Si chiama impropria.' }[c])
+      ]), c, { propria: n + '/' + d + ' è meno di un intero, perché un intero è ' + d + '/' + d + '.', apparente: n + '/' + d + ' = ' + n / d + '.', impropria: n + '/' + d + ' = ' + Math.floor(n / d) + ' e ' + n % d + '/' + d + '.' }[c], 'Quanto vale:');
+    }
+    if (q.tipo === 'equivalente') {
+      var so = q.manca === 'n', da = so ? q.b : q.a, a2 = so ? q.b * q.k : q.a * q.k, al = so ? q.a : q.b;
+      return S.spiegata([
+        sp('Guarda i due numeri che conosci', 'Conosci tutti e due i ' + (so ? 'denominatori' : 'numeratori') + '. Dividi per sapere per quanto è stato moltiplicato.', a2 + ' : ' + da + ' = ' + q.k),
+        sp('Fai lo stesso con l\'altro numero', 'La frazione resta uguale solo se moltiplichi sopra e sotto per lo <strong>stesso numero</strong>.', al + ' · ' + q.k + ' = ' + al * q.k),
+        sp('Scrivi la frazione completa', 'Metti il numero trovato al posto del punto interrogativo.', M(mfr(q.a, q.b) + '<mo>=</mo>' + mfr(q.a * q.k, q.b * q.k)))
+      ], rispostaGiusta(q), 'torna indietro e dividi sopra e sotto per ' + q.k + ': ' + q.a * q.k + ' : ' + q.k + ' = ' + q.a + ' e ' + q.b * q.k + ' : ' + q.k + ' = ' + q.b + '.');
+    }
+    if (q.tipo === 'semplifica') {
+      g = gcd(n, d);
+      return S.spiegata([
+        sp('Trova il MCD', 'Il MCD è il numero più grande che divide tutti e due.', 'MCD(' + n + ', ' + d + ') = ' + g),
+        sp('Dividi il numeratore', 'Dividi il numero sopra per il MCD.', n + ' : ' + g + ' = ' + n / g),
+        sp('Dividi il denominatore', 'Dividi il numero sotto per lo <strong>stesso numero</strong>. Così la frazione vale uguale.', d + ' : ' + g + ' = ' + d / g),
+        sp('Scrivi la frazione', 'Metti i due risultati al loro posto.', M(mfr(n, d) + '<mo>=</mo>' + mfr(n / g, d / g)))
+      ], n / g + '/' + d / g, n / g + ' e ' + d / g + ' non hanno divisori in comune, a parte 1. La frazione non si può ridurre di più.', 'Controllo:');
+    }
+    if (q.tipo === 'confronta') {
+      var m = lcm(q.b, q.d), s = rispostaGiusta(q), A = q.a * m / q.b, C = q.c * m / q.d;
+      return S.spiegata([
+        q.b === q.d ? sp('Guarda i denominatori', 'Sono già uguali: le parti sono grandi uguali. Basta confrontare i numeratori.', 'denominatore: ' + m) : sp('Trova un denominatore comune', 'Per confrontare servono parti della stessa grandezza. Prendi il mcm dei due denominatori.', 'mcm(' + q.b + ', ' + q.d + ') = ' + m)
+      ].concat(q.b === q.d ? [] : [sp('Trasforma le frazioni', 'Moltiplica sopra e sotto per lo stesso numero, fino ad avere ' + m + ' sotto.' + (m === q.b || m === q.d ? ' Una delle due ha già ' + m + ' sotto: resta com\'è.' : ''), [[q.a, q.b, A], [q.c, q.d, C]].map(function (x) { return x[1] === m ? F(x[0], x[1]) + ' resta uguale' : x[0] + ' · ' + m / x[1] + ' = ' + x[2] + ', quindi ' + M(mfr(x[0], x[1]) + '<mo>=</mo>' + mfr(x[2], m)); }).join('<br>'))], [
+        sp('Confronta i numeratori', A === C ? 'I numeratori sono uguali: le due frazioni valgono uguale.' : 'Ora le parti sono grandi uguali. È più grande la frazione con più parti.', A + ' ' + esc(s) + ' ' + C)
+      ]), q.a + '/' + q.b + ' ' + esc(s) + ' ' + q.c + '/' + q.d, q.a + '/' + q.b + (s === '=' ? ' è uguale a ' : s === '>' ? ' è più grande di ' : ' è più piccola di ') + q.c + '/' + q.d + '.', 'Si legge:');
+    }
+    if (q.tipo === 'quantita') {
+      var una = q.Q / d, u = q.u ? ' ' + esc(q.u) : '';
+      return S.spiegata([
+        sp('Trova quanto vale una parte', 'Il denominatore dice in quante parti uguali si divide: ' + d + '.', q.Q + ' : ' + d + ' = ' + una),
+        sp('Prendi le parti che servono', 'Il numeratore dice quante parti si prendono: ' + n + '.', una + ' · ' + n + ' = ' + una * n)
+      ], una * n + u, 'tutte e ' + d + ' le parti insieme fanno ' + una + ' · ' + d + ' = ' + q.Q + '. Torna.');
+    }
+    var qz = Math.floor(n / d), r = n % d;
+    return S.spiegata([
+      sp('Trova gli interi', 'Un intero è fatto di ' + d + ' parti. Dividi per sapere quanti interi completi ci sono.', n + ' : ' + d + ' = ' + qz + ', resto ' + r),
+      sp('Scrivi la parte che avanza', 'Il resto dice quante parti avanzano. Il denominatore non cambia.', r + '/' + d),
+      sp('Metti insieme', 'Prima gli interi, poi la frazione che avanza.', M(mfr(n, d) + '<mo>=</mo><mn>' + qz + '</mn>' + mfr(r, d)))
+    ], qz + ' e ' + r + '/' + d, 'torna indietro: ' + qz + ' · ' + d + ' = ' + qz * d + ' e ' + qz * d + ' + ' + r + ' = ' + n + '. Sono proprio ' + n + ' parti.');
   }
   function exDisegna(focus) {
     var q = EX.q, guida = ['semplifica', 'confronta', 'quantita', 'misto'].indexOf(q.tipo) >= 0;
-    exA.innerHTML = domanda(q) + '<div id="ex-r">' + risposta(q) + '</div><p class="fz-fb" id="ex-fb" role="status" aria-live="polite"></p><p class="tt-aiuto" id="ex-aiuto"></p><div class="fz-azioni"><button type="button" class="fz-btn sec" id="ex-sugg">Suggerimento</button><button type="button" class="fz-btn sec" id="ex-sol" hidden>Mostra la soluzione</button>' + (guida ? '<button type="button" class="fz-btn sec" id="ex-guida">Aiutami passo passo</button>' : '') + '<button type="button" class="fz-btn" id="ex-nuovo">Nuovo esercizio</button></div><div id="ex-solbox" class="fz-esito" hidden></div>';
+    exA.innerHTML = domanda(q) + '<div id="ex-r">' + risposta(q) + '</div><p class="fz-fb" id="ex-fb" role="status" aria-live="polite"></p><p class="tt-aiuto" id="ex-aiuto"></p><div class="fz-azioni"><button type="button" class="fz-btn sec" id="ex-sugg">Suggerimento</button><button type="button" class="fz-btn sec" id="ex-sol" hidden>Spiegami la soluzione</button>' + (guida ? '<button type="button" class="fz-btn sec" id="ex-guida">Aiutami passo passo</button>' : '') + '<button type="button" class="fz-btn" id="ex-nuovo">Nuovo esercizio</button></div><div id="ex-solbox" class="fz-esito" hidden></div>';
     if (focus) { var i = exA.querySelector('#ex-in') || exA.querySelector('[data-r]'); if (i) i.focus(); }
   }
   function exNuovo(focus) { EX.q = genera($('ex-tipo').value, +$('ex-liv').value); EX.risolto = false; EX.tent = 0; exDisegna(focus); }
@@ -352,7 +403,7 @@
   function giudica(q, v) {
     var g;
     if (q.tipo === 'classe' || q.tipo === 'confronta') return v === rispostaGiusta(q) ? { ok: true } : nom(q.tipo === 'classe' ? 'Confronta il numeratore con il denominatore.' : 'Porta le due frazioni allo stesso denominatore e confronta i numeratori.');
-    if (q.tipo === 'equivalente') { var x = intero(v), att = +rispostaGiusta(q); if (x === att) return { ok: true }; return nom(x === null ? 'Scrivi un numero intero.' : (q.manca === 'n' ? x === q.a + (q.b * q.k - q.b) : x === q.b + (q.a * q.k - q.a)) ? 'Hai aggiunto lo stesso numero: invece bisogna moltiplicare per lo stesso numero.' : 'Per quanto è stato moltiplicato l\'altro numero?'); }
+    if (q.tipo === 'equivalente') { var x = intero(v), att = +rispostaGiusta(q); if (x === att) return { ok: true }; return nom(x === null ? 'Scrivi solo un numero intero, senza parole né unità.' : (q.manca === 'n' ? x === q.a + (q.b * q.k - q.b) : x === q.b + (q.a * q.k - q.a)) ? 'Hai aggiunto lo stesso numero: invece bisogna moltiplicare per lo stesso numero.' : 'Per quanto è stato moltiplicato l\'altro numero?'); }
     if (q.tipo === 'quantita') { var y = intero(v), a2 = +rispostaGiusta(q); if (y === a2) return { ok: true }; return nom(y === q.Q * q.d || y === q.Q * q.d / q.n ? 'Hai moltiplicato per il denominatore: invece si divide per il denominatore e si moltiplica per il numeratore.' : y === q.Q / q.d ? 'Questo è il valore di una sola parte: ora moltiplica per il numeratore.' : 'Dividi per il denominatore, poi moltiplica per il numeratore.'); }
     if (q.tipo === 'misto') { var m = leggiMisto(v); if (!m) return nom('Scrivi il numero misto così: 2 3/4 (intero, spazio, frazione).'); if (m.q === Math.floor(q.n / q.d) && m.r === q.n % q.d && m.d === q.d) return { ok: true }; if (m.q * m.d + m.r === q.n * m.d / q.d) return okm('(Si può scrivere anche ' + rispostaGiusta(q) + '.)'); return nom('Quante volte ' + q.d + ' sta in ' + q.n + '? Quello è l\'intero; il resto va sopra il ' + q.d + '.'); }
     var f = leggiFr(v);
@@ -361,7 +412,7 @@
       if (f.n === q.n && f.d === q.d) return { ok: true };
       if (f.n * q.d === q.n * f.d) return okm('Hai scritto una frazione equivalente: contando le fette è ' + q.n + '/' + q.d + '.');
       if (f.n === q.d - q.n && f.d === q.d) return nom('Questa è la parte bianca: conta le fette colorate.');
-      if (f.n === q.n && f.d === q.d - q.n) return nom('Il denominatore conta TUTTE le fette, anche quelle colorate.');
+      if (f.n === q.n && f.d === q.d - q.n) return nom('Il denominatore conta tutte le fette, anche quelle colorate.');
       return nom('Sotto: quante fette in tutto. Sopra: quante colorate.');
     }
     g = gcd(q.n, q.d);
@@ -377,9 +428,9 @@
     if (b.dataset.r) return controlla(q, b.dataset.r);
     if (b.id === 'ex-nuovo') return exNuovo(true);
     if (b.id === 'ex-sol') { SOLUZIONE.mostra($('ex-solbox'), soluzione(q)); return; }
-    if (b.id === 'ex-guida') { TU.avvia(function () { return costruisci(q); }, $('metodo')); return; }
+    if (b.id === 'ex-guida') { $('tu-tipo').value = q.tipo; $('tu-liv').value = $('ex-liv').value; TU.avvia(function () { return costruisci(q); }, $('metodo')); return; }
     if (b.id === 'ex-sugg') {
-      var t = { figura: 'Conta prima tutte le fette (il denominatore), poi solo quelle colorate (il numeratore).', classe: 'Il numeratore è più piccolo, più grande o un multiplo del denominatore?', equivalente: 'Di quanto è stato moltiplicato il numero che conosci? Fai lo stesso con l\'altro.', semplifica: 'Cerca il MCD di ' + q.n + ' e ' + q.d + ' e dividi tutti e due.', confronta: 'Porta tutte e due allo stesso denominatore: il mcm di ' + q.b + ' e ' + q.d + '.', quantita: 'Prima ' + q.Q + ' : ' + q.d + ', poi moltiplica per ' + q.n + '.', misto: 'Quante volte ' + q.d + ' sta in ' + q.n + '? E quanto avanza?' }[q.tipo];
+      var t = { figura: 'Conta prima tutte le fette (il denominatore), poi solo quelle colorate (il numeratore).', classe: 'Il numeratore è più piccolo, più grande o un multiplo del denominatore?', equivalente: 'Guarda il numero che conosci: per quanto è stato moltiplicato? Fai lo stesso con l\'altro.', semplifica: 'Cerca il MCD di ' + q.n + ' e ' + q.d + ' e dividi tutti e due.', confronta: 'Porta tutte e due allo stesso denominatore: il mcm di ' + q.b + ' e ' + q.d + '.', quantita: 'Prima ' + q.Q + ' : ' + q.d + ', poi moltiplica per ' + q.n + '.', misto: 'Quante volte ' + q.d + ' sta in ' + q.n + '? E quanto avanza?' }[q.tipo];
       $('ex-aiuto').textContent = t; return;
     }
   });
@@ -394,6 +445,31 @@
     { tipo: 'num', att: 45, u: 'cl', testo: 'Da una bottiglia di vino da 75 cl sono stati versati i 3/5. Quanti cl sono stati versati?', dopo: '75 : 5 = 15, 15 · 3 = 45 cl. Nella bottiglia restano 30 cl.' },
     { tipo: 'misto', att: [2, 3, 4], testo: 'Lo chef ha usato 11/4 di panetto di burro. Scrivilo come numero misto: quanti panetti interi e quanto dell\'ultimo?', dopo: '11/4 = 2 e 3/4: due panetti interi e tre quarti del terzo.' }
   ];
+  var SP = SOLUZIONE.sp, SG = SOLUZIONE.spiegata;
+  MISS[0].sol = function () { return SG([
+    SP('Scrivi la frazione', 'Sotto va il numero di tutte le porzioni. Sopra vanno quelle servite.', '9/12'),
+    SP('Trova il MCD', 'È il numero più grande che divide tutti e due.', 'MCD(9, 12) = 3'),
+    SP('Dividi sopra e sotto', 'Usa lo stesso numero sopra e sotto: la frazione vale uguale.', '9 : 3 = 3<br>12 : 3 = 4')
+  ], '3/4', '3/4 di 12 porzioni: 12 : 4 = 3 e 3 · 3 = 9. Sono proprio le porzioni servite.'); };
+  MISS[1].sol = function () { return SG([
+    SP('Trova quanto vale una parte', 'Il denominatore è 5: il pacco si divide in 5 parti uguali.', '1000 : 5 = 200 g'),
+    SP('Prendi le parti che servono', 'Il numeratore è 2: servono 2 parti.', '200 · 2 = 400 g')
+  ], '400 g', 'nel pacco restano 3 parti, cioè 600 g. E 400 + 600 = 1000. Torna.'); };
+  MISS[2].sol = function () { return SG([
+    SP('Scrivi le due frazioni', 'Non basta contare le persone: le sale sono di grandezza diversa. Serve la parte occupata.', 'sala A: 18/24<br>sala B: 20/32'),
+    SP('Riduci le due frazioni', 'Con numeri più piccoli il confronto è più facile.', '18/24 = 3/4 (diviso 6)<br>20/32 = 5/8 (diviso 4)'),
+    SP('Usa lo stesso denominatore', 'Il mcm di 4 e 8 è 8. La seconda frazione ha già 8 sotto.', '3/4 = 6/8<br>5/8 resta uguale'),
+    SP('Confronta i numeratori', 'Le parti sono grandi uguali: è più piena la sala che ne ha di più.', '6 &gt; 5')
+  ], 'La sala A', 'nella sala A sono liberi 6 posti su 24, cioè 1 su 4. Nella sala B sono liberi 12 posti su 32, cioè 3 su 8: di più.'); };
+  MISS[3].sol = function () { return SG([
+    SP('Trova quanto vale una parte', 'Il denominatore è 5: il vino si divide in 5 parti uguali.', '75 : 5 = 15 cl'),
+    SP('Prendi le parti versate', 'Il numeratore è 3: sono state versate 3 parti.', '15 · 3 = 45 cl')
+  ], '45 cl', 'nella bottiglia restano 2 parti, cioè 30 cl. E 45 + 30 = 75. Torna.'); };
+  MISS[4].sol = function () { return SG([
+    SP('Trova i panetti interi', 'Un panetto intero è fatto di 4 quarti. Dividi.', '11 : 4 = 2, resto 3'),
+    SP('Scrivi la parte che avanza', 'Il resto dice quanti quarti avanzano.', '3/4'),
+    SP('Metti insieme', 'Prima i panetti interi, poi la parte che avanza.', '2 e 3/4')
+  ], '2 e 3/4', '2 panetti sono 8 quarti, e 8 + 3 = 11 quarti. Torna.'); };
   var MI = { i: 0, fatto: false, errori: 0 }, miA = $('mi-area');
   var RIP = [
     { d: 'In 3/4, che cosa indica il 4?', o: ['Le parti che prendo', 'In quante parti uguali divido l\'intero', 'Quanti interi ho'], g: 1, s: 'Il 4 è il denominatore: l\'intero è diviso in 4 parti uguali.' },
@@ -418,6 +494,8 @@
     else if (m.tipo === 'scelta') h += '<div class="tt-sc" role="group" aria-label="Risposta">' + m.opzioni.map(function (o) { return '<button type="button" class="fz-btn sec" data-mi="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
     else h += '<form class="fz-risp" id="mi-f" novalidate><label for="mi-in">La tua risposta' + (m.u ? ' (' + m.u + ')' : '') + '</label><div class="fz-risp-r"><input id="mi-in" type="text" inputmode="' + (m.tipo === 'num' ? 'numeric' : 'text') + '" autocomplete="off" placeholder="' + (m.tipo === 'frac' ? 'per esempio 3/4' : m.tipo === 'misto' ? 'per esempio 2 3/4' : '') + '"/><button type="submit" class="fz-btn">Controlla</button></div></form>';
     h += '<p class="fz-fb ' + (cls || '') + '" id="mi-fb" role="status" aria-live="polite">' + (msg || '') + '</p>';
+    var spiegaBtn = '<div class="fz-azioni"><button type="button" class="fz-btn sec" id="mi-spiega"' + (MI.fatto ? '' : ' hidden') + '>Spiegami la soluzione</button></div><div id="mi-spiegazione" hidden></div>';
+    h += spiegaBtn;
     miA.innerHTML = h;
   }
   function miVerifica(v) {
@@ -427,12 +505,13 @@
     else if (m.tipo === 'frac') { var f = leggiFr(v); ok = f && f.n === m.att[0] && f.d === m.att[1]; if (!ok && f && f.d && f.n * m.att[1] === m.att[0] * f.d) msg = 'Il valore è giusto, ma va ridotta ai minimi termini.'; }
     else { var x = leggiMisto(v); ok = x && x.q === m.att[0] && x.r === m.att[1] && x.d === m.att[2]; if (!x) msg = 'Scrivi il numero misto così: 2 3/4.'; }
     if (ok) { MI.fatto = true; miDisegna('Esatto! ' + esc(m.dopo), 'si'); miA.querySelector('#mi-avanti').focus(); }
-    else { MI.errori++; var f2 = $('mi-fb'); f2.className = 'fz-fb no'; f2.textContent = msg; }
+    else { MI.errori++; var f2 = $('mi-fb'); f2.className = 'fz-fb no'; f2.textContent = msg; if ($('mi-spiegazione').hidden) $('mi-spiega').hidden = false; }
   }
   miA.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b) return;
     if (b.id === 'mi-ricomincia') { MI = { i: 0, fatto: false, errori: 0 }; miDisegna(); return; }
     if (b.id === 'mi-avanti') { MI.i++; MI.fatto = false; miDisegna(); var x = miA.querySelector('input,[data-mi],button'); if (x) x.focus(); return; }
+    if (b.id === 'mi-spiega') { b.hidden = true; SOLUZIONE.mostra($('mi-spiegazione'), MISS[MI.i].sol()); return; }
     if (b.dataset.mi) miVerifica(b.dataset.mi);
   });
   miA.addEventListener('submit', function (ev) { ev.preventDefault(); miVerifica($('mi-in').value); });
@@ -444,17 +523,8 @@
     if (q.tipo === 'equivalente') return 'Completa: ' + M(mfr(q.a, q.b) + '<mo>=</mo>' + (q.manca === 'n' ? '<mfrac><mo>…</mo><mn>' + q.b * q.k + '</mn></mfrac>' : '<mfrac><mn>' + q.a * q.k + '</mn><mo>…</mo></mfrac>'));
     if (q.tipo === 'semplifica') return 'Riduci ai minimi termini: ' + F(q.n, q.d);
     if (q.tipo === 'confronta') return 'Metti &lt;, = oppure &gt;: ' + F(q.a, q.b) + ' … ' + F(q.c, q.d);
-    if (q.tipo === 'quantita') return 'Quanto sono i ' + F(q.n, q.d) + ' di ' + q.Q + ' ' + esc(q.u) + '?';
+    if (q.tipo === 'quantita') return quanto(q.n, q.d) + q.Q + ' ' + esc(q.u) + '?';
     return 'Scrivi come numero misto: ' + F(q.n, q.d);
-  }
-  function solStampa(q) {
-    var r = rispostaGiusta(q);
-    if (q.tipo === 'quantita') return q.Q + ' : ' + q.d + ' · ' + q.n + ' = ' + r + ' ' + esc(q.u);
-    if (q.tipo === 'confronta') return q.a + '/' + q.b + ' ' + esc(r) + ' ' + q.c + '/' + q.d + ' <span class="fz-m">(mcm ' + lcm(q.b, q.d) + ': ' + q.a * lcm(q.b, q.d) / q.b + '/' + lcm(q.b, q.d) + ' e ' + q.c * lcm(q.b, q.d) / q.d + '/' + lcm(q.b, q.d) + ')</span>';
-    if (q.tipo === 'equivalente') return q.a + '/' + q.b + ' = ' + q.a * q.k + '/' + q.b * q.k;
-    if (q.tipo === 'semplifica') return q.n + '/' + q.d + ' = ' + r + ' <span class="fz-m">(MCD ' + gcd(q.n, q.d) + ')</span>';
-    if (q.tipo === 'misto') return q.n + '/' + q.d + ' = ' + r.replace(' ', ' e ');
-    return r;
   }
   var AIUTI_FOGLIO = '<div class="mm-promemoria"><p><strong>Denominatore</strong> (sotto): in quante parti uguali divido l\'intero. <strong>Numeratore</strong> (sopra): quante parti prendo.</p><p><strong>Equivalenti:</strong> moltiplico o divido sopra e sotto per lo stesso numero. <strong>Minimi termini:</strong> divido sopra e sotto per il MCD.</p><p><strong>Confronto:</strong> stesso denominatore (il mcm), poi vince il numeratore più grande. <strong>Frazione di una quantità:</strong> divido per il denominatore, moltiplico per il numeratore.</p></div>';
   $('sc-crea').addEventListener('click', function () {
@@ -467,7 +537,7 @@
       h += '<div class="fz-pag' + (h ? ' fz-sol-pag' : '') + '"><h2 class="fz-foglio-t">Che cos\'è una frazione' + (Fl ? ' · file ' + Fl : '') + '</h2><p class="fz-foglio-i">Nome ______________________ Classe ________ Data ____________</p>' + ($('sc-aiuti').checked ? AIUTI_FOGLIO : '') + '<p class="fz-foglio-c">Svolgi gli esercizi scrivendo i passaggi.</p><ol class="fz-es" style="--h:' + (n <= 8 ? '2.9cm' : n === 10 ? '2.4cm' : '2cm') + '">';
       S.forEach(function (q) { h += '<li class="fz-es-i">' + testoStampa(q) + '</li>'; });
       h += '</ol></div>';
-      sol += '<h3 class="fz-sottit">' + (Fl ? 'File ' + Fl : 'Soluzioni') + '</h3><ol class="fz-es fz-es-sol">' + S.map(function (q) { return '<li>' + solStampa(q) + '</li>'; }).join('') + '</ol>';
+      sol += '<h3 class="fz-sottit">' + (Fl ? 'File ' + Fl : 'Soluzioni') + '</h3><ol class="fz-es fz-es-sol">' + S.map(function (q) { return '<li>' + soluzione(q) + '</li>'; }).join('') + '</ol>';
     });
     if ($('sc-sol').checked) h += '<div class="fz-pag fz-sol-pag"><h2 class="fz-foglio-t">Soluzioni</h2>' + sol + '</div>';
     out.innerHTML = h; out.hidden = false; $('sc-stampa').hidden = false;
@@ -475,5 +545,5 @@
   $('sc-stampa').addEventListener('click', function () { window.print(); });
 
   if (window.RIPASSO) RIPASSO.invito($('mt-ripasso'), 'mate-' + ID);
-  API.controlla = controlla;
+  API.controlla = controlla; API.MISS = MISS;
 })();

@@ -118,7 +118,7 @@
       } else if (r.d !== f.d) {
         var gg = gcd(f.n, f.d);
         P(g, 'Semplifica la frazione' + (conPot ? ' (conviene farlo prima della potenza)' : ''),
-          'Numeratore e denominatore hanno il fattore comune ' + gg + ' (è il M.C.D.): si dividono entrambi per ' + gg + '.',
+          'Il MCD di numeratore e denominatore è ' + gg + '. Dividi tutti e due per ' + gg + '.',
           [math(eq(fr(f), mf(num(f.n) + mo(':') + mn(gg), num(f.d) + mo(':') + mn(gg)), fr(r)), true)]);
         f = r;
       }
@@ -134,22 +134,22 @@
         if (f.n === 0n) throw new ErroreFz('0 elevato a un esponente negativo non si può calcolare: servirebbe il reciproco di 0, che non esiste.');
         var rec = reciproca(f);
         P(g, 'Esponente negativo: si capovolge la frazione',
-          'Un esponente negativo si elimina scambiando numeratore e denominatore (frazione reciproca) e cambiando segno all\'esponente' + (f.n < 0n ? '. Il segno meno resta al numeratore.' : '.'),
+          'Per togliere il meno dall\'esponente si capovolge la frazione: il numero sopra va sotto e quello sotto va sopra. L\'esponente diventa positivo.' + (f.n < 0n ? ' Il segno meno della frazione resta sopra.' : ''),
           [math(eq(potFr(f, k), potFr(rec, -k)), true)]);
         b = rec; e = -k;
         if (e === 1n) return b;
       }
       var N = b.n ** e, D = b.d ** e, R = { n: N, d: D };
       var nota = '';
-      if (b.n < 0n) nota = e % 2n === 0n ? ' L\'esponente è pari: un numero negativo elevato a esponente pari dà un risultato positivo.' : ' L\'esponente è dispari: un numero negativo elevato a esponente dispari dà un risultato negativo.';
+      if (b.n < 0n) nota = e % 2n === 0n ? ' Attenzione al segno: la base è negativa e l\'esponente è pari, quindi il risultato è positivo.' : ' Attenzione al segno: la base è negativa e l\'esponente è dispari, quindi il risultato è negativo.';
       if (b.n === 0n) {
         P(g, 'Potenza di zero', '0 elevato a un esponente positivo vale 0.', [math(eq(potFr(b, e), mn(0)), true)]);
         return { n: 0n, d: 1n };
       }
       if (b.d === 1n) {
-        P(g, 'Calcola la potenza', 'Si moltiplica la base per sé stessa ' + e + ' volte.' + nota, [math(eq(potFr(b, e), fr(R)), true)]);
+        P(g, 'Calcola la potenza', 'L\'esponente dice quante volte scrivere il numero nella moltiplicazione: ' + e + '.' + nota, [math(eq(potFr(b, e), fr(R)), true)]);
       } else {
-        P(g, 'Eleva numeratore e denominatore', 'La potenza di una frazione è la frazione delle potenze: si eleva all\'esponente ' + e + ' sia il numeratore sia il denominatore.' + nota,
+        P(g, 'Eleva numeratore e denominatore', 'L\'esponente ' + e + ' vale per il numero sopra e per il numero sotto.' + nota,
           [math(eq(potFr(b, e), mf(potNum(b.n, e), potNum(b.d, e)), fr(R)), true)]);
       }
       return R;
@@ -169,11 +169,11 @@
       var g = gcd(f.n, f.d);
       if (g > 1n) {
         var r = { n: f.n / g, d: f.d / g };
-        P(G, 'Semplifica il risultato', 'Numeratore e denominatore hanno il fattore comune ' + g + ' (M.C.D.): si dividono entrambi per ' + g + '.',
+        P(G, 'Semplifica il risultato', 'Il MCD di numeratore e denominatore è ' + g + '. Dividi tutti e due per ' + g + '.',
           [math(eq(fr(f), mf(num(f.n) + mo(':') + mn(g), num(f.d) + mo(':') + mn(g)), fr(r)), true)]);
         return r;
       }
-      if (f.d !== 1n) P(G, 'Controlla se si può semplificare', 'Numeratore e denominatore non hanno fattori in comune: la frazione è già ridotta ai minimi termini.');
+      if (f.d !== 1n) P(G, 'Controlla se si può semplificare', 'Nessun numero divide sia sopra sia sotto, a parte 1. La frazione è già ridotta ai minimi termini.');
       return f;
     }
 
@@ -183,7 +183,7 @@
         return { n: 0n, d: 1n };
       }
       var a = A.n, b = A.d, c = B.n, d = B.d;
-      P(G, 'Il prodotto di frazioni', 'Il prodotto di due frazioni è la frazione che ha per numeratore il prodotto dei numeratori e per denominatore il prodotto dei denominatori. Prima conviene semplificare «in croce»: un numeratore con il denominatore dell\'altra frazione.',
+      P(G, 'Come si moltiplicano due frazioni', 'La regola: si moltiplica sopra per sopra e sotto per sotto.',
         [math(row(mf(mt('a'), mt('b')), mo('·'), mf(mt('c'), mt('d')), mo('='), mf(row(mt('a'), mo('·'), mt('c')), row(mt('b'), mo('·'), mt('d')))), true)]);
       var g1 = gcd(a, d), g2 = gcd(c, b);
       if (g1 > 1n || g2 > 1n) {
@@ -191,16 +191,16 @@
         if (g1 > 1n) parti.push('il numeratore ' + String(a).replace('-', '−') + ' e il denominatore ' + d + ' si dividono per ' + g1);
         if (g2 > 1n) parti.push('il numeratore ' + String(c).replace('-', '−') + ' e il denominatore ' + b + ' si dividono per ' + g2);
         var a2 = a / g1, d2x = d / g1, c2 = c / g2, b2 = b / g2;
-        P(G, 'Semplifica in croce', 'Si può semplificare: ' + parti.join('; ') + '.',
+        P(G, 'Semplifica in croce', 'Prima di moltiplicare rendi i numeri più piccoli. Si guarda il numero sopra di una frazione e il numero sotto dell\'altra. Qui ' + parti.join('. Poi ') + '.',
           [math(eq(row(fr({ n: a, d: b }), mo('·'), parFr({ n: c, d: d })), row(fr({ n: a2, d: b2 }), mo('·'), parFr({ n: c2, d: d2x }))), true)]);
         a = a2; b = b2; c = c2; d = d2x;
       } else {
-        P(G, 'Semplifica in croce', 'Nessuna semplificazione possibile: i numeratori non hanno fattori in comune con i denominatori «opposti».');
+        P(G, 'Semplifica in croce', 'Si guarda il numero sopra di una frazione e il numero sotto dell\'altra. Qui non c\'è niente da semplificare.');
       }
       var segno = '';
-      if (a < 0n || c < 0n) segno = (a < 0n) !== (c < 0n) ? ' I segni sono discordi: il prodotto è negativo.' : ' I segni sono concordi (due meno): il prodotto è positivo.';
+      if (a < 0n || c < 0n) segno = (a < 0n) !== (c < 0n) ? ' I segni sono diversi: il risultato è negativo.' : ' Ci sono due meno: il risultato è positivo.';
       var R = { n: a * c, d: b * d };
-      P(G, 'Moltiplica numeratori e denominatori', 'Si moltiplicano i numeratori tra loro e i denominatori tra loro.' + segno,
+      P(G, 'Moltiplica numeratori e denominatori', 'Sopra per sopra e sotto per sotto.' + segno,
         [math(eq(row(fr({ n: a, d: b }), mo('·'), parFr({ n: c, d: d })), mf(num(a) + mo('·') + parNum(c), num(b) + mo('·') + mn(d)), fr(R)), true)]);
       return R;
     }
@@ -208,17 +208,20 @@
     function sommaDiff(A, B, segno) {
       var s = segno > 0 ? '+' : '−';
       var verbo = segno > 0 ? 'si sommano' : 'si sottraggono';
-      P(G, segno > 0 ? 'La somma' : 'La differenza', 'Per ' + (segno > 0 ? 'sommare' : 'sottrarre') + ' due frazioni servono frazioni con lo stesso denominatore.',
+      P(G, segno > 0 ? 'La somma' : 'La differenza', 'Per ' + (segno > 0 ? 'sommare' : 'sottrarre') + ' due frazioni serve lo stesso denominatore.',
         [math(row(fr(A), mo(s), parFr(B)), true)]);
       var N1 = A.n, N2 = B.n, m = A.d;
       if (A.d === B.d) {
-        P(G, 'Stesso denominatore', 'Le due frazioni hanno già lo stesso denominatore (' + m + '): ' + verbo + ' i numeratori e il denominatore resta invariato.', []);
+        P(G, 'Stesso denominatore', 'Il denominatore è ' + m + ' per tutte e due: resta uguale.', []);
       } else {
         m = mcm(A.d, B.d);
         var k1x = m / A.d, k2x = m / B.d;
         var righe = [];
-        var testo = 'I denominatori sono diversi: si cerca il più piccolo denominatore comune, cioè il m.c.m. di ' + A.d + ' e ' + B.d + '.';
-        if (m <= 1000000000n) {
+        var testo = 'I denominatori sono diversi. Il denominatore comune è il mcm di ' + A.d + ' e ' + B.d + '.';
+        if (A.d === 1n || B.d === 1n) {
+          testo = 'Un numero intero ha 1 come denominatore. Quindi il denominatore comune è ' + m + '.';
+          var it = A.d === 1n ? A : B; righe.push(math(eq(num(it.n), row(it.n < 0n ? mo('−') : '', '<mfrac>' + mn(abs(it.n)) + mn(1) + '</mfrac>')), true));
+        } else if (m <= 1000000000n) {
           [A.d, B.d].forEach(function (dx) {
             if (dx === 1n) return;
             var ff = fattori(Number(dx));
@@ -229,15 +232,15 @@
           [A.d, B.d].forEach(function (dx) { fattori(Number(dx)).forEach(function (p) { if (!mp[p[0]] || mp[p[0]] < p[1]) mp[p[0]] = p[1]; }); });
           var ks = Object.keys(mp).map(Number).sort(function (x, y) { return x - y; });
           var pm = ks.map(function (p) { return mp[p] > 1 ? '<msup>' + mn(p) + mn(mp[p]) + '</msup>' : mn(p); }).join(mo('·'));
-          testo += ' Si scompongono in fattori primi e si prendono tutti i fattori, comuni e non comuni, col maggiore esponente.';
-          righe.push(math(eq(row(mt('m.c.m.'), par(mn(A.d) + mo(',') + mn(B.d))), pm, mn(m)), true));
+          testo += ' Scomponi i due numeri e prendi tutti i fattori, ognuno con l\'esponente più grande.';
+          righe.push(math(eq(row(mt('mcm'), par(mn(A.d) + mo(',') + mn(B.d))), pm, mn(m)), true));
         } else {
-          righe.push(math(eq(row(mt('m.c.m.'), par(mn(A.d) + mo(',') + mn(B.d))), mn(m)), true));
+          righe.push(math(eq(row(mt('mcm'), par(mn(A.d) + mo(',') + mn(B.d))), mn(m)), true));
         }
-        P(G, 'Il denominatore comune (m.c.m.)', testo, righe);
+        P(G, 'Trova il denominatore comune', testo, righe);
         var tr = [];
-        var tt = 'Ogni frazione si trasforma in una equivalente con denominatore ' + m + ': si divide il m.c.m. per il suo denominatore e si moltiplica il numeratore per il risultato.';
-        tr.push(math(row(mn(m), mo(':'), mn(A.d), mo('='), mn(k1x), mt('&#160;&#160;&#160;&#160;'), mn(m), mo(':'), mn(B.d), mo('='), mn(k2x)), true));
+        var tt = 'Vogliamo ' + m + ' sotto tutte e due. Dividi ' + m + ' per ogni denominatore: il risultato dice per quanto moltiplicare sopra e sotto.';
+        tr.push(math(row(mn(m), mo(':'), mn(A.d), mo('='), mn(k1x)), true), math(row(mn(m), mo(':'), mn(B.d), mo('='), mn(k2x)), true));
         function trasf(F, kx) {
           return math(eq(fr(F), mf(num(F.n) + mo('·') + mn(kx), mn(F.d) + mo('·') + mn(kx)), fr({ n: F.n * kx, d: m })), true);
         }
@@ -249,7 +252,7 @@
         N1 = A.n * k1x; N2 = B.n * k2x;
       }
       var S = segno > 0 ? N1 + N2 : N1 - N2;
-      P(G, segno > 0 ? 'Somma i numeratori' : 'Sottrai i numeratori', 'Il denominatore ' + m + ' resta; ' + verbo + ' i numeratori.',
+      P(G, segno > 0 ? 'Somma i numeratori' : 'Sottrai i numeratori', 'Il denominatore resta ' + m + '. Si ' + verbo.replace('si ', '') + ' solo i numeratori.',
         [math(eq(row(fr({ n: N1, d: m }), mo(s), parFr({ n: N2, d: m })), mf(num(N1) + mo(s) + parNum(N2), mn(m)), fr({ n: S, d: m })), true)]);
       return { n: S, d: m };
     }
@@ -260,7 +263,7 @@
     else {
       if (Y.n === 0n) throw new ErroreFz('Non si può dividere per 0: la seconda frazione vale 0, e la divisione per 0 non è definita.');
       var Yr = reciproca(Y);
-      P(G, 'La divisione', 'Dividere per una frazione equivale a moltiplicare per la sua frazione reciproca: si scambiano numeratore e denominatore (il segno resta al numeratore).',
+      P(G, 'La divisione diventa una moltiplicazione', 'Per dividere si capovolge la seconda frazione. Poi si moltiplica.' + (Y.n < 0n ? ' Il segno meno resta sopra.' : ''),
         [math(eq(row(fr(X), mo(':'), parFr(Y)), row(fr(X), mo('·'), parFr(Yr))), true)]);
       ris = chiudi(prodotto(X, Yr));
     }
@@ -272,6 +275,14 @@
       misto = { math: math(row(ris.n < 0n ? mo('−') : '', mn(qq), '<mfrac>' + mn(rr) + mn(ris.d) + '</mfrac>')), testo: (ris.n < 0n ? '−' : '') + qq + ' ' + rr + '/' + ris.d };
     }
     return { passi: passi, risultato: ris, testo: testoFr(ris), mathRis: math(fr(ris)), misto: misto, decimale: decimale(ris), espressione: math(espressione(q)) };
+  }
+
+  /* la soluzione scritta, un passo alla volta (serve tutor.js) */
+  function soluzione(q) {
+    var c = calcola(q), alt = [];
+    if (c.misto && c.risultato.n > 0n) alt.push('come numero misto ' + c.misto.testo.replace(' ', ' e '));
+    if (c.decimale.tipo === 'finito' || c.decimale.tipo === 'periodico' && c.decimale.s.length < 14) alt.push('con la virgola ' + c.decimale.s);
+    return root.SOLUZIONE.spiegata(c.passi.slice(1).map(function (p) { return [(p.g.indexOf('frazione') > 0 ? p.g + ': ' + p.t.charAt(0).toLowerCase() + p.t.slice(1) : p.t), '<p class="mm-p">' + p.p + '</p>' + p.m.join('')]; }), c.mathRis, alt.length ? alt.join(', ') + '.' : '', 'Si scrive anche:');
   }
 
   /* ── esercizi casuali ── */
@@ -362,7 +373,7 @@
   }
 
   var M = { mn: mn, mo: mo, mt: mt, row: row, par: par, eq: eq, num: num, parNum: parNum, fr: fr, parFr: parFr, mf: mf, pot: pot, potFr: potFr, potNum: potNum, math: math, gcd: gcd, mcm: mcm, ridotta: ridotta, reciproca: reciproca, uguali: uguali, abs: abs, testoFr: testoFr, SIMB: SIMB };
-  var API = { M: M, calcola: calcola, genera: genera, controlla: controlla, leggiRisposta: leggiRisposta, LIVELLI: LIVELLI, ErroreFz: ErroreFz, espressione: espressione, math: math, decimale: decimale, ridotta: ridotta };
+  var API = { M: M, calcola: calcola, soluzione: soluzione, genera: genera, controlla: controlla, leggiRisposta: leggiRisposta, LIVELLI: LIVELLI, ErroreFz: ErroreFz, espressione: espressione, math: math, decimale: decimale, ridotta: ridotta };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   root.FRAZIONI = API;
 })(typeof window !== 'undefined' ? window : globalThis);

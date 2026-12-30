@@ -56,7 +56,7 @@
     ['arrotondare', 'Arrotondare', ['decimali'], 'Scrivere un numero più semplice, vicino a quello vero. Guardo la cifra dopo quella che tengo: se è 5 o più, salgo di uno.', '2,47 arrotondato ai decimi: 2,5'],
     ['frazione-decimale', 'Frazione decimale', ['decimali'], 'Una frazione con 10, 100, 1000 al denominatore. Si scrive subito con la virgola.', '7/10 = 0,7'],
 
-    ['limitato', 'Decimale limitato', ['periodici'], 'Un numero decimale che finisce: ha un numero preciso di cifre dopo la virgola.', '3/4 = 0,75'],
+    ['limitato', 'Decimale limitato (o finito)', ['periodici'], 'Un numero decimale che finisce: ha un numero preciso di cifre dopo la virgola.', '3/4 = 0,75'],
     ['periodico', 'Numero periodico', ['periodici'], 'Un numero decimale che non finisce mai: alcune cifre si ripetono sempre.', '1/3 = 0,333… = 0,(3)'],
     ['periodo', 'Periodo', ['periodici'], 'Le cifre che si ripetono sempre. Si scrivono una volta, tra parentesi.', 'In 0,(36) il periodo è 36.'],
     ['antiperiodo', 'Antiperiodo', ['periodici'], 'Le cifre tra la virgola e il periodo: vengono una volta sola e non si ripetono.', 'In 0,1(6) l\'antiperiodo è 1.'],

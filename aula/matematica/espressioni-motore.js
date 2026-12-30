@@ -129,6 +129,18 @@
     return O(pesca(OPALL), alberoCasuale(k, liv), alberoCasuale(foglie - k, liv));
   }
   /* liv 1: parentesi da fare per prime; 2: precedenze senza parentesi; 3: quattro numeri; 4: frazioni a più piani */
+  /* da scartare: a + (b + c) scritto senza parentesi (l'ordine sembrerebbe sbagliato) e pulsanti con la stessa scritta */
+  function ambigua(t) {
+    function brutto(x) { return x.k === 'n' ? false : x.k === 'f' ? brutto(x.t) || brutto(x.b) : (x.r.k === 'o' && x.r.o === x.o && (x.o === '+' || x.o === '×')) || brutto(x.l) || brutto(x.r); }
+    if (brutto(t)) return true;
+    for (var c = t, g = 0; c.k !== 'n' && g < 12; g++) {
+      var cand = candidati(c), et = cand.map(function (z) { return etichettaPaio(z, c); }), p = cand.filter(function (z) { return z.pronto; })[0];
+      if (et.some(function (e, i) { return et.indexOf(e) !== i; })) return true;
+      if (!p) return true;
+      c = sostituisci(c, p.nodo, valore(p.nodo));
+    }
+    return false;
+  }
   function genera(liv, ottimo) {
     liv = Math.max(1, Math.min(4, liv | 0 || 1));
     for (var i = 0; i < 4000; i++) {
@@ -149,7 +161,7 @@
           O(pesca(OP12), L(), Fb(L(), L()));
         if (t.k === 'f' && f === 1 && t.t.k === 'n' && t.b.k === 'n' && t.b.d === 1) continue;
       }
-      if (bello(t)) return t;
+      if (bello(t) && !ambigua(t)) return t;
     }
     return O('+', N(1, 2), N(1, 3));
   }
@@ -159,23 +171,25 @@
   function aiutiCalcolo(o, x, y) {
     if (o === '+' || o === '−') {
       var m = lcm(x.d, y.d), a = x.n * m / x.d, b = y.n * m / y.d;
+      if (x.d === y.d) return x.d === 1 ? ['Sono due numeri interi: fai il conto come al solito.'] : ['I denominatori sono già uguali.', 'Il denominatore resta ' + m + '. ' + (o === '+' ? 'Somma' : 'Sottrai') + ' solo i numeratori. Poi, se si può, semplifica.'];
       return ['Servono denominatori uguali: prendi il mcm dei denominatori (' + x.d + ' e ' + y.d + ').',
         'Il mcm è ' + m + ': ' + paroleFr(x) + ' = ' + a + '/' + m + ' e ' + paroleFr(y) + ' = ' + b + '/' + m + '. Ora ' + (o === '+' ? 'somma' : 'sottrai') + ' i numeratori e riduci.'];
     }
     if (o === '×') {
-      return ['Si moltiplicano i numeratori tra loro e i denominatori tra loro. Conviene semplificare prima, in croce.',
-        'Numeratore: ' + x.n + ' · ' + y.n + ' = ' + x.n * y.n + '. Denominatore: ' + x.d + ' · ' + y.d + ' = ' + x.d * y.d + '. Poi riduci ai minimi termini.'];
+      return ['Moltiplica sopra per sopra e sotto per sotto.' + (x.d === 1 || y.d === 1 ? ' Un numero intero ha 1 come denominatore.' : ''),
+        'Numeratore: ' + x.n + ' × ' + y.n + ' = ' + x.n * y.n + '. Denominatore: ' + x.d + ' × ' + y.d + ' = ' + x.d * y.d + '. Poi riduci ai minimi termini.'];
     }
-    return ['Dividere per una frazione è come moltiplicare per la sua inversa (si capovolge la seconda).',
+    return ['Per dividere si capovolge la seconda frazione. Poi si moltiplica.',
       paroleFr(x) + ' : ' + paroleFr(y) + ' diventa ' + paroleFr(x) + ' × ' + paroleFr({ n: y.d, d: y.n }) + '. Poi moltiplica e riduci.'];
   }
   function spiegaCalcolo(o, x, y, r) {
     if (o === '+' || o === '−') {
       var m = lcm(x.d, y.d), a = x.n * m / x.d, b = y.n * m / y.d;
-      return 'Denominatore comune ' + m + ': ' + a + '/' + m + (o === '+' ? ' + ' : ' − ') + b + '/' + m + ' = ' + (o === '+' ? a + b : a - b) + '/' + m + (red(o === '+' ? a + b : a - b, m).d === m ? '' : ', ridotta: ' + paroleFr(r)) + '.';
+      if (m === 1) return x.n + (o === '+' ? ' + ' : ' − ') + y.n + ' = ' + r.n + '.';
+      return 'Denominatore comune ' + m + ': ' + a + '/' + m + (o === '+' ? ' + ' : ' − ') + b + '/' + m + ' = ' + (o === '+' ? a + b : a - b) + '/' + m + (red(o === '+' ? a + b : a - b, m).d === m ? '' : ', che si riduce a ' + paroleFr(r)) + '.';
     }
-    if (o === '×') return 'Numeratori e denominatori tra loro: ' + x.n * y.n + '/' + x.d * y.d + (red(x.n * y.n, x.d * y.d).d === x.d * y.d ? '' : ', ridotta: ' + paroleFr(r)) + '.';
-    return paroleFr(x) + ' × ' + paroleFr({ n: y.d, d: y.n }) + ' = ' + x.n * y.d + '/' + x.d * y.n + (red(x.n * y.d, x.d * y.n).d === x.d * y.n ? '' : ', ridotta: ' + paroleFr(r)) + '.';
+    if (o === '×') return 'Sopra per sopra, sotto per sotto: ' + x.n * y.n + '/' + x.d * y.d + (red(x.n * y.n, x.d * y.d).d === x.d * y.d ? '' : ', che si riduce a ' + paroleFr(r)) + '.';
+    return paroleFr(x) + ' × ' + paroleFr({ n: y.d, d: y.n }) + ' = ' + x.n * y.d + '/' + x.d * y.n + (red(x.n * y.d, x.d * y.n).d === x.d * y.n ? '' : ', che si riduce a ' + paroleFr(r)) + '.';
   }
   function leggiIntero(s) { s = String(s == null ? '' : s).replace(/[\s.']/g, ''); return /^-?\d+$/.test(s) ? parseInt(s, 10) : null; }
   /* verifica di una frazione scritta in due campi (denominatore vuoto = 1) */
@@ -190,10 +204,10 @@
   }
   function diagnosi(o, x, y) {
     return function (n, d) {
-      if ((o === '+' || o === '−') && d === x.d + y.d) return 'Non si sommano i denominatori: prima servono denominatori uguali (il mcm), poi si opera solo sui numeratori.';
-      if ((o === '+' || o === '−') && n === (o === '+' ? x.n + y.n : x.n - y.n) && d === x.d * y.d) return 'Hai calcolato con il denominatore comune ' + x.d * y.d + ' ma hai sommato i numeratori senza adattarli: ogni numeratore va prima moltiplicato.';
-      if (o === ':' ) { var senza = applica('×', x, y); if (n * senza.d === senza.n * d) return 'Hai moltiplicato senza capovolgere: dividere per una frazione vuol dire moltiplicare per la sua inversa.'; }
-      if (o === '×' && (n === x.n * y.d && d === x.d * y.n)) return 'Questo è il risultato di una divisione: qui si moltiplica dritto, numeratore per numeratore e denominatore per denominatore.';
+      if ((o === '+' || o === '−') && d === x.d + y.d) return 'I denominatori non si sommano. Prima rendili uguali con il mcm. Poi lavora solo sui numeratori.';
+      if ((o === '+' || o === '−') && n === (o === '+' ? x.n + y.n : x.n - y.n) && d === x.d * y.d) return 'Il denominatore va bene, ma hai lasciato i numeratori di prima. Se moltiplichi sotto, devi moltiplicare anche sopra.';
+      if (o === ':' ) { var senza = applica('×', x, y); if (n * senza.d === senza.n * d) return 'Hai moltiplicato senza capovolgere. Prima capovolgi la seconda frazione, poi moltiplica.'; }
+      if (o === '×' && (n === x.n * y.d && d === x.d * y.n)) return 'Hai capovolto la seconda frazione: si fa solo nella divisione. Qui moltiplica sopra per sopra e sotto per sotto.';
       return 'Non ancora: ricontrolla il calcolo.';
     };
   }
@@ -205,6 +219,57 @@
     function primo(y) { return y.k === 'n' ? y : y.k === 'o' ? primo(y.l) : y; }
     var e = c.barra ? x : O(x.o, ultimo(x.l), primo(x.r));
     return '<span class="vh">' + (c.barra ? 'la frazione grande ' : '') + testo(e) + '</span><math aria-hidden="true">' + mml(e) + '</math>';
+  }
+  /* perché si comincia da qui */
+  function perche(t, nodo) {
+    if (t === nodo) return nodo.k === 'f' ? 'La linea di frazione grande è una divisione: il numero sopra diviso il numero sotto.' : 'C\'è una sola operazione da fare.';
+    var par = false, bar = false;
+    (function giro(x, p, b) {
+      if (x === nodo) { par = p; bar = b; return; }
+      if (x.k === 'o') { giro(x.l, p || serveParentesi(x, x.l, 'l'), b); giro(x.r, p || serveParentesi(x, x.r, 'r'), b); }
+      else if (x.k === 'f') { giro(x.t, false, true); giro(x.b, false, true); }
+    })(t, false, false);
+    if (nodo.k === 'f') return 'La linea di frazione grande è una divisione: si calcola prima di ' + (t.k === 'o' && prec(t.o) === 1 ? 'somme e differenze.' : 'tutto il resto.');
+    if (par) return 'Si comincia dalle parentesi.' + (prec(nodo.o) === 2 ? ' Lì dentro si fanno prima moltiplicazioni e divisioni.' : '');
+    if (bar) return 'Prima si calcola quello che sta sopra e sotto la linea di frazione grande.';
+    return prec(nodo.o) === 2 ? 'Moltiplicazioni e divisioni si fanno prima di somme e differenze.' : 'Sono rimaste solo somme e differenze: si va da sinistra a destra.';
+  }
+  /* il conto di una sola operazione: [regola a parole, righe] */
+  function contoOp(o, x, y, r) {
+    function MM(s) { return '<math><mrow>' + s + '</mrow></math>'; }
+    function eg(a, b) { return MM(a + '<mo>=</mo>' + b); }
+    function un(z) { return mfr(z.n, z.d); }
+    var L = [], n, d;
+    if (o === '+' || o === '−') {
+      var m = lcm(x.d, y.d), a = x.n * m / x.d, b = y.n * m / y.d, v = o === '+' ? 'sommano' : 'sottraggono';
+      n = o === '+' ? a + b : a - b;
+      if (m === 1) return ['Sono due numeri interi: il conto è quello di sempre.', [eg(mnum(x) + mo(o) + mnum(y), mnum(r))]];
+      if (x.d !== m) L.push(eg(mnum(x), mfr(a, m))); if (y.d !== m) L.push(eg(mnum(y), mfr(b, m)));
+      L.push(eg(mfr(a, m) + mo(o) + mfr(b, m), mfr(n, m))); if (r.d !== m) L.push(eg(mfr(n, m), mnum(r)));
+      return [(x.d === y.d ? 'I denominatori sono già uguali.' : 'Serve lo stesso denominatore. Il mcm di ' + x.d + ' e ' + y.d + ' è ' + m + '.') + ' Il denominatore resta ' + m + ' e si ' + v + ' i numeratori.' + (r.d !== m ? ' Alla fine si semplifica.' : ''), L];
+    }
+    var w = y;
+    if (o === ':') { w = { n: y.d, d: y.n }; if (x.d === 1 && y.d === 1 && r.d === 1) return ['Sono due numeri interi: il conto è quello di sempre.', [eg(mnum(x) + mo(':') + mnum(y), mnum(r))]]; L.push(eg(mnum(x) + mo(':') + mnum(y), mnum(x) + mo('×') + (w.d === 1 ? mnum(w) : un(w)))); }
+    else if (x.d === 1 && y.d === 1) return ['Sono due numeri interi: il conto è quello di sempre.', [eg(mnum(x) + mo('×') + mnum(y), mnum(r))]];
+    n = x.n * w.n; d = x.d * w.d;
+    L.push(eg(un(x) + mo('×') + un(w), d === 1 ? '<mn>' + n + '</mn>' : mfr(n, d))); if (d !== 1 && r.d !== d) L.push(eg(mfr(n, d), mnum(r)));
+    return [(o === ':' ? 'Per dividere si capovolge la seconda frazione. Poi si moltiplica: ' : 'Si moltiplica ') + 'sopra per sopra e sotto per sotto.' + (x.d === 1 || y.d === 1 && o === '×' || w.d === 1 ? ' Un numero intero ha 1 come denominatore.' : '') + (d !== 1 && r.d !== d ? ' Alla fine si semplifica.' : ''), L];
+  }
+  /* i passi della soluzione scritta, per SOLUZIONE.spiegata */
+  function passiSol(t0) {
+    var c = t0, L = [], g = 0, NOMI = { '+': 'Fai la somma', '−': 'Fai la sottrazione', '×': 'Fai la moltiplicazione', ':': 'Fai la divisione' };
+    while (c.k !== 'n' && g++ < 12) {
+      var nodo = candidati(c).filter(function (z) { return z.pronto; })[0].nodo, bar = nodo.k === 'f', x = bar ? nodo.t : nodo.l, y = bar ? nodo.b : nodo.r, o = bar ? ':' : nodo.o, r = applica(o, x, y), k = contoOp(o, x, y, r), dopo = sostituisci(c, nodo, r);
+      var sola = bar && nodo === c;
+      if (sola) L.push(['Leggi la linea di frazione grande', '<p class="mm-p">Vuol dire «diviso»: il numero sopra diviso il numero sotto.</p><p class="ri-conto">' + math(c) + ' = ' + math(O(o, x, y)) + '</p>']);
+      L.push([NOMI[o] + ' ' + math(O(o, x, y)), (sola ? '' : '<p class="mm-p">' + perche(c, nodo) + '</p>') + '<p class="mm-p">' + k[0] + '</p><p class="ri-conto">' + k[1].join('<br>') + (dopo.k !== 'n' ? '<br>Riscrivo tutto: ' + math(dopo) : '') + '</p>']);
+      c = dopo;
+    }
+    return L;
+  }
+  function soluzione(t, prima, unita, prova, et) {
+    var S = root.SOLUZIONE, r = valore(t), dec = r.n / r.d, s = String(Math.round(dec * 100) / 100).replace('.', ',');
+    return S.spiegata((prima || []).concat(passiSol(t)), mathFr(r) + (unita ? ' ' + unita : ''), prova || (candidati(t).length > 1 || !candidati(t)[0].pronto || t.k === 'f' && (t.t.k !== 'n' || t.b.k !== 'n') ? 'rileggi le righe «Riscrivo tutto». Da una riga all\'altra deve cambiare una sola operazione.' : 'riguarda il segno dell\'operazione e, se è una divisione, quale frazione hai capovolto.') + (r.d === 1 ? '' : ' Con la virgola il risultato è ' + (Math.abs(dec * 100 - Math.round(dec * 100)) < 1e-9 ? '' : 'circa ') + s + '.'), et || 'Controllo:');
   }
   function costruisci(t0) {
     var corrente = t0, passi = [], guardia = 0, ultimaLav = '';
@@ -225,13 +290,14 @@
               if (!c) return { ok: false, msg: 'Scegli una delle coppie.' };
               if (c.pronto) return { ok: true };
               var x = c.nodo, figliP = [x.l, x.r].some(function (f, i) { return f.k === 'o' && serveParentesi(x, f, i ? 'r' : 'l'); });
-              if (figliP) return { ok: false, msg: 'Quella coppia sta a cavallo di una parentesi: <strong>prima si svolge ciò che sta dentro le parentesi</strong>.' };
-              if (x.o === '+' || x.o === '−') return { ok: false, msg: 'Aspetta: <strong>moltiplicazioni e divisioni vengono prima di somme e differenze</strong>. C\'è un\'operazione più forte da fare.' };
-              return { ok: false, msg: 'A parità di forza si procede da <strong>sinistra a destra</strong>: ce n\'è una più a sinistra.' };
+              if (figliP) return { ok: false, msg: 'Uno dei due numeri è dentro una parentesi, con un altro calcolo da fare. <strong>Prima si finisce la parentesi.</strong>' };
+              if (x.l.k === 'f' || x.r.k === 'f') return { ok: false, msg: 'Qui c\'è una frazione a più piani. <strong>Prima calcola quella.</strong>' };
+              if (prec(x.o) === 1 && [x.l, x.r].some(function (f) { return f.k === 'o' && prec(f.o) === 2; })) return { ok: false, msg: '<strong>Moltiplicazioni e divisioni si fanno prima di somme e differenze.</strong> Ce n\'è una da fare prima.' };
+              return { ok: false, msg: 'Le operazioni sono dello stesso livello: si va da <strong>sinistra a destra</strong>. Ce n\'è una più a sinistra.' };
             },
-            aiuti: ['Prima le parentesi (le tonde, poi le quadre), poi moltiplicazioni e divisioni, infine somme e differenze.', 'Cerca le parentesi: ciò che è dentro va fatto per primo. Se non ce ne sono, cerca × e : (da sinistra a destra).'],
+            aiuti: ['Prima le parentesi. Poi moltiplicazioni e divisioni. Per ultime somme e differenze.', 'Ci sono parentesi? Comincia da lì. Se non ce ne sono, cerca × e :, da sinistra a destra.'],
             rivela: function () { return 'la coppia ' + etichettaPaio(canon, albero); },
-            spiega: pronti.length > 1 ? 'Giusto. Ce n\'erano due da poter fare per prime, indipendenti tra loro: cominciamo dalla prima da sinistra.' : (canon.barra ? 'Giusto: la linea di frazione grande è una divisione, e numeratore e denominatore sono già numeri.' : (albero.k === 'o' && prec(canon.nodo.o) === 2 && albero !== canon.nodo ? 'Giusto: moltiplicazioni e divisioni hanno la precedenza.' : 'Giusto.')),
+            spiega: pronti.length > 1 ? 'Ci sono più operazioni che si possono fare subito. Cominciamo dalla prima a sinistra.' : canon.barra ? 'La linea di frazione grande è una divisione. Sopra e sotto ci sono già due numeri.' : perche(albero, canon.nodo),
             lav: ''
           });
         })(cand, pronti, albero);
@@ -244,7 +310,7 @@
         var nome = barra ? 'la linea di frazione grande, cioè una divisione' : 'la ' + NOMEOP[o];
         passi.push({
           titolo: 'Calcola' + (barra ? ': la frazione a più piani' : ''),
-          testo: barra ? 'La linea di frazione grande significa <strong>divisione</strong>: numeratore diviso denominatore. Calcola il valore evidenziato e scrivilo ridotto ai minimi termini.' : 'Svolgi ' + nome + ' evidenziata. Scrivi il risultato <strong>ridotto ai minimi termini</strong> (se è un numero intero, lascia vuoto il denominatore).',
+          testo: barra ? 'La linea di frazione grande vuol dire <strong>divisione</strong>: il numero sopra diviso il numero sotto. Calcola la parte evidenziata. Scrivi il risultato ridotto ai minimi termini.' : 'Calcola ' + nome + ' evidenziata. Scrivi il risultato <strong>ridotto ai minimi termini</strong>. Se è un numero intero, lascia vuoto il denominatore.',
           ctx: math(corrente, nodo),
           tipo: 'frac',
           verifica: function (v) { return giudicaFr(v, r, diagnosi(o, x, y)); },
@@ -259,7 +325,7 @@
     return { passi: passi, risultato: valore(t0), testata: math(t0, null, true), testo: testo(t0) };
   }
 
-  var API = { N: N, O: O, Fb: Fb, red: red, gcd: gcd, lcm: lcm, applica: applica, valore: valore, mml: mml, math: math, mathFr: mathFr, testo: testo, genera: genera, costruisci: costruisci, candidati: candidati, giudicaFr: giudicaFr, ErroreEspr: ErroreEspr, paroleFr: paroleFr, rnd: rnd, pesca: pesca, bello: bello };
+  var API = { N: N, O: O, Fb: Fb, red: red, gcd: gcd, lcm: lcm, applica: applica, valore: valore, mml: mml, math: math, mathFr: mathFr, testo: testo, genera: genera, costruisci: costruisci, soluzione: soluzione, candidati: candidati, giudicaFr: giudicaFr, ErroreEspr: ErroreEspr, paroleFr: paroleFr, rnd: rnd, pesca: pesca, bello: bello };
   root.ESPR = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

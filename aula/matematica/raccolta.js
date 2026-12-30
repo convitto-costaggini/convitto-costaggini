@@ -152,9 +152,7 @@ window.RACCOLTA = (function () {
     if (e.motore === 'mc') return MC.soluzione(e.q);
     if (e.motore === 'fc') return FC.soluzione(e.q);
     if (e.motore === 'pl') return PL.soluzione(e.q);
-    var c = FZ.calcola(e.q), h = '<p>Risultato: ' + c.mathRis + '</p><ol class="mm-sol">';
-    c.passi.forEach(function (p) { h += '<li><strong>' + p.t + '.</strong> ' + p.p + p.m.join('') + '</li>'; });
-    return h + '</ol>';
+    return FZ.soluzione(e.q);
   }
   function tutor(e) {
     if (e.motore === 'mc') return ['mcd', 'mcm', 'problema'].indexOf(e.k) >= 0 ? function () { return MC.costruisci(e.q.nums); } : null;
@@ -169,10 +167,10 @@ window.RACCOLTA = (function () {
       mcd: 'Scomponi i numeri in fattori primi e prendi solo i fattori comuni, con l\'esponente più piccolo.',
       mcm: 'Scomponi i numeri in fattori primi e prendi tutti i fattori, con l\'esponente più grande.',
       scomponi: 'Dividi per il primo più piccolo che lo divide (2, 3, 5, 7…) e continua fino ad arrivare a 1.',
-      primo: 'Prova a dividerlo per 2, 3, 5, 7, 11, 13…: basta arrivare al primo il cui quadrato supera il numero.',
+      primo: 'Prova a dividerlo per i numeri primi 2, 3, 5, 7, 11, 13… Se il resto è 0, non è primo. Fermati quando il numero primo, moltiplicato per sé stesso, supera il numero.',
       semplifica: 'Cerca il MCD di numeratore e denominatore e dividi tutti e due.',
       confronta: 'Porta le due frazioni allo stesso denominatore (il mcm dei denominatori) e confronta i numeratori.',
-      completa: 'Di quanto è stato moltiplicato il numero che conosci? Fai lo stesso con l\'altro.',
+      completa: 'Guarda il numero che conosci: per quanto è stato moltiplicato? Fai lo stesso con l\'altro.',
       frazione: 'Dividi per il denominatore, poi moltiplica per il numeratore.',
       'problema-frazione': 'Dividi per il denominatore, poi moltiplica per il numeratore.',
       misto: 'Quante volte il denominatore sta nel numeratore? E quanto avanza?',
@@ -193,7 +191,7 @@ window.RACCOLTA = (function () {
       case 'semplifica': return 'Riduci ai minimi termini: ' + F(q.n, q.d);
       case 'confronta': return 'Metti &lt;, = oppure &gt;: ' + F(q.a, q.b) + ' … ' + F(q.c, q.d);
       case 'completa': return 'Completa: ' + FC.M(FC.mfr(q.a, q.b) + '<mo>=</mo>' + (q.manca === 'n' ? '<mfrac><mo>…</mo><mn>' + q.b * q.k + '</mn></mfrac>' : '<mfrac><mn>' + q.a * q.k + '</mn><mo>…</mo></mfrac>'));
-      case 'frazione': return 'Quanto sono i ' + F(q.n, q.d) + ' di ' + q.Q + ' ' + esc(q.u) + '?';
+      case 'frazione': return FC.quanto(q.n, q.d) + q.Q + ' ' + esc(q.u) + '?';
       case 'misto': return 'Scrivi come numero misto: ' + F(q.n, q.d);
       default: return esc(e.testo || q.testo) + (e.k === 'problema' ? ' <em>(Indica se usi il MCD o il mcm.)</em>' : '');
     }

@@ -20,7 +20,7 @@ window.TUTOR = (function () {
       if (p.tipo === 'multi') return '<div class="tt-sc" role="group" aria-labelledby="tt-q">' + p.primi.map(function (q) { return '<button type="button" class="fz-chip" data-m="' + q + '" aria-pressed="' + (TT.sel.indexOf(q) >= 0) + '">' + q + '</button>'; }).join('') + '<button type="button" class="fz-chip" data-m="0" aria-pressed="false">nessuno</button></div>' + ok;
       if (p.tipo === 'scelta') return '<div class="tt-sc" role="group" aria-labelledby="tt-q">' + p.opzioni.map(function (o) { return '<button type="button" class="fz-btn sec" data-v="' + esc(o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
       if (p.tipo === 'frac') return '<div class="tt-fi"><label for="tt-n">Numeratore</label><input id="tt-n" type="text" inputmode="numeric" autocomplete="off" aria-describedby="tt-q"/><span class="fz-barra" aria-hidden="true"></span><label for="tt-d">Denominatore</label><input id="tt-d" type="text" inputmode="numeric" autocomplete="off"/></div>' + ok;
-      return '<div class="tt-num"><label for="tt-r">La tua risposta</label><input id="tt-r" type="text" inputmode="' + (p.testo_libero || (typeof p.atteso === 'bigint' && p.atteso < BigInt(0)) ? 'text' : 'numeric') + '" autocomplete="off" aria-describedby="tt-q"/></div>' + ok;
+      return '<div class="tt-num"><label for="tt-r">La tua risposta</label><input id="tt-r" type="text" inputmode="' + (p.testo_libero || p.segno || (typeof p.atteso === 'bigint' && p.atteso < BigInt(0)) ? 'text' : 'numeric') + '" autocomplete="off" aria-describedby="tt-q"/></div>' + ok;
     }
     function valore(p) {
       if (p.tipo === 'esp') { var v = {}; Array.prototype.forEach.call(area.querySelectorAll('[data-p]'), function (x) { v[x.dataset.p] = parseInt(x.value, 10) || 0; }); return v; }
@@ -33,7 +33,7 @@ window.TUTOR = (function () {
       if (TT.i >= n) {
         var tot = TT.soli + TT.aiutati;
         if (opz.fatto) opz.fatto(TT);
-        h += lavagna() + '<div class="tt-fine"><p class="tt-et">Fatto!</p>' + (t.fine || '') + '<p class="tt-stat">Hai risposto da solo a ' + TT.soli + ' passi su ' + tot + (TT.aiutati ? ' (con aiuto: ' + TT.aiutati + ')' : '') + '.' + (TT.aiutati > tot / 2 ? ' Rifallo da capo con calma: la seconda volta sarà più facile.' : (TT.aiutati === 0 ? ' Ottimo lavoro!' : '')) + '</p><div class="fz-azioni">' + (opz.altro ? '<button type="button" class="fz-btn" id="tt-altro">Un altro esercizio</button>' : '') + '<button type="button" class="fz-btn sec" id="tt-rifai">Rifallo da capo</button>' + (opz.allenati ? '<a class="fz-btn sec" href="' + opz.allenati + '" style="text-decoration:none;display:inline-flex;align-items:center">Prova da solo, senza guida</a>' : '') + '</div></div>';
+        h += lavagna() + '<div class="tt-fine"><p class="tt-et">Fatto!</p>' + (t.fine || '') + '<p class="tt-stat">Passi fatti senza aiuto: ' + TT.soli + ' su ' + tot + (TT.aiutati ? ' (con aiuto: ' + TT.aiutati + ')' : '') + '.' + (TT.aiutati > tot / 2 ? ' Rifallo da capo con calma: la seconda volta sarà più facile.' : (TT.aiutati === 0 ? ' Ottimo lavoro!' : '')) + '</p><div class="fz-azioni">' + (opz.altro ? '<button type="button" class="fz-btn" id="tt-altro">Un altro esercizio</button>' : '') + '<button type="button" class="fz-btn sec" id="tt-rifai">Rifallo da capo</button>' + (opz.allenati ? '<a class="fz-btn sec" href="' + opz.allenati + '" style="text-decoration:none;display:inline-flex;align-items:center">Prova da solo, senza guida</a>' : '') + '</div></div>';
         area.innerHTML = h; var b = area.querySelector('#tt-altro') || area.querySelector('#tt-rifai'); if (!primo) b.focus(); return;
       }
       var p = t.passi[TT.i], fatti = Math.min(TT.i + (TT.ok ? 1 : 0), n);
@@ -131,5 +131,8 @@ window.SOLUZIONE = (function () {
       if (fine) { fine.hidden = false; az.remove(); fine.focus(); }
     });
   }
-  return { passi: passi, mostra: mostra };
+  /* sp(titolo, perché, conto): un passo; spiegata(passi, risposta, prova, etichetta): tutta la soluzione con la prova in fondo */
+  function sp(titolo, perche, conto) { return [titolo, '<p class="mm-p">' + perche + '</p>' + (conto ? '<p class="ri-conto">' + conto + '</p>' : '')]; }
+  function spiegata(lista, risposta, prova, et) { return passi('', lista, risposta, prova ? '<strong>' + (et || 'Prova:') + '</strong> ' + prova : ''); }
+  return { passi: passi, mostra: mostra, sp: sp, spiegata: spiegata };
 })();

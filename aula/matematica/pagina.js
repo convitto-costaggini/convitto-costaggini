@@ -19,12 +19,12 @@
   /* ── blocco dei passaggi e del risultato (condiviso da «Calcola» e «Allenati») ── */
   function htmlRisultato(c) {
     var h = '<div class="fz-ris"><p class="fz-ris-t">Risultato</p><div class="fz-ris-m">' + c.mathRis + '</div><ul class="fz-ris-altre">';
-    h += '<li>In riga: <strong>' + c.testo + '</strong></li>';
+    h += '<li>Scritto in riga: <strong>' + c.testo + '</strong></li>';
     if (c.misto) h += '<li>Come numero misto: <strong>' + c.misto.testo + '</strong></li>';
     var d = c.decimale;
-    if (d.tipo === 'periodico') h += '<li>In decimale: <strong>' + d.s + '</strong> (numero periodico, periodo ' + d.periodo + ')</li>';
-    else if (d.tipo === 'finito') h += '<li>In decimale: <strong>' + d.s + '</strong></li>';
-    else if (d.tipo === 'troncato') h += '<li>In decimale (approssimato): <strong>' + d.s + '</strong></li>';
+    if (d.tipo === 'periodico') h += '<li>Con la virgola: <strong>' + d.s + '</strong> (numero periodico, periodo ' + d.periodo + ')</li>';
+    else if (d.tipo === 'finito') h += '<li>Con la virgola: <strong>' + d.s + '</strong></li>';
+    else if (d.tipo === 'troncato') h += '<li>Con la virgola, circa: <strong>' + d.s + '</strong></li>';
     h += '</ul></div>';
     return h;
   }
@@ -111,7 +111,7 @@
     var fb = $('fz-fb');
     fb.className = 'fz-fb';
     if (r.esito === 'illeggibile') fb.textContent = 'Non riesco a leggere la risposta. Scrivila come frazione (3/4), numero intero (5) o decimale (0,75).';
-    else if (r.esito === 'sbagliata') { fb.textContent = 'Non ancora. Ricontrolla i passaggi: puoi anche guardarli con «Mostra i passaggi».'; fb.className = 'fz-fb no'; }
+    else if (r.esito === 'sbagliata') { fb.textContent = 'Non ancora. Puoi riprovare, farti aiutare o guardare la soluzione spiegata.'; fb.className = 'fz-fb no'; }
     else if (r.esito === 'da-semplificare') {
       fb.className = 'fz-fb mezzo';
       fb.textContent = r.motivo === 'intero' ? 'Il valore è giusto: se il risultato è un numero intero, scrivilo senza denominatore.'
@@ -125,9 +125,7 @@
   });
   $('fz-sol-b').addEventListener('click', function () {
     if (!corr) return;
-    var c = F.calcola(corr);
-    $('fz-sol').innerHTML = htmlRisultato(c) + '<h3 class="fz-sottit">I passaggi</h3>' + htmlPassi(c);
-    $('fz-sol').hidden = false;
+    SOLUZIONE.mostra($('fz-sol'), F.soluzione(corr));
   });
 
   /* ── 4. scheda stampabile ── */
@@ -150,8 +148,7 @@
     if (conSol) {
       h += '<div class="fz-pag fz-sol-pag"><h2 class="fz-foglio-t">Soluzioni</h2><ol class="fz-es fz-es-sol">';
       esercizi.forEach(function (q) {
-        var c = F.calcola(q);
-        h += '<li>' + F.math(F.espressione(q) + '<mo>=</mo>' + c.mathRis.replace(/^<math>|<\/math>$/g, '')) + (c.misto ? ' <span class="fz-m">(' + c.misto.testo + ')</span>' : '') + '</li>';
+        h += '<li><p>' + F.math(F.espressione(q)) + '</p>' + F.soluzione(q) + '</li>';
       });
       h += '</ol></div>';
     }
@@ -231,7 +228,7 @@
     h += '<div class="tt-fine"><p class="tt-et">Fatto!</p><p class="tt-q">Il risultato è:</p><div class="tt-ris">' + F.math(t.risultato.d === 1n ? F.M.num(t.risultato.n) : F.M.fr(t.risultato)) + '</div>';
     var tot = TT.soli + TT.aiutati;
     if (window.PERCORSO) PERCORSO.segna('frazioni-operazioni');
-    h += '<p class="tt-stat">Hai risposto da solo a ' + TT.soli + ' passi su ' + tot + (TT.aiutati ? ' (con aiuto: ' + TT.aiutati + ')' : '') + '.' + (TT.aiutati > Math.floor(tot / 2) ? ' Rifallo da capo con calma: la seconda volta sarà più facile.' : (TT.aiutati === 0 ? ' Ottimo lavoro!' : '')) + '</p>';
+    h += '<p class="tt-stat">Passi fatti senza aiuto: ' + TT.soli + ' su ' + tot + (TT.aiutati ? ' (con aiuto: ' + TT.aiutati + ')' : '') + '.' + (TT.aiutati > Math.floor(tot / 2) ? ' Rifallo da capo con calma: la seconda volta sarà più facile.' : (TT.aiutati === 0 ? ' Ottimo lavoro!' : '')) + '</p>';
     h += '<div class="fz-azioni"><button type="button" class="fz-btn" id="tt-altro">Un altro esercizio</button><button type="button" class="fz-btn sec" id="tt-rifai">Rifallo da capo</button><a class="fz-btn sec" href="aula/matematica/frazioni.html#allenati" style="text-decoration:none;display:inline-flex;align-items:center">Prova da solo, senza guida</a></div></div>';
     area.innerHTML = h;
     area.querySelector('#tt-altro').focus();
@@ -275,7 +272,7 @@
       if (TT.aiuto >= p.aiuti.length) b.disabled = true;
       return;
     }
-    if (b.id === 'tt-mostra' && p) { chiudiPasso(p, true, 'La risposta è ' + p.rivela() + '. ' + p.spiega, 'mezzo'); return; }
+    if (b.id === 'tt-mostra' && p) { chiudiPasso(p, true, (TT.i + 1 < TT.t.passi.length ? 'La risposta di questo passo è ' : 'La risposta è ') + p.rivela() + '. ' + p.spiega, 'mezzo'); return; }
     if (b.id === 'tt-avanti') { TT.i++; TT.ok = false; TT.tent = 0; TT.aiuto = 0; TT.usato = false; disegna(false); var h3 = area.querySelector('.tt-n'); return; }
     if (b.id === 'tt-altro') { nuovoTutor(false); return; }
     if (b.id === 'tt-rifai') { avviaTutor(TT.q, false); return; }
@@ -285,9 +282,9 @@
   $('fz-guida').addEventListener('click', function () {
     var q = leggi();
     try { F.calcola(q); } catch (e) { if (e.name !== 'ErroreFz') throw e; $('fz-esito').innerHTML = '<p class="fz-err" role="alert">' + e.message + '</p>'; return; }
-    avviaTutor(q, true);
+    $('tt-op').value = q.op; avviaTutor(q, true);
   });
-  $('fz-aiuto-b').addEventListener('click', function () { if (corr) avviaTutor(corr, true); });
+  $('fz-aiuto-b').addEventListener('click', function () { if (!corr) return; $('tt-op').value = corr.op; $('tt-liv').value = $('fz-liv').value; avviaTutor(corr, true); });
   window.TUTOR_UI = { stato: function () { return TT; } };
 
   /* avvio: un esempio già calcolato e il primo esercizio */

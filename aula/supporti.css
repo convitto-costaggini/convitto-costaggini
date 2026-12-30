@@ -98,6 +98,20 @@ html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .fz-risp-r input{min-width:0;flex-basis
 /* Lingue: titolo e barra delle sezioni */
 @media (max-width:480px){html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .lg-hero h1{font-size:min(2rem,7.6vw)}html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .lg-nav .lg-nav-in{flex-wrap:wrap;justify-content:center}html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .hm-amb a,html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) #hm-amb a{min-width:0}html:is(.sup-z2,.sup-z3) #hm-amb{grid-template-columns:minmax(0,1fr)}html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .dl-b{min-width:0}html:is(.sup-z2,.sup-z3) .dl-t{flex-wrap:wrap}html:is(.sup-z2,.sup-z3) .dl-t>span:first-child{flex:1 1 100%}}
 
+/* testata del sito: il nome della scuola si adatta, Cerca e Menu restano sempre nello schermo.
+   L'altezza della testata non cambia, perché il menu a pannello parte da lì.
+   (#hdr è ripetuto per superare la regola dell'interlinea qui sopra, che ha sei identificativi) */
+html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .hdr-in{padding:0 16px;gap:4px}
+html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) #hdr .logo{flex:0 1 auto;min-width:0;gap:10px}
+html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) #hdr :is(#gsearch-trigger,#brg){flex-shrink:0}
+html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) #hdr#hdr#hdr#hdr#hdr#hdr#hdr :is(.logo,.logo-t,.logo-t span){line-height:1.12!important}
+html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) #hdr .logo-t .n{font-size:min(1rem,4.5vw,22px);letter-spacing:0;word-spacing:0}
+html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) #hdr .logo-t .s{font-size:min(.62rem,2.6vw,13px);letter-spacing:.03em;word-spacing:0}
+html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) #hdr .logo-t span:last-child{font-size:min(.55rem,2.6vw,12px)!important;letter-spacing:.05em!important}
+/* le voci in fila non ci stanno più: si passa al menu a pannello, come già sui tablet */
+@media (min-width:900px){html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) #dnav{display:none!important}html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) #brg{display:flex!important}html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) #drw{display:block!important;top:68px;padding-top:calc(.5rem + 38px)}}
+html:is(.sup-z1,.sup-z2,.sup-z3,.sup-sp) .drw-sub.open{max-height:none}
+
 /* ───── colori: una velina trasparente che tinge la pagina (il bianco accecante sparisce) ───── */
 #sup-tinta{position:fixed;inset:0;z-index:2147483000;pointer-events:none;mix-blend-mode:multiply;background:transparent}
 html.sup-cr #sup-tinta{background:#ffefc2}

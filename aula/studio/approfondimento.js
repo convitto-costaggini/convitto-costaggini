@@ -53,6 +53,7 @@ window.APPROFONDIMENTO = (function () {
     'A è falsa, R è vera',
     'A e R sono false'
   ];
+  var ORO = 0.7; /* per l'oro: almeno il 70% di risposte giuste nella sfida dell'esperto (le scommesse contano solo per i punti) */
   function giustaAR(x) { return x.a && x.r ? (x.nesso ? 0 : 1) : x.a ? 2 : x.r ? 3 : 4; }
 
   function avvia(L, radice, opz) {
@@ -151,7 +152,7 @@ window.APPROFONDIMENTO = (function () {
             '<h3>🏅 Le tre medaglie</h3><ul class="ap-regole">' +
               '<li>🥉 <b>Bronzo</b>: leggi il dossier e smaschera le trappole.</li>' +
               '<li>🥈 <b>Argento</b>: risolvi il caso, giudica asserzioni e ragioni, trova gli errori.</li>' +
-              '<li>🥇 <b>Oro</b>: scrivi da esperto e supera la sfida finale.</li></ul>' +
+              '<li>🥇 <b>Oro</b>: scrivi da esperto e rispondi bene ad almeno il 70% delle domande nella sfida finale.</li></ul>' +
           '</div><div class="st-azioni"><button type="button" class="st-btn oro" id="ap-via">📖 Apri il dossier</button></div>';
         el.querySelector('#ap-via').onclick = function () { i = 0; sezione(); };
       }
@@ -393,15 +394,16 @@ window.APPROFONDIMENTO = (function () {
     /* ═══ 🏅 SFIDA DELL'ESPERTO: rispondi e scommetti sulla tua sicurezza ═══ */
     var PUNTATE = [[1, '🤔', 'Ho un\'idea'], [2, '🙂', 'Abbastanza sicuro'], [3, '😎', 'Sicurissimo']];
     FN.sfida = function (el) {
-      var SF = arr(A.sfida), aTempo = false, i, tot, sicuri, sicuriOk, iv;
+      var SF = arr(A.sfida), soglia = Math.ceil(SF.length * ORO - 1e-9), aTempo = false, i, tot, giuste, sicuri, sicuriOk, iv;
       function regole() {
         el.innerHTML = '<h2>🏅 La sfida dell\'esperto</h2>' +
           '<div class="st-card st-entra"><p>' + SF.length + ' domande difficili. Per ognuna scegli la risposta e poi <b>scommetti</b> su quanto sei sicuro:</p>' +
             '<ul class="ap-regole"><li>🤔 <b>1 punto</b>: se sbagli ne perdi 1</li><li>🙂 <b>2 punti</b>: se sbagli ne perdi 2</li><li>😎 <b>3 punti</b>: se sbagli ne perdi 3</li></ul>' +
             '<p class="st-nota">Vince chi sa quello che sa: scommettere tanto quando si è sicuri, poco quando si hanno dubbi.</p>' +
+            '<p class="st-nota">🥇 Per superarla servono almeno <b>' + soglia + ' risposte giuste su ' + SF.length + '</b>, qualunque sia la scommessa. Puoi rifarla quando vuoi.</p>' +
             '<label class="ap-tempo"><input type="checkbox" id="ap-sf-t"/> ⏱️ A tempo: 40 secondi per domanda (facoltativo)</label>' +
           '</div><div class="st-azioni"><button type="button" class="st-btn oro" id="ap-sf-via">🏅 Inizia la sfida</button></div>';
-        el.querySelector('#ap-sf-via').onclick = function () { aTempo = el.querySelector('#ap-sf-t').checked; i = 0; tot = 0; sicuri = 0; sicuriOk = 0; una(); };
+        el.querySelector('#ap-sf-via').onclick = function () { aTempo = el.querySelector('#ap-sf-t').checked; i = 0; tot = 0; giuste = 0; sicuri = 0; sicuriOk = 0; una(); };
       }
       function una() {
         clearInterval(iv);
@@ -433,7 +435,7 @@ window.APPROFONDIMENTO = (function () {
         function chiudi(puntata) {
           if (chiusa) return; chiusa = true; clearInterval(iv);
           var ok = scelta >= 0 && ord[scelta] === q.corretta, d = puntata ? (ok ? puntata : -puntata) : 0;
-          S.esito(q.domanda, ok); tot += d; if (puntata === 3) { sicuri++; if (ok) sicuriOk++; }
+          S.esito(q.domanda, ok); tot += d; if (ok && puntata) giuste++; if (puntata === 3) { sicuri++; if (ok) sicuriOk++; }
           el.querySelectorAll('#ap-sf button, #ap-sf-p button').forEach(function (y) { y.disabled = true; });
           el.querySelectorAll('#ap-sf button').forEach(function (y) { if (ord[+y.getAttribute('data-n')] === q.corretta) y.classList.add('ok'); });
           if (scelta >= 0 && !ok) el.querySelector('#ap-sf [data-n="' + scelta + '"]').classList.add('no');
@@ -444,13 +446,15 @@ window.APPROFONDIMENTO = (function () {
         }
       }
       function fine() {
-        var max = SF.length * 3, quota = tot / max;
+        var max = SF.length * 3, quota = tot / max, superata = giuste >= soglia, gia = !!stato.fatte.sfida;
+        stato.provata = true; salva();
         punti(Math.max(0, tot));
-        el.innerHTML = '<div class="st-card st-finale st-entra"><div class="st-medaglia" aria-hidden="true">' + (quota >= 0.7 ? '🏆' : quota >= 0.4 ? '👍' : '💪') + '</div>' +
-          '<h2>' + tot + ' punti su ' + max + '</h2>' +
-          '<p class="st-sot">' + (quota >= 0.7 ? 'Prestazione da esperto.' : quota >= 0.4 ? 'Buona sfida: con un ripasso del dossier arrivi in cima.' : 'Rileggi il dossier e riprova: la seconda volta va molto meglio.') + '</p>' +
+        el.innerHTML = '<div class="st-card st-finale st-entra"><div class="st-medaglia" aria-hidden="true">' + (superata ? '🏆' : quota >= 0.4 ? '👍' : '💪') + '</div>' +
+          '<h2>' + (giuste === 1 ? '1 risposta giusta' : giuste + ' risposte giuste') + ' su ' + SF.length + '</h2><p class="st-cont">' + tot + ' punti su ' + max + '</p>' +
+          '<p class="st-sot">' + (superata ? 'Prestazione da esperto: sfida superata.' : quota >= 0.4 ? 'Buona sfida: con un ripasso del dossier arrivi in cima.' : 'Rileggi il dossier e riprova: la seconda volta va molto meglio.') + '</p>' +
+          (superata ? '' : '<p class="st-nota">🥇 ' + (gia ? 'L\'avevi già superata: resta valida.' : 'Per superarla servono almeno ' + soglia + ' risposte giuste: ' + (soglia - giuste === 1 ? 'te ne manca 1.' : 'te ne mancano ' + (soglia - giuste) + '.')) + '</p>') +
           (sicuri ? '<p class="ap-calibra">😎 Quando eri <b>sicurissimo</b> hai indovinato <b>' + sicuriOk + ' volte su ' + sicuri + '</b>. ' + (sicuriOk === sicuri ? 'Sai bene quello che sai!' : 'Attenzione alle certezze: alcune erano trappole.') + '</p>' : '<p class="ap-calibra">Non hai mai scommesso 3 punti: la prossima volta fidati di più di quello che sai!</p>') +
-          '</div><div class="st-azioni" style="justify-content:center"><button type="button" class="st-btn" id="ap-sf-ri">↺ Rifai la sfida</button><button type="button" class="st-btn pieno" data-avanti="sfida">Avanti →</button></div>';
+          '</div><div class="st-azioni" style="justify-content:center"><button type="button" class="st-btn" id="ap-sf-ri">↺ Rifai la sfida</button><button type="button" class="st-btn pieno" data-avanti="' + (superata ? 'sfida' : '') + '">Avanti →</button></div>';
         el.querySelector('#ap-sf-ri').onclick = regole;
       }
       regole();
@@ -460,13 +464,14 @@ window.APPROFONDIMENTO = (function () {
     FN.ricorda = function (el) {
       /* studiata = il dossier letto e almeno un'altra tappa (se no, niente «fatta» e niente ripasso) */
       var prima = !stato.fatte.ricorda, studiata = !!stato.fatte.dossier && Object.keys(stato.fatte).some(function (k) { return k !== 'dossier' && k !== 'ricorda' && stato.fatte[k]; });
+      if (stato.fatte.dossier && stato.provata) studiata = true; /* la sfida provata vale come studio, anche se non superata */
       if (studiata) fatta('ricorda');
       var v = vinte(), R = arr(A.da_ricordare).length ? A.da_ricordare : arr(L.da_ricordare);
       el.innerHTML = '<h2>📌 Da ricordare</h2><p class="st-sot">Le frasi dell\'esperto da sapere bene.</p>' +
         (R.length ? '<div class="st-card st-entra">' + tastoVoce(R.join('. ')) + '<ol class="st-ricorda">' + R.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol></div>' : '') +
         '<div class="st-card st-finale st-entra"><div class="st-stelle" aria-hidden="true">' + MEDAGLIE.map(function (m) { return v.indexOf(m.id) >= 0 ? m.ic : '▫️'; }).join(' ') + '</div>' +
         '<h2>' + (v.length === 3 ? 'Tutte e tre le medaglie!' : v.length ? 'Medaglie: ' + v.length + ' su 3' : 'Le medaglie ti aspettano') + '</h2>' +
-        '<p class="st-sot">' + (v.length === 3 ? 'Hai fatto tutta l\'Area di approfondimento: ora sai questo argomento come un professionista.' : 'Per ogni medaglia completa le tappe del suo colore. Puoi tornarci quando vuoi.') + '</p>' +
+        '<p class="st-sot">' + (v.length === 3 ? 'Hai fatto tutta l\'Area di approfondimento: ora sai questo argomento come un professionista.' : 'Per ogni medaglia completa le tappe del suo livello; per l\'oro serve anche almeno il 70% di risposte giuste nella sfida finale. Puoi tornarci quando vuoi.') + '</p>' +
         '<p class="st-nota">⭐ Punti in tutto: ' + stato.punti + ' · ' + (studiata ? 'Fra 1, 3 e 7 giorni la Sala studio ti proporrà un ripasso.' : 'Per entrare nel ripasso leggi il dossier e fai almeno un\'altra tappa.') + '</p></div><div id="ap-errori"></div>';
       if (window.MEMORIA) MEMORIA.errori(el.querySelector('#ap-errori'), opz.id);
       if (v.length === 3 && prima) S.coriandoli();

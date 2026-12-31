@@ -75,7 +75,7 @@ window.APPROFONDIMENTO = (function () {
         '<button type="button" data-z="1" aria-label="A+ Testo più grande">A+</button>' +
         '<button type="button" data-largo aria-pressed="false" title="Lettere e righe più distanziate">↔ Spazi</button>' +
         '<button type="button" data-zitto aria-label="Ferma la voce">🔇</button>' +
-        '<span class="st-punti" aria-live="polite">⭐ <b>' + stato.punti + '</b></span>' +
+        S.stella(stato.punti, true) +
       '</div></div>' +
       '<div class="ap-medaglie" aria-label="Le medaglie dell\'Area di approfondimento"></div>' +
       '<nav class="st-mappa" aria-label="Le tappe dell\'Area di approfondimento">' + T.map(function (t, i) {
@@ -89,7 +89,7 @@ window.APPROFONDIMENTO = (function () {
     function punti(n) {
       if (!n) return;
       stato.punti = Math.max(0, stato.punti + n); salva();
-      var el = radice.querySelector('.st-punti'); el.querySelector('b').textContent = stato.punti;
+      var el = radice.querySelector('.st-punti'); el.querySelector('b').textContent = stato.punti; el.querySelector('small').textContent = stato.punti === 1 ? 'punto' : 'punti';
       el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
     }
     function vinte() {

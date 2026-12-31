@@ -176,6 +176,19 @@ window.STUDIO = (function () {
   }
   function minutiTotali(L) { var m = minuti(L); return Object.keys(m).reduce(function (t, k) { return t + m[k]; }, 0); }
 
+  /* ⭐ i punti: un pulsante che, toccato, spiega a che cosa servono (serve anche all'Area di approfondimento) */
+  function stella(n, area) {
+    return '<button type="button" class="st-punti" data-punti aria-expanded="false" aria-controls="st-punti-nota" title="A che cosa servono i punti">' +
+        '<span aria-live="polite">⭐ <b>' + n + '</b> <small>' + (n === 1 ? 'punto' : 'punti') + '</small></span><i aria-hidden="true">?</i></button>' +
+      '<p class="st-punti-nota" id="st-punti-nota" hidden>⭐ <b>A che cosa servono i punti?</b> A farti vedere la strada che stai facendo: crescono quando studi e quando rispondi bene. ' +
+        '<b>Non sono un voto</b>' + (area ? ' e non fanno vincere le medaglie' : '') + '. Restano solo su questo dispositivo.</p>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-punti]'); if (!b) return;
+    var nota = b.parentNode.querySelector('.st-punti-nota'); nota.hidden = !nota.hidden;
+    b.setAttribute('aria-expanded', String(!nota.hidden));
+  });
+
   function avvia(L, radice, opz) {
     opz = opz || {};
     var chiave = 'studio-' + (opz.id || L.titolo || 'lezione');
@@ -208,7 +221,7 @@ window.STUDIO = (function () {
         '<button type="button" data-z="1" aria-label="A+ Testo più grande">A+</button>' +
         '<button type="button" data-largo aria-pressed="false" title="Lettere e righe più distanziate">↔ Spazi</button>' +
         '<button type="button" data-zitto aria-label="Ferma la voce">🔇</button>' +
-        '<span class="st-punti" aria-live="polite">⭐ <b>' + stato.punti + '</b></span>' +
+        stella(stato.punti, false) +
       '</div></div>' +
       '<nav class="st-mappa" aria-label="Le tappe della lezione">' + TAPPE.map(function (t, i) {
         return '<button type="button" class="st-tappa" data-tappa="' + i + '"><span class="tondo" aria-hidden="true">' + t.ic + '</span><small>' + (i + 1) + '. ' + t.nome + '</small><small class="st-min">~' + MINUTI[t.id] + ' min</small></button>';
@@ -220,7 +233,7 @@ window.STUDIO = (function () {
 
     function punti(n) {
       stato.punti += n; salva();
-      var el = radice.querySelector('.st-punti'); el.querySelector('b').textContent = stato.punti;
+      var el = radice.querySelector('.st-punti'); el.querySelector('b').textContent = stato.punti; el.querySelector('small').textContent = stato.punti === 1 ? 'punto' : 'punti';
       el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
     }
     function fatta(id) { if (!stato.fatte[id]) { stato.fatte[id] = true; fatteOra++; salva(); aggiornaMappa(); } }
@@ -657,5 +670,5 @@ window.STUDIO = (function () {
   }
 
   /* anche per i formati (aula/studio/formati.js): escape room, mappa, sfida a squadre e gli altri modi */
-  return { avvia: avvia, esc: esc, toast: toast, mescola: mescola, pesca: pesca, coriandoli: coriandoli, leggi: leggi, zitto: zitto, tastoVoce: tastoVoce, BRAVO: BRAVO, esito: esito, minutiTotali: minutiTotali, livello: livello, haApprofondita: haApprofondita, pulisciApprofondita: pulisciApprofondita, haArea: haArea, area: area, testoVero: testoVero };
+  return { avvia: avvia, stella: stella, esc: esc, toast: toast, mescola: mescola, pesca: pesca, coriandoli: coriandoli, leggi: leggi, zitto: zitto, tastoVoce: tastoVoce, BRAVO: BRAVO, esito: esito, minutiTotali: minutiTotali, livello: livello, haApprofondita: haApprofondita, pulisciApprofondita: pulisciApprofondita, haArea: haArea, area: area, testoVero: testoVero };
 })();

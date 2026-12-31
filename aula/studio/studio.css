@@ -28,6 +28,11 @@
 .st-barra button[aria-pressed="true"]{background:var(--bosco);color:#fff;border-color:var(--bosco)}
 .st-punti{margin-left:auto;font:800 .9rem var(--fu);color:var(--oro);white-space:nowrap}
 .st-punti b{display:inline-block;min-width:2ch;text-align:right;color:var(--bosco)}
+.st-barra .st-punti{font:800 .9rem var(--fu);color:var(--oro);display:inline-flex;align-items:center;gap:.4rem}
+.st-punti small{font-size:.8rem;font-weight:700;color:var(--bosco)}
+.st-punti i{font:700 .72rem var(--fu);width:18px;height:18px;line-height:16px;border:1px solid var(--bosco);border-radius:50%;color:var(--bosco);text-align:center}
+.st-punti-nota{flex-basis:100%;margin:.2rem 0 .3rem;padding:.6rem .8rem;background:#fff;border:1px solid var(--av3);border-radius:12px;font-size:.92rem;line-height:1.5;color:var(--bosco)}
+.st-punti-nota[hidden],html.sup-fo .st-punti-nota{display:none}
 .st-punti.pop b{animation:st-pop .5s}
 @keyframes st-pop{40%{transform:scale(1.6);color:var(--oro)}}
 

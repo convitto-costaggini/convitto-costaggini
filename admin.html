@@ -529,17 +529,26 @@ function recMsg(id, testo, ok) {
 async function adminRecover() {
   const email = document.getElementById('rec-eml').value.trim().toLowerCase();
   if (!email) return recMsg('rec-msg', 'Inserire l\'email.', false);
+  const btn = document.querySelector('[onclick="adminRecover()"]');
+  const etichetta = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Invio in corso...';
   try {
     const r = await fetch(`${SB_N}/auth/v1/recover?redirect_to=${encodeURIComponent(ADMIN_URL)}`, {
       method: 'POST',
       headers: { 'apikey': SB_PUB, 'Content-Type': 'application/json' },
       body: JSON.stringify({ email })
     });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    recMsg('rec-msg', 'Link inviato a ' + email + '. Aprilo da questo stesso browser: tornerai qui per impostare la nuova password.', true);
+    if (r.status === 429) {
+      recMsg('rec-msg', 'Troppe richieste ravvicinate. Attendi qualche minuto e riprova.', false);
+    } else if (!r.ok) {
+      recMsg('rec-msg', 'Invio non riuscito. Riprova.', false);
+    } else {
+      recMsg('rec-msg', 'Richiesta inviata. Se ' + email + ' è registrata, riceverai il link (controlla anche lo spam). Aprilo da questo stesso browser.', true);
+    }
   } catch (e) {
-    recMsg('rec-msg', 'Errore nell\'invio (' + e.message + '). Riprova.', false);
+    recMsg('rec-msg', 'Invio non riuscito. Controlla la connessione e riprova.', false);
   }
+  btn.disabled = false; btn.textContent = etichetta;
 }
 
 async function adminSetNewPwd() {

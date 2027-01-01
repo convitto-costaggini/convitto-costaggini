@@ -345,10 +345,23 @@
   async function inviaReset() {
     const email = document.getElementById('reset-email').value.trim().toLowerCase();
     if (!email) return mostraMsg('Inserire l\'email.', 'err');
-    await sb.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin + window.location.pathname
-    });
-    mostraMsg('Link di reset inviato a ' + email + '. Controlla la casella email.', 'ok');
+    const btn = document.querySelector('[onclick="inviaReset()"]');
+    btn.disabled = true; btn.textContent = 'Invio in corso...';
+    let errore = null;
+    try {
+      ({ error: errore } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+      }));
+    } catch (e) {
+      errore = e;
+    }
+    btn.disabled = false; btn.textContent = 'Invia link di reset';
+    if (errore) {
+      return mostraMsg(errore.status === 429
+        ? 'Troppe richieste ravvicinate. Attendi qualche minuto e riprova.'
+        : 'Invio non riuscito. Controlla la connessione e riprova.', 'err');
+    }
+    mostraMsg('Richiesta inviata. Se ' + email + ' è registrata, riceverai il link: controlla anche lo spam.', 'ok');
   }
   // ── NUOVA PASSWORD (dopo click sul link di recupero) ──
   async function salvaNuovaPassword() {

@@ -68,7 +68,7 @@ function admConfirm(opts) {
     <!-- impostazione nuova password (dopo click sul link dell'email) -->
     <div id="rec-nuova" style="display:none;margin-top:1rem;text-align:left">
       <p style="font-size:.82rem;color:#555;line-height:1.6;margin-bottom:.6rem">
-        Scegli la nuova password amministratore (almeno 8 caratteri).
+        Scegli la nuova password amministratore (almeno 10 caratteri).
       </p>
       <input type="password" id="rec-p1" placeholder="Nuova password" autocomplete="new-password" style="margin-bottom:.5rem"/>
       <input type="password" id="rec-p2" placeholder="Conferma password" autocomplete="new-password" style="margin-bottom:.5rem"/>
@@ -545,7 +545,7 @@ async function adminRecover() {
 async function adminSetNewPwd() {
   const p1 = document.getElementById('rec-p1').value;
   const p2 = document.getElementById('rec-p2').value;
-  if (!p1 || p1.length < 8) return recMsg('rec-nuova-msg', 'La password deve avere almeno 8 caratteri.', false);
+  if (!p1 || p1.length < 10) return recMsg('rec-nuova-msg', 'La password deve avere almeno 10 caratteri.', false);
   if (p1 !== p2)            return recMsg('rec-nuova-msg', 'Le due password non coincidono.', false);
   let tok = sessionStorage.getItem('rec_access_token');
   if (!tok) return recMsg('rec-nuova-msg', 'Link scaduto o non valido. Richiedi un nuovo link.', false);

@@ -86,7 +86,7 @@
       <!-- ─ NUOVA PASSWORD (recovery) ─ -->
       <div class="sezione" id="sez-nuova-password">
         <p style="font-size:.88rem;color:var(--txt2);margin-bottom:1rem;line-height:1.6;">
-          Imposta la tua nuova password (almeno 8 caratteri).
+          Imposta la tua nuova password (almeno 10 caratteri).
         </p>
         <div class="campo-g">
           <label>Nuova password</label>
@@ -354,7 +354,7 @@
   async function salvaNuovaPassword() {
     const p1 = document.getElementById('np-pwd').value;
     const p2 = document.getElementById('np-pwd2').value;
-    if (p1.length < 8) return mostraMsg('La password deve avere almeno 8 caratteri.', 'err');
+    if (p1.length < 10) return mostraMsg('La password deve avere almeno 10 caratteri.', 'err');
     if (p1 !== p2) return mostraMsg('Le due password non coincidono.', 'err');
     const btn = document.getElementById('btn-np');
     btn.disabled = true; btn.textContent = 'Salvataggio...';

@@ -3,7 +3,7 @@
 -- Progetto Supabase: sawclsysqnjsvbobioqo
 -- =====================================================================
 -- L'educatore fotografa le pagine in studio/docente.html; la funzione
--- "studio-genera" (scripts/studio-genera/index.ts) le manda a Claude e
+-- "studio-genera" (scripts/studio-genera/index.ts) le elabora e
 -- salva qui la lezione che ne esce, con un codice breve per il QR.
 -- Le foto NON vengono salvate: resta solo la lezione (testo).
 -- Nessuno puo' leggere la tabella direttamente: i ragazzi aprono una

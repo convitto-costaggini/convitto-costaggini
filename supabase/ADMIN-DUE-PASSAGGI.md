@@ -30,7 +30,7 @@ dell'app → vero, 7 richieste visibili; un altro utente con codice → falso.
 | 0 | Verificare in Supabase → Authentication → Multi-Factor (MFA) che "App Authenticator (TOTP)" sia **abilitato** (lo è per impostazione predefinita). Se fosse disabilitato, il pannello non potrebbe attivare il codice | Michele |
 | 1 | Unire il ramo `admin-2fa` (Create pull request → Merge) | Michele |
 | 2 | Entrare nel pannello e attivare l'app: inquadrare il QR. **Consiglio:** nello stesso momento inserire la stessa chiave (il testo sotto il QR) anche in una seconda app o su un secondo dispositivo, come riserva | Michele |
-| 3 | Applicare `supabase/migrazioni/2026-10-09c_admin_due_passaggi.sql`: da qui il database pretende il secondo passaggio | Claude, su conferma |
+| 3 | Applicare `supabase/migrazioni/2026-10-09c_admin_due_passaggi.sql`: da qui il database pretende il secondo passaggio | Tecnico, su conferma |
 | 4 | (facoltativo, consigliato) Gestionale: in `_verificaAdminSupabase_`, dopo il controllo di `/auth/v1/user`, pretendere anche `aal2` (codice sotto) | Michele |
 
 Tra il passaggio 1 e il 3 il pannello chiede già il codice, ma il database non
@@ -55,7 +55,7 @@ poi Salva e **Gestisci deployment → Nuova versione**.
 
 Con un solo amministratore, conviene la riserva del passaggio 2. Altrimenti:
 Supabase → Authentication → Users → il proprio utente → eliminare il fattore
-MFA (oppure chiederlo a Claude). Al login successivo il pannello propone una
+MFA. Al login successivo il pannello propone una
 nuova attivazione.
 
 ## Per tornare indietro

@@ -52,7 +52,7 @@ function testo(x: unknown, max: number) {
   return String(x ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
 }
 
-// ───── forma della lezione (structured output: Claude risponde sempre con questo JSON) ─────
+// ───── forma della lezione (schema JSON) ─────
 const S = { type: "string" };
 const lista = (items: unknown) => ({ type: "array", items });
 const oggetto = (properties: Record<string, unknown>) => ({ type: "object", properties, required: Object.keys(properties), additionalProperties: false });
@@ -388,7 +388,7 @@ export function crea(db: Db, env: Record<string, string | undefined>, invia: Inv
     const { count } = await db.from("studio_lezioni").select("codice", { count: "exact", head: true }).gte("created_at", new Date(adesso - 3600_000).toISOString());
     if ((count ?? 0) >= MAX_ORA) return risposta({ ok: false, errore: "troppe" }, 429);
 
-    // lezione gia' pronta, preparata dall'educatore con Claude, ChatGPT o Gemini
+    // lezione gia' pronta, preparata dall'educatore
     if (c.lezione !== undefined) {
       const lez = pulisci(c.lezione);
       if (!lez) return risposta({ ok: false, errore: "lezione" }, 400);

@@ -80,21 +80,21 @@ un'altra sessione dello stesso account e 0 a verifica più vecchia di 12 ore.
 
 Rispettare l'ordine: `admin.html` scrive le nuove colonne, quindi **la migrazione
 va applicata prima di pubblicare il sito**. Nella colonna "Chi": **Michele** =
-operazione da fare di persona (account o pannelli personali); **Claude** =
-eseguibile da Claude Code su conferma.
+operazione da fare di persona (account o pannelli personali); **Tecnico** =
+eseguibile da riga di comando su conferma.
 
 | # | Passaggio | Chi |
 |---|---|---|
 | 0 | Benestare della DPO sull'accesso con OTP (impegno ex art. 38 GDPR, nota del 28/09/2026) | Michele |
 | 1 | **Apps Script**: nuovo progetto con l'account istituzionale, seguendo le istruzioni in testa a `supabase/gas-otp/Codice.gs` (proprietà `OTP_MAIL_TOKEN`, `provaInvio`, deployment come applicazione web); annotare l'URL `/exec` | Michele |
-| 2 | **Secret Supabase** (Edge Functions → Secrets): `OTP_PEPPER` (stringa casuale di almeno 32 caratteri), `OTP_MAIL_URL`, `OTP_MAIL_TOKEN` | Michele (Claude prepara i valori casuali) |
-| 3 | **Edge Function** `otp-famiglie`: deploy con **Verify JWT attivo** | Claude |
-| 4 | **Edge Function** `richiesta-accesso`: ridistribuire (cambia solo la versione dell'informativa registrata) | Claude |
-| 5 | **Migrazioni**, in quest'ordine: `2026-10-09_area_famiglie_otp.sql`, poi `2026-10-09b_abbinamento_per_codice.sql` | Claude |
-| 6 | **Sito**: unire la richiesta di unione del ramo `area-famiglie-otp` su `main`. L'Area resta sospesa | Michele (o Claude su conferma) |
+| 2 | **Secret Supabase** (Edge Functions → Secrets): `OTP_PEPPER` (stringa casuale di almeno 32 caratteri), `OTP_MAIL_URL`, `OTP_MAIL_TOKEN` | Michele (il tecnico prepara i valori casuali) |
+| 3 | **Edge Function** `otp-famiglie`: deploy con **Verify JWT attivo** | Tecnico |
+| 4 | **Edge Function** `richiesta-accesso`: ridistribuire (cambia solo la versione dell'informativa registrata) | Tecnico |
+| 5 | **Migrazioni**, in quest'ordine: `2026-10-09_area_famiglie_otp.sql`, poi `2026-10-09b_abbinamento_per_codice.sql` | Tecnico |
+| 6 | **Sito**: unire la richiesta di unione del ramo `area-famiglie-otp` su `main`. L'Area resta sospesa | Michele (o tecnico su conferma) |
 | 7 | **Gestionale**: nell'email con le credenziali (`creaAccountEInvia`) aggiungere: "A ogni accesso, dopo la password, riceverà via email un codice di verifica di 6 cifre" | Michele |
-| 8 | **Prova completa** con un account di prova: richiesta → approvazione → email credenziali → accesso → codice → dati visibili; codice errato 5 volte; nuovo codice prima di un minuto (rifiutato) | Michele + Claude |
-| 9 | **Attivazione**: in `area-riservata.html` rimuovere il blocco `<!-- ══ AVVISO SOSPENSIONE ACCESSO ══ -->` e, nell'informativa, il riquadro "Servizio attualmente sospeso" | Claude, su via libera della Dirigenza |
+| 8 | **Prova completa** con un account di prova: richiesta → approvazione → email credenziali → accesso → codice → dati visibili; codice errato 5 volte; nuovo codice prima di un minuto (rifiutato) | Michele + tecnico |
+| 9 | **Attivazione**: in `area-riservata.html` rimuovere il blocco `<!-- ══ AVVISO SOSPENSIONE ACCESSO ══ -->` e, nell'informativa, il riquadro "Servizio attualmente sospeso" | Tecnico, su via libera della Dirigenza |
 
 ## Abbinamento per codice (migrazione 2026-10-09b)
 

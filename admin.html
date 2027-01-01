@@ -55,7 +55,7 @@ function admConfirm(opts) {
 
     <!-- richiesta link di reset -->
     <div id="rec-richiesta" style="display:none;margin-top:1rem;text-align:left">
-      <p style="font-size:.82rem;color:#555;line-height:1.6;margin-bottom:.6rem">
+      <p style="font-size:.82rem;color:#F5F0E8;line-height:1.6;margin-bottom:.6rem">
         Inserisci la tua email amministratore: ti invieremo un link per reimpostare la password.
       </p>
       <input type="email" id="rec-eml" placeholder="Email amministratore"
@@ -67,7 +67,7 @@ function admConfirm(opts) {
 
     <!-- impostazione nuova password (dopo click sul link dell'email) -->
     <div id="rec-nuova" style="display:none;margin-top:1rem;text-align:left">
-      <p style="font-size:.82rem;color:#555;line-height:1.6;margin-bottom:.6rem">
+      <p style="font-size:.82rem;color:#F5F0E8;line-height:1.6;margin-bottom:.6rem">
         Scegli la nuova password amministratore (almeno 10 caratteri).
       </p>
       <input type="password" id="rec-p1" placeholder="Nuova password" autocomplete="new-password" style="margin-bottom:.5rem"/>
@@ -519,10 +519,15 @@ function nascondiRecuperoAdmin() {
   document.getElementById('rec-richiesta').style.display = 'none';
   document.getElementById('link-recovery').style.display = 'inline-block';
 }
+function campiAccesso(visibili) {
+  ['#eml', '#pwd', '.login-box > .btn-accedi'].forEach(sel => {
+    document.querySelector(sel).style.display = visibili ? '' : 'none';
+  });
+}
 function recMsg(id, testo, ok) {
   const el = document.getElementById(id);
   el.textContent = testo;
-  el.style.color = ok ? '#15803d' : '#b91c1c';
+  el.style.color = ok ? '#bbf7d0' : '#fecaca';
   el.style.display = 'block';
 }
 
@@ -579,6 +584,7 @@ async function adminSetNewPwd() {
     setTimeout(() => {
       document.getElementById('rec-nuova').style.display = 'none';
       document.getElementById('link-recovery').style.display = 'inline-block';
+      campiAccesso(true);
       history.replaceState(null, '', ADMIN_URL);
     }, 2500);
   } catch (e) {
@@ -598,6 +604,7 @@ async function adminSetNewPwd() {
         document.getElementById('login-screen').style.display = 'flex';
         document.getElementById('adm-wrap').style.display = 'none';
         document.getElementById('link-recovery').style.display = 'none';
+        campiAccesso(false);
         document.getElementById('rec-nuova').style.display = 'block';
       });
     }

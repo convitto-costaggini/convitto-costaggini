@@ -163,8 +163,21 @@
     accedi();
   }
 
+  /* pronuncia delle parole inglesi dentro le frasi italiane lette dalla voce guida: cambia solo l'audio.
+     Le sostituzioni hanno la stessa lunghezza dell'originale, così l'evidenziazione della parola resta allineata. */
+  function pronunciaInglese() {
+    var s = window.speechSynthesis; if (!s || s.pronunciaCorretta) return;
+    var parla = s.speak.bind(s);
+    s.speak = function (u) {
+      if (u && (!u.lang || /^it/i.test(u.lang))) u.text = String(u.text).replace(/\bfile\b/gi, 'fail');
+      parla(u);
+    };
+    s.pronunciaCorretta = true;
+  }
+
   /* ───── pagina riservata ───── */
   function apri(html, chiave) {
+    pronunciaInglese(); /* document.open non cambia finestra: la correzione resta valida nella pagina aperta */
     return leggiEnc('lezioni-docente', chiave).catch(function () { return 'null'; }).then(function (ld) {
       var testa = '<script>window.LEZIONI_DOCENTE=' + ld.replace(/</g, '\\u003c') + ';</script><script src="aula/lingue/accesso.js"></script>';
       html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + testa; }) : testa + html;

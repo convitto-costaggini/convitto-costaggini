@@ -386,6 +386,16 @@ if ('speechSynthesis' in window) {
 }
 let narrSession = 0;   // invalida i callback asincroni di una lettura precedente quando si cambia stanza
 let usingSynthesis = false;
+// Correzioni di pronuncia: valgono solo per la voce, le scritte a schermo restano invariate.
+const PRONUNCIA = [
+  [/\breception\b/gi, 'risèpscion'],
+  [/\bimmagini\b/gi, 'immàgini'],
+  [/\bimmagine\b/gi, 'immàgine'],
+  [/"\+" e "-"/g, 'più e meno']
+];
+function perLaVoce(testo) {
+  return PRONUNCIA.reduce((t, [cerca, suono]) => t.replace(cerca, suono), testo);
+}
 function splitSentences(text) {
   return (text.match(/[^.!?]+[.!?]*/g) || [text]).map(s => s.trim()).filter(Boolean);
 }
@@ -419,7 +429,7 @@ function speakSynthetic(room, session) {
     if (session !== narrSession) return; // si è cambiata stanza nel frattempo
     if (i >= queue.length) { updateNarrBtn(false); return; }
     const frase = queue[i];
-    const u = new SpeechSynthesisUtterance(frase);
+    const u = new SpeechSynthesisUtterance(perLaVoce(frase));
     u.lang = 'it-IT';
     u.voice = ttsVoice;
     u.rate = 0.94;

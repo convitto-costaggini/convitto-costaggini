@@ -76,6 +76,7 @@
           <li><a href="servizi.html" data-page="servizi">Servizi &amp; spazi</a></li>
           <li><a href="semiconvitto.html" data-page="semiconvitto">Semiconvitto (senza pernottamento)</a></li>
           <li><a href="openday.html" data-page="openday">Open Day e visite</a></li>
+          <li><a href="tour-virtuale.html" data-page="tour-virtuale">Tour virtuale 360°</a></li>
           <li><a href="orientamento.html" data-page="orientamento">Percorso per futuri convittori</a></li>
           <li><a href="scopri-talento.html" data-page="scopri-talento">Scopri il tuo Talento</a></li>
           <li><a href="bullismo.html" data-page="bullismo">Bullismo e Cyberbullismo</a></li>
@@ -153,6 +154,10 @@
 
     <li><a href="genitori.html" style="border:1.5px solid rgba(184,146,42,.5);color:var(--oro2) !important;font-weight:700;border-radius:4px;padding:.7rem .9rem;display:flex;align-items:center;gap:.4rem;text-transform:uppercase;font-size:.78rem;letter-spacing:.05em;margin-bottom:.3rem;">
       👨‍👩‍👧 Per i Genitori
+    </a></li>
+
+    <li><a href="tour-virtuale.html" style="border:1.5px solid rgba(184,146,42,.5);color:var(--oro2) !important;font-weight:700;border-radius:4px;padding:.7rem .9rem;display:flex;align-items:center;gap:.4rem;text-transform:uppercase;font-size:.78rem;letter-spacing:.05em;margin-bottom:.3rem;">
+      🔄 Tour virtuale 360°
     </a></li>
 
     <li class="drw-group">

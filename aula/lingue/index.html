@@ -67,13 +67,8 @@
   </section>
   <div data-lingue-nav></div>
   <section class="lg-sez" id="lg-ripasso-sez" style="padding-bottom:0" hidden><div class="w"><div id="lg-ripasso"></div></div></section>
-  <div class="w" style="max-width:900px;margin:1rem auto 0;padding:0 1rem">
-    <a href="aula/lingue/presentazione.html" class="lg-card" style="display:flex;gap:1rem;align-items:center;text-decoration:none;border:2px solid var(--oro);background:linear-gradient(135deg,#fff,#fdf8ea)">
-      <span style="font-size:2rem;line-height:1">🎬</span>
-      <span style="flex:1"><span style="display:block;font:800 .6rem var(--fu);letter-spacing:.14em;text-transform:uppercase;color:var(--oro-txt,#745807)">Per i docenti e il Dipartimento</span><span style="display:block;font-family:var(--fd);font-size:1.3rem;color:var(--bosco);line-height:1.25">Presentazione del progetto</span><span style="display:block;font-size:.84rem;color:var(--txt2);line-height:1.5;margin-top:.15rem">Una visita guidata e interattiva, con voce: si prova tutto dal vivo.</span></span>
-      <span style="font:800 .64rem var(--fu);letter-spacing:.1em;text-transform:uppercase;color:var(--bosco);white-space:nowrap">Guarda →</span>
-    </a>
-  </div>
+  <!-- riquadro per i docenti: lo crea lo script in fondo, solo dopo un accesso riconosciuto -->
+  <div id="lg-solo-docenti"></div>
 
   <section class="lg-sez">
     <div class="w">
@@ -133,6 +128,16 @@
 <script src="aula/lingue/lingue.js"></script>
 <script src="aula/studio/ripasso.js"></script>
 <script>(function () { var el = document.getElementById('lg-ripasso'); if (!window.RIPASSO || !el) return; RIPASSO.elenco(el); document.getElementById('lg-ripasso-sez').hidden = !el.innerHTML; new MutationObserver(function () { document.getElementById('lg-ripasso-sez').hidden = !el.innerHTML; }).observe(el, { childList: true }); })();</script>
+<script src="aula/lingue/accesso.js"></script>
+<script>(function () {
+  var box = document.getElementById('lg-solo-docenti');
+  if (!box || !window.ACCESSO || !window.crypto || !crypto.subtle) return;
+  ACCESSO.silenzioso().then(function () {
+    box.innerHTML = "<div class=\"w\" role=\"region\" aria-label=\"Riquadro riservato ai docenti\" style=\"max-width:900px;margin:1rem auto 0;padding:0 1rem\"><a href=\"aula/lingue/presentazione.html\" class=\"lg-card\" style=\"display:flex;gap:1rem;align-items:center;text-decoration:none;border:3px solid var(--oro);box-shadow:0 0 0 5px rgba(212,170,74,.28);background:linear-gradient(135deg,#fff,#fdf8ea)\"><span style=\"font-size:2rem;line-height:1\">🎬</span><span style=\"flex:1\"><span style=\"display:block;font:800 .6rem var(--fu);letter-spacing:.14em;text-transform:uppercase;color:var(--oro-txt,#745807)\">✓ Accesso docente riconosciuto · visibile solo a voi</span><span style=\"display:block;font-family:var(--fd);font-size:1.3rem;color:var(--bosco);line-height:1.25\">Presentazione del progetto</span><span style=\"display:block;font-size:.84rem;color:var(--txt2);line-height:1.5;margin-top:.15rem\">Una visita guidata e interattiva, con voce: si prova tutto dal vivo.</span></span><span style=\"font:800 .64rem var(--fu);letter-spacing:.1em;text-transform:uppercase;color:var(--bosco);white-space:nowrap\">Guarda →</span></a></div>";
+    var voce = document.querySelectorAll('[data-solo-docenti]');
+    for (var i = 0; i < voce.length; i++) voce[i].hidden = false;
+  }).catch(function () {});
+})();</script>
 <script src="aula/lingue/finestra.js"></script>
 <script src="aula/lingue/parole.js"></script>
 <script src="aula/lingue/correzioni.js"></script>

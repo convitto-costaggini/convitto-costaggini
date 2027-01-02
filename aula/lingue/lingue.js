@@ -163,8 +163,9 @@ window.LINGUE_SITO = (function () {
 
   function nav() {
     var box = document.querySelector('[data-lingue-nav]'); if (!box) return;
+    function docente() { try { return !!sessionStorage.getItem('lingue-chiave-dip'); } catch (e) { return false; } }
     var qui = document.body.dataset.lingue || 'index';
-    var s = document.createElement('style'); s.textContent = CSS_NAV; document.head.appendChild(s);
+    var s = document.createElement('style'); s.textContent = CSS_NAV + '.lg-menu a[data-solo-docenti][hidden]{display:none!important}'; document.head.appendChild(s);
     var lin = linguaScelta();
     var h = '<nav class="lg-nav" aria-label="Sezioni del minisito Lingue"><div class="lg-nav-in">';
     GRUPPI.forEach(function (g) {
@@ -179,7 +180,9 @@ window.LINGUE_SITO = (function () {
     GRUPPI.forEach(function (g) {
       if (g.pagine.length < 2) return;
       h += '<div class="lg-menu" id="lg-m-' + g.id + '"><p class="lg-menu-tit">' + g.ic + ' ' + g.nome + '</p><div class="lg-menu-in">' + g.pagine.map(function (p) {
-        return '<a href="' + url(p[0]) + '"' + (p[0] === qui ? ' aria-current="page"' : '') + '><span class="i" aria-hidden="true">' + p[1] + '</span><span><b>' + esc(p[2]) + '</b><small>' + esc(p[3]) + '</small></span></a>';
+        /* la presentazione si elenca solo a chi è entrato come docente */
+        var chiuso = p[0] === 'presentazione' && qui !== p[0] && !docente();
+        return '<a href="' + url(p[0]) + '"' + (chiuso ? ' data-solo-docenti hidden' : '') + (p[0] === qui ? ' aria-current="page"' : '') + '><span class="i" aria-hidden="true">' + p[1] + '</span><span><b>' + esc(p[2]) + '</b><small>' + esc(p[3]) + '</small></span></a>';
       }).join('') + '</div></div>';
     });
     h += '<div class="lg-menu" id="lg-m-lingua"><p class="lg-menu-tit">🌍 La lingua da studiare · vale per tutto il minisito</p><div class="lg-menu-in">' + LINGUE.map(function (l) {
